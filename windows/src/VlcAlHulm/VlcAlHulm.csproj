@@ -34,6 +34,8 @@
     <!-- Written by tools/gen_settings.py from the Figma "Settings - *" frames. -->
     <Content Include="Assets\settings.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\strings.ar.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\Inter.ttf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\OFL.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup Label="Windows UI">

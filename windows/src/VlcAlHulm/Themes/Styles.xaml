@@ -6,8 +6,10 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- The design uses Inter; Segoe UI Variable is the native fallback. -->
-    <FontFamily x:Key="AppFont">Inter, Segoe UI Variable Text, Segoe UI</FontFamily>
+    <!-- The design uses Inter, shipped in Assets/Fonts (OFL). Segoe UI covers what Inter lacks (Arabic). -->
+    <FontFamily x:Key="AppFont">ms-appx:///Assets/Fonts/Inter.ttf#Inter, Segoe UI Variable Text, Segoe UI</FontFamily>
+    <!-- The stock controls (menus, tooltips, dialogs) read this key for their text. -->
+    <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Assets/Fonts/Inter.ttf#Inter, Segoe UI Variable Text, Segoe UI</FontFamily>
 
     <!-- Text inside buttons: no Foreground of its own, so it follows the button's hover/pressed colour. -->
     <Style x:Key="Label" TargetType="TextBlock">
