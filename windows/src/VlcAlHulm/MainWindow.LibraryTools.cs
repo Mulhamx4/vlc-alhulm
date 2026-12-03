@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using VlcAlHulm.Controls;
 using VlcAlHulm.Library;
 using Windows.Storage;
@@ -7,7 +8,7 @@ using Windows.Storage.Pickers;
 namespace VlcAlHulm;
 
 /// <summary>
-/// The library toolbar: "Sorting Options" (Figma 856:2215) and the "More" menu
+/// The library toolbar: "View Options" (Figma 858:3290), "Sorting Options" (856:2215) and the "More" menu
 /// ("folder context menu" 2139:8935).
 /// </summary>
 public sealed partial class MainWindow
@@ -136,6 +137,30 @@ public sealed partial class MainWindow
             $"Audio: {music}",
             $"Media size: {FormatSize(bytes)}",
             $"Modified: {info.LastWriteTime:g}"));
+    }
+
+    // ───────────────────────────── View ─────────────────────────────
+
+    private bool GridView => _settings.String("library/view") == "Grid View";
+
+    private void View_Click(object sender, RoutedEventArgs e) => MenuSheet.ShowAt(Root, (FrameworkElement)sender,
+    [
+        new("Grid View", "view.grid", Checked: GridView, Invoke: () => SetView("Grid View")),
+        new("List View", "view.list", Checked: !GridView, Invoke: () => SetView("List View")),
+    ], 265);
+
+    private void SetView(string view)
+    {
+        _settings.Set("library/view", view);
+        ApplyView();
+    }
+
+    /// <summary>List View: 406px rows with a 32px picture; Grid View: 272x189 cards with a 252x142 picture.</summary>
+    private void ApplyView()
+    {
+        var grid = GridView;
+        MediaGrid.Layout = (Layout)MediaGrid.Resources[grid ? "GridLayout" : "ListLayout"];
+        MediaGrid.ItemTemplate = (DataTemplate)MediaGrid.Resources[grid ? "GridItem" : "ListItem"];
     }
 
     // ───────────────────────────── Sorting ─────────────────────────────

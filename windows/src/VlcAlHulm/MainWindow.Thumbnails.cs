@@ -30,34 +30,38 @@ public sealed partial class MainWindow
     private void DecorateMediaItem(Button button)
     {
         if (button.Tag is not MediaEntry entry || button.FindName("Thumb") is not Image thumb
-            || button.FindName("ThumbProgress") is not Border bar) return;
+            || button.FindName("ThumbProgress") is not Border bar || button.FindName("ThumbBox") is not Grid box) return;
 
         var fraction = entry.IsFolder ? 0 : _progress.Get(entry.Path);
-        bar.Width = 32 * fraction;
+        var width = box.Width; // 32 in the list, 252 in the grid
+        bar.Width = width * fraction;
         bar.Visibility = fraction > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         thumb.Source = null;
         if (entry.IsFolder || entry.Path.StartsWith("vlc-", StringComparison.Ordinal) || !File.Exists(entry.Path)) return;
-        if (_thumbnails.TryGetValue(entry.Path, out var cached))
+        var size = width > 64 ? 256u : 64u;
+        if (_thumbnails.TryGetValue(ThumbKey(entry.Path, size), out var cached))
         {
             thumb.Source = cached;
             return;
         }
-        _ = LoadThumbnailAsync(button, thumb, entry);
+        _ = LoadThumbnailAsync(button, thumb, entry, size);
     }
 
-    private async Task LoadThumbnailAsync(Button button, Image thumb, MediaEntry entry)
+    private static string ThumbKey(string path, uint size) => $"{path}|{size}";
+
+    private async Task LoadThumbnailAsync(Button button, Image thumb, MediaEntry entry, uint size)
     {
         ImageSource? source = null;
         try
         {
             var file = await StorageFile.GetFileFromPathAsync(entry.Path);
             var mode = Glyphs.ForEntry(false, entry.Path) == "music" ? ThumbnailMode.MusicView : ThumbnailMode.VideosView;
-            using var thumbnail = await file.GetThumbnailAsync(mode, 64, ThumbnailOptions.UseCurrentScale);
+            using var thumbnail = await file.GetThumbnailAsync(mode, size, ThumbnailOptions.UseCurrentScale);
             // An icon means Windows has no picture of its own for the file: keep ours.
             if (thumbnail is { Type: ThumbnailType.Image })
             {
-                var bitmap = new BitmapImage { DecodePixelWidth = 64 };
+                var bitmap = new BitmapImage { DecodePixelWidth = (int)size };
                 await bitmap.SetSourceAsync(thumbnail);
                 source = bitmap;
             }
@@ -66,7 +70,7 @@ public sealed partial class MainWindow
         {
             // No thumbnail: the row keeps its icon.
         }
-        _thumbnails[entry.Path] = source;
+        _thumbnails[ThumbKey(entry.Path, size)] = source;
         // The row may have been recycled for another item while this loaded.
         if (ReferenceEquals(button.Tag, entry)) thumb.Source = source;
     }

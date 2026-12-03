@@ -56,7 +56,7 @@ windows/src/VlcAlHulm/
   MainWindow.Thumbnails.cs  — row thumbnails + watch progress
   MainWindow.Dialogs.cs     — Open Network Stream, Keyboard Shortcuts
   MainWindow.Tracks.cs      — Add Subtitles / Add Audio Tracks dialog, stored external tracks
-  MainWindow.LibraryTools.cs — library toolbar: Sorting Options, More (folder menu)
+  MainWindow.LibraryTools.cs — library toolbar: View Options (list / grid), Sorting Options, More (folder menu)
   Engine/PlayerEngine.cs    — the only file that calls libvlc
   Library/                  — Library (folders), RecentStore, PlaylistStore, ProgressStore, ExternalTrackStore
   Settings/                 — SettingsStore, SettingsView, SettingControls (Ui helpers)
@@ -93,7 +93,7 @@ Verify = run the app and drive it through UI Automation / real clicks, with scre
 | GOAL-8 | Open Network Stream: several URLs, optional playlist name | manual: dialog, Play enables on a valid URL | verified UI (playing a real stream not exercised) |
 | GOAL-9 | Keyboard Shortcuts dialog lists the real shortcuts, search filters | manual: search "mute" | verified |
 | GOAL-10 | Library "More" button opens the folder menu (Figma 2139:8935): Add File / Add Folder (copy in, never overwrite), Edit Subtitle / Audio Tracks, Resync, Info; in an open playlist the playlist menu | manual: test folder in Videos, Info counts, file added outside → Resync shows it 2026-12-03 | verified (Add File / Add Folder not exercised: file pickers don't open while the screen is locked) |
-| GOAL-11 | "View options" switches list ↔ grid view (Figma 858:3290, card 2151:9673) | manual | not started |
+| GOAL-11 | "View options" switches list ↔ grid view (Figma 858:3290, card 2151:9673); grid cards show a 256px frame and the watched bar; the choice is kept | manual: Videos + Recent in Grid View, back to List View, settings.json 2026-12-03 | verified |
 | GOAL-12 | Sort button opens Sorting Options (Figma 856:2215) and sorts accordingly; Artist / Album / Track / Disc (from the files' tags) only in Music; the choice is kept; the play queue follows the shown order | manual: tagged test mp3s + dated clips, every order checked by on-screen row position 2026-12-03 | verified (Watched / Unwatched First not exercised: both test clips were watched) |
 | GOAL-13 | Add Subtitles dialog pairs a folder's videos with subtitle files (Figma 1911:7545…); the pick loads whenever the video plays | manual: media/ + Subs/ .srt, pair, Save, play → subtitle on screen 2026-12-03 | verified (dialog opened from code: screen was locked, so the right-click path was not clicked; audio twin built on the same code, not played) |
 | GOAL-14 | Player - Music layout for audio files (Figma 4767:23726, 4778:25123) | manual: play an mp3 | not started |
@@ -107,7 +107,6 @@ Verify = run the app and drive it through UI Automation / real clicks, with scre
 
 | Item | Why it's here | Blocking? |
 |---|---|---|
-| "View options" button (MainWindow.xaml, library toolbar) | no Click handler — dead UI | yes — GOAL-11 |
 | Menu entries Record, Convert, Stream | shown disabled with a tooltip: libvlc 3 has no record API; convert/stream not built | no — deliberate |
 | "From OpenSubtitles" (Add Subtitles origin) | shown disabled with a tooltip: needs an OpenSubtitles account + API key | no — needs a key from the user |
 | Panel "Preset" dropdown (MainWindow.Panels.cs SettingsFooter) | one entry "Default Preset", choosing does nothing — dead UI | yes — needs presets design |

@@ -127,6 +127,7 @@ public sealed partial class MainWindow : Window
 
         MediaGrid.ElementPrepared += (_, e) => { StyleMediaItem((Button)e.Element); DecorateMediaItem((Button)e.Element); };
         BuildNav();
+        ApplyView();
         AddShortcuts();
         ShowSection(Section.Videos);
 

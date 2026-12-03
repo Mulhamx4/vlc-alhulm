@@ -112,7 +112,7 @@
                             <Button x:Name="SortButton" Style="{StaticResource IconButton}" Padding="0" Click="Sort_Click" ToolTipService.ToolTip="Sorting options">
                                 <FontIcon Glyph="&#xE8CB;" FontSize="18" Width="24" Height="24" />
                             </Button>
-                            <Button Style="{StaticResource IconButton}" Padding="0" ToolTipService.ToolTip="View options">
+                            <Button x:Name="ViewButton" Style="{StaticResource IconButton}" Padding="0" Click="View_Click" ToolTipService.ToolTip="View options">
                                 <c:VIcon Glyph="view" />
                             </Button>
                         </StackPanel>
@@ -135,22 +135,23 @@
 
                 <Rectangle Grid.Row="1" Height="1" VerticalAlignment="Bottom" Fill="{ThemeResource Divider.Dim.Brush}" />
 
-                <!-- Media grid: 406px items, 10px column gap, 42px row pitch. -->
                 <ScrollViewer Grid.Row="2" Padding="0,20,0,20">
                     <ItemsRepeater x:Name="MediaGrid">
-                        <ItemsRepeater.Layout>
-                            <UniformGridLayout MinItemWidth="406" MinItemHeight="32" MinColumnSpacing="10"
+                        <ItemsRepeater.Resources>
+                            <!-- List View: 406px rows, 10px column gap, 42px row pitch. -->
+                            <UniformGridLayout x:Key="ListLayout" MinItemWidth="406" MinItemHeight="32" MinColumnSpacing="10"
                                                MinRowSpacing="10" ItemsStretch="None" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="lib:MediaEntry">
+                            <!-- Grid View: the design's 272x189 card ("thumbnail" 2151:9673). -->
+                            <UniformGridLayout x:Key="GridLayout" MinItemWidth="272" MinItemHeight="189" MinColumnSpacing="16"
+                                               MinRowSpacing="16" ItemsStretch="None" />
+                            <DataTemplate x:Key="ListItem" x:DataType="lib:MediaEntry">
                                 <Button Style="{StaticResource NavButton}" Width="406" Click="MediaItem_Click" RightTapped="MediaItem_RightTapped"
                                         Tag="{x:Bind}" ToolTipService.ToolTip="{x:Bind Path}"
                                         AutomationProperties.Name="{x:Bind Name}">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
                                         <!-- 32px picture (Figma "media"): the icon, or a frame / album art over it,
                                              and how far it was watched as a 2px accent bar. -->
-                                        <Grid Width="32" Height="32" CornerRadius="4" Background="{ThemeResource BG.A1.Brush}">
+                                        <Grid x:Name="ThumbBox" Width="32" Height="32" CornerRadius="4" Background="{ThemeResource BG.A1.Brush}">
                                             <c:VIcon Glyph="{x:Bind c:Glyphs.ForEntry(IsFolder, Path)}" Size="20" />
                                             <Image x:Name="Thumb" Stretch="UniformToFill" />
                                             <Border x:Name="ThumbProgress" Height="2" HorizontalAlignment="Left"
@@ -162,7 +163,26 @@
                                     </StackPanel>
                                 </Button>
                             </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:Key="GridItem" x:DataType="lib:MediaEntry">
+                                <Button Style="{StaticResource IconButton}" Width="272" Height="189" Padding="10" CornerRadius="14"
+                                        Background="{ThemeResource BG.A4.Brush}" VerticalContentAlignment="Top"
+                                        Click="MediaItem_Click" RightTapped="MediaItem_RightTapped"
+                                        Tag="{x:Bind}" ToolTipService.ToolTip="{x:Bind Path}"
+                                        AutomationProperties.Name="{x:Bind Name}">
+                                    <StackPanel Spacing="10">
+                                        <Grid x:Name="ThumbBox" Width="252" Height="142" CornerRadius="4" Background="{ThemeResource BG.A1.Brush}">
+                                            <c:VIcon Glyph="{x:Bind c:Glyphs.ForEntry(IsFolder, Path)}" Size="40" />
+                                            <Image x:Name="Thumb" Stretch="UniformToFill" />
+                                            <Border x:Name="ThumbProgress" Height="3" HorizontalAlignment="Left"
+                                                    VerticalAlignment="Bottom" Visibility="Collapsed"
+                                                    Background="{ThemeResource Accent.Main.Brush}" />
+                                        </Grid>
+                                        <TextBlock Style="{StaticResource Label}" Width="252" FontSize="15"
+                                                   TextAlignment="Center" Text="{x:Bind Name}" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsRepeater.Resources>
                     </ItemsRepeater>
                 </ScrollViewer>
 
