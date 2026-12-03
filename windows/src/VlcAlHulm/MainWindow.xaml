@@ -326,6 +326,10 @@
             </Border.Shadow>
         </Border>
 
+        <!-- ═══ First run (Figma "Onboarding"): the whole window; the steps are built in MainWindow.Onboarding.cs. -->
+        <Grid x:Name="OnboardingOverlay" Grid.RowSpan="3" Visibility="Collapsed"
+              Background="{ThemeResource BG.B1.Brush}" />
+
         <!-- ═══ Settings (Figma "Settings - *"): a 1048x865 panel over the dimmed window. -->
         <Grid x:Name="SettingsOverlay" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed"
               Background="{ThemeResource BG.B2Transparent.Brush}" Tapped="SettingsOverlay_Tapped"

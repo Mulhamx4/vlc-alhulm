@@ -395,6 +395,19 @@ public sealed class PlayerEngine : IDisposable
     }
 
     /// <summary>Saves the current video frame, at its own size, as a PNG. False when there is no video.</summary>
+    /// <summary>
+    /// One frame on (libvlc's own step, which pauses) or back. libvlc 3 cannot step back,
+    /// so that pauses and seeks one frame's length earlier.
+    /// </summary>
+    public void StepFrame(int direction)
+    {
+        if (_player is not { } player) return;
+        if (direction > 0) { player.NextFrame(); return; }
+        if (player.IsPlaying) player.SetPause(true);
+        var fps = player.Fps > 1 ? player.Fps : 25;
+        player.Time = Math.Max(0, player.Time - (long)Math.Ceiling(1000 / fps));
+    }
+
     public bool TakeSnapshot(string path) => _player is { } player && player.TakeSnapshot(0, path, 0, 0);
 
     private void Post(PlaybackState state) => _ui.TryEnqueue(() =>

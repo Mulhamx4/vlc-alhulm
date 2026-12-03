@@ -79,6 +79,8 @@ public sealed partial class MainWindow
             ("Stop playback", "S"),
             ("Next track", "N"),
             ("Previous track", "P"),
+            ("Previous / next item", "<  /  >"),
+            ("Previous / next frame", ",  /  ."),
             ("Short skip back / forward", "←  /  →"),
             ("Very short skip", "Shift + ←  /  →"),
             ("Medium skip", "Alt + ←  /  →"),
@@ -89,6 +91,11 @@ public sealed partial class MainWindow
             ("Volume up", "↑"),
             ("Volume down", "↓"),
             ("Mute", "M"),
+            ("Cycle audio track", "B"),
+        ]),
+        ("Subtitles",
+        [
+            ("Cycle subtitle track", "V"),
         ]),
         ("Open Media",
         [
@@ -100,6 +107,9 @@ public sealed partial class MainWindow
         ]),
         ("Interface",
         [
+            ("Show / hide queue", "Q"),
+            ("Show / hide sidebar", "L"),
+            ("Take a snapshot", "Shift + S"),
             ("Settings", "Ctrl + P"),
             ("About VLC", "Shift + F1"),
             ("Quit", "Ctrl + Q"),

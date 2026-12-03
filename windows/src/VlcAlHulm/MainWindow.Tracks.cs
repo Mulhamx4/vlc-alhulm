@@ -206,6 +206,22 @@ public sealed partial class MainWindow
     }
 
     /// <summary>
+    /// V / B: the next subtitle track (round through "None") or the next audio track. The setting is
+    /// libvlc's; the open Tracks panel is redrawn to show it.
+    /// </summary>
+    private void CycleTrack(bool subtitles)
+    {
+        var tracks = (subtitles ? _engine.SubtitleTracks : _engine.AudioTracks)
+            .Where(t => subtitles || t.Id >= 0).ToList();
+        if (tracks.Count < 2) return;
+        var current = subtitles ? _engine.SubtitleTrack : _engine.AudioTrack;
+        var next = tracks[(tracks.FindIndex(t => t.Id == current) + 1) % tracks.Count];
+        if (subtitles) _engine.SetSubtitleTrack(next.Id);
+        else _engine.SetAudioTrack(next.Id);
+        if (_panelKind == PanelKind.Tracks) _panel?.Refresh();
+    }
+
+    /// <summary>
     /// Folder mode pairs one track per video; a video that keeps its first stored track also
     /// keeps the others picked for it in "To This File".
     /// </summary>

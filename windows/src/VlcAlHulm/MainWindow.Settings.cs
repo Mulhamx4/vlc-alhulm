@@ -125,6 +125,11 @@ public sealed partial class MainWindow
             if (TryParseColor(_settings.String("global/accent-color"), out var accent)) Theme.SetAccent(accent);
             StyleCaptionButtons();
         }
+        if (all || id == "library/video-folder")
+        {
+            Library.Library.VideoFolder = _settings.String("library/video-folder");
+            if (!all && _section == Section.Videos) NavigateTo(Library.Library.Root(Library.MediaKind.Video), record: false);
+        }
         if (all || id == "playback/default-playback-speed")
         {
             // The slider runs 0.25 … 2 (its tick labels); snap to 0.05.

@@ -19,8 +19,12 @@ public static class Library
         ".mp3", ".flac", ".m4a", ".aac", ".wav", ".ogg", ".opus", ".wma", ".alac", ".aiff", ".ape", ".mka",
     };
 
-    public static string Root(MediaKind kind) => Environment.GetFolderPath(
-        kind == MediaKind.Music ? Environment.SpecialFolder.MyMusic : Environment.SpecialFolder.MyVideos);
+    /// <summary>The media folder chosen during onboarding (setting "library/video-folder"); empty means Videos.</summary>
+    public static string VideoFolder { get; set; } = "";
+
+    public static string Root(MediaKind kind) =>
+        kind == MediaKind.Video && VideoFolder.Length > 0 && Directory.Exists(VideoFolder) ? VideoFolder
+        : Environment.GetFolderPath(kind == MediaKind.Music ? Environment.SpecialFolder.MyMusic : Environment.SpecialFolder.MyVideos);
 
     public static bool IsVideo(string path) => VideoExtensions.Contains(Path.GetExtension(path));
 

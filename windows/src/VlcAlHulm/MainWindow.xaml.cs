@@ -133,6 +133,8 @@ public sealed partial class MainWindow : Window
         ShowSection(Section.Videos);
 
         if (fileToPlay is not null) Play(fileToPlay, QueueOf(fileToPlay));
+        // First run; a file opened with the app plays first, and the steps wait for the next start.
+        else if (!_settings.Bool("onboarding/done")) ShowOnboarding();
     }
 
     // ───────────────────────────── Title bar ─────────────────────────────
@@ -689,6 +691,7 @@ public sealed partial class MainWindow : Window
                     return;
                 }
                 if (FocusManager.GetFocusedElement(Root.XamlRoot) is TextBox) return;
+                if (OnboardingOverlay.Visibility == Visibility.Visible) return;
                 // The settings panel keeps its keys (space on a toggle, arrows on a slider); Esc closes it.
                 if (SettingsOverlay.Visibility == Visibility.Visible)
                 {
@@ -727,6 +730,17 @@ public sealed partial class MainWindow : Window
         Add(VirtualKey.N, () => PlayNeighbour(+1));
         Add(VirtualKey.P, () => PlayNeighbour(-1));
 
+        // The onboarding's "basic keyboard shortcuts" (Figma 1902:6770). 188 / 190 are the , and . keys.
+        Add((VirtualKey)188, () => PlayNeighbour(-1), VirtualKeyModifiers.Shift); // <
+        Add((VirtualKey)190, () => PlayNeighbour(+1), VirtualKeyModifiers.Shift); // >
+        Add((VirtualKey)188, () => _engine.StepFrame(-1));
+        Add((VirtualKey)190, () => _engine.StepFrame(+1));
+        Add(VirtualKey.V, () => CycleTrack(subtitles: true));
+        Add(VirtualKey.B, () => CycleTrack(subtitles: false));
+        Add(VirtualKey.Q, () => TogglePanel(PanelKind.Queue, "queue"));
+        Add(VirtualKey.L, () => SidebarToggle_Click(this, new RoutedEventArgs()));
+        Add(VirtualKey.S, () => _ = SnapshotAsync(), VirtualKeyModifiers.Shift);
+
         // The shortcuts the ··· and right-click menus show.
         var ctrl = VirtualKeyModifiers.Control;
         Add(VirtualKey.O, () => _ = PickAndPlayAsync(), ctrl);
@@ -737,6 +751,7 @@ public sealed partial class MainWindow : Window
         Add(VirtualKey.P, () => ShowSettings(), ctrl);
         Add(VirtualKey.F1, () => About_Click(this, new RoutedEventArgs()), VirtualKeyModifiers.Shift);
         Add(VirtualKey.S, _engine.Stop);
-        Add((VirtualKey)220, ToggleHideUi, ctrl); // Ctrl +         Add(VirtualKey.Q, Close, ctrl);
+        Add((VirtualKey)220, ToggleHideUi, ctrl); // Ctrl + backslash
+        Add(VirtualKey.Q, Close, ctrl);
     }
 }
