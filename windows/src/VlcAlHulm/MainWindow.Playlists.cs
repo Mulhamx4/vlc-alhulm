@@ -258,7 +258,7 @@ public sealed partial class MainWindow
         var favorite = favorites?.Items.Contains(path, StringComparer.OrdinalIgnoreCase) == true;
         var menu = new List<MenuEntry>
         {
-            new("Play", "playback", Invoke: () => Play(path, _entries.Where(x => !x.IsFolder && !x.Path.StartsWith("vlc-", StringComparison.Ordinal)).Select(x => x.Path).ToList())),
+            new("Play", "playback", Invoke: () => Play(path, Shown.Where(x => !x.IsFolder && !x.Path.StartsWith("vlc-", StringComparison.Ordinal)).Select(x => x.Path).ToList())),
             new(watched ? "Mark as Unwatched" : "Mark as Watched", "watched", Invoke: () =>
             {
                 if (watched) _recent.Remove(path); else _recent.Add(path);

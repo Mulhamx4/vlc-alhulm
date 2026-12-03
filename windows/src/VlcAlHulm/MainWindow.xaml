@@ -109,7 +109,7 @@
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="20">
                         <TextBlock x:Name="ItemCount" Style="{StaticResource Dim}" />
                         <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                            <Button Style="{StaticResource IconButton}" Padding="0" Click="Sort_Click" ToolTipService.ToolTip="Sort A–Z / Z–A">
+                            <Button x:Name="SortButton" Style="{StaticResource IconButton}" Padding="0" Click="Sort_Click" ToolTipService.ToolTip="Sorting options">
                                 <FontIcon Glyph="&#xE8CB;" FontSize="18" Width="24" Height="24" />
                             </Button>
                             <Button Style="{StaticResource IconButton}" Padding="0" ToolTipService.ToolTip="View options">

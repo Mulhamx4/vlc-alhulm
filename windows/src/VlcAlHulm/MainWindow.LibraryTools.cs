@@ -1,10 +1,15 @@
 using Microsoft.UI.Xaml;
 using VlcAlHulm.Controls;
+using VlcAlHulm.Library;
+using Windows.Storage;
 using Windows.Storage.Pickers;
 
 namespace VlcAlHulm;
 
-/// <summary>The library toolbar's "More" menu (Figma "folder context menu" 2139:8935).</summary>
+/// <summary>
+/// The library toolbar: "Sorting Options" (Figma 856:2215) and the "More" menu
+/// ("folder context menu" 2139:8935).
+/// </summary>
 public sealed partial class MainWindow
 {
     /// <summary>In a library folder: the folder menu; in an open playlist: the playlist's menu.</summary>
@@ -131,5 +136,110 @@ public sealed partial class MainWindow
             $"Audio: {music}",
             $"Media size: {FormatSize(bytes)}",
             $"Modified: {info.LastWriteTime:g}"));
+    }
+
+    // ───────────────────────────── Sorting ─────────────────────────────
+
+    /// <summary>Tags read from music files for the Artist / Album / Track / Disc orders.</summary>
+    private readonly record struct MusicTags(string Artist, string Album, uint Track, uint Disc);
+
+    private readonly Dictionary<string, MusicTags> _tags = new(StringComparer.OrdinalIgnoreCase);
+    private bool _loadingTags;
+
+    private static readonly string[] VideoSorts =
+        ["Unwatched First", "Watched First", "Newest First", "Oldest First", "Title A-Z", "Title Z-A", "URI Ascending", "URI Descending"];
+
+    private static readonly string[] MusicSorts =
+    [
+        "Unwatched First", "Watched First", "Newest First", "Oldest First", "Title A-Z", "Title Z-A",
+        "Artist A-Z", "Artist Z-A", "Album A-Z", "Album Z-A", "Track Number Ascending", "Track Number Descending",
+        "URI Ascending", "URI Descending", "Disc Number Ascending", "Disc Number Descending",
+    ];
+
+    /// <summary>The chosen order, kept in settings.json; a music-only order falls back to Title in Videos.</summary>
+    private string SortOrder
+    {
+        get
+        {
+            var sort = _settings.String("library/sort");
+            return (_section == Section.Music ? MusicSorts : VideoSorts).Contains(sort) ? sort : "Title A-Z";
+        }
+    }
+
+    private void Sort_Click(object sender, RoutedEventArgs e)
+    {
+        var current = SortOrder;
+        MenuSheet.ShowAt(Root, (FrameworkElement)sender,
+            (_section == Section.Music ? MusicSorts : VideoSorts)
+                .Select(s => new MenuEntry(s, Checked: s == current, Invoke: () => SetSortOrder(s)))
+                .ToList(), 265);
+    }
+
+    private void SetSortOrder(string sort)
+    {
+        _settings.Set("library/sort", sort);
+        ApplyFilter();
+    }
+
+    /// <summary>Folders first, then the files in the chosen order (the name breaks ties).</summary>
+    private IEnumerable<MediaEntry> Sorted(IEnumerable<MediaEntry> items)
+    {
+        var sort = SortOrder;
+        var byName = StringComparer.CurrentCultureIgnoreCase;
+        var folders = items.OrderBy(e => !e.IsFolder);
+        IOrderedEnumerable<MediaEntry> sorted = sort switch
+        {
+            "Unwatched First" => folders.ThenBy(e => !e.IsFolder && _recent.Contains(e.Path)),
+            "Watched First" => folders.ThenBy(e => e.IsFolder || !_recent.Contains(e.Path)),
+            "Newest First" => folders.ThenByDescending(e => Modified(e)),
+            "Oldest First" => folders.ThenBy(e => Modified(e)),
+            "Title Z-A" => folders.ThenByDescending(e => e.Name, byName),
+            "Artist A-Z" => folders.ThenBy(e => Tag(e).Artist.Length == 0).ThenBy(e => Tag(e).Artist, byName),
+            "Artist Z-A" => folders.ThenBy(e => Tag(e).Artist.Length == 0).ThenByDescending(e => Tag(e).Artist, byName),
+            "Album A-Z" => folders.ThenBy(e => Tag(e).Album.Length == 0).ThenBy(e => Tag(e).Album, byName),
+            "Album Z-A" => folders.ThenBy(e => Tag(e).Album.Length == 0).ThenByDescending(e => Tag(e).Album, byName),
+            "Track Number Ascending" => folders.ThenBy(e => Tag(e).Track == 0).ThenBy(e => Tag(e).Track),
+            "Track Number Descending" => folders.ThenBy(e => Tag(e).Track == 0).ThenByDescending(e => Tag(e).Track),
+            "Disc Number Ascending" => folders.ThenBy(e => Tag(e).Disc == 0).ThenBy(e => Tag(e).Disc).ThenBy(e => Tag(e).Track),
+            "Disc Number Descending" => folders.ThenBy(e => Tag(e).Disc == 0).ThenByDescending(e => Tag(e).Disc).ThenBy(e => Tag(e).Track),
+            "URI Ascending" => folders.ThenBy(e => e.Path, StringComparer.OrdinalIgnoreCase),
+            "URI Descending" => folders.ThenByDescending(e => e.Path, StringComparer.OrdinalIgnoreCase),
+            _ => folders,
+        };
+        return sort == "Title Z-A" ? sorted : sorted.ThenBy(e => e.Name, byName);
+    }
+
+    private static DateTime Modified(MediaEntry entry) =>
+        entry.IsFolder ? Directory.GetLastWriteTime(entry.Path) : File.GetLastWriteTime(entry.Path);
+
+    private MusicTags Tag(MediaEntry entry) => _tags.TryGetValue(entry.Path, out var tags) ? tags : default;
+
+    /// <summary>Reads the tags of the shown music files that aren't known yet, then sorts again.</summary>
+    private async Task LoadTagsAsync()
+    {
+        var missing = _entries.Where(e => !e.IsFolder && !_tags.ContainsKey(e.Path) && File.Exists(e.Path)).ToList();
+        if (missing.Count == 0 || _loadingTags) return;
+        _loadingTags = true;
+        foreach (var entry in missing)
+        {
+            var tags = new MusicTags("", "", 0, 0);
+            try
+            {
+                var file = await StorageFile.GetFileFromPathAsync(entry.Path);
+                var music = await file.Properties.GetMusicPropertiesAsync();
+                var extra = await file.Properties.RetrievePropertiesAsync(["System.Music.PartOfSet"]);
+                var disc = extra.TryGetValue("System.Music.PartOfSet", out var set) && set is string part
+                    && uint.TryParse(part.Split('/')[0], out var d) ? d : 0;
+                var artist = music.Artist.Length > 0 ? music.Artist : music.AlbumArtist;
+                tags = new MusicTags(artist ?? "", music.Album ?? "", music.TrackNumber, disc);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException or ArgumentException)
+            {
+                // Untagged or unreadable: sorted after the tagged files.
+            }
+            _tags[entry.Path] = tags;
+        }
+        _loadingTags = false;
+        ApplyFilter();
     }
 }

@@ -57,7 +57,6 @@ public sealed partial class MainWindow : Window
     private string _folder = Library.Library.Root(MediaKind.Video);
     private IReadOnlyList<MediaEntry> _entries = [];
     private List<string> _queue = [];
-    private bool _sortDescending;
     private bool _fullscreen;
     private bool _railShown = true;
     private IReadOnlyList<(string Name, string Path)> _crumbs = [];
@@ -330,8 +329,12 @@ public sealed partial class MainWindow : Window
         }
         BackButton.IsEnabled = _back.Count > 0;
         ForwardButton.IsEnabled = _forward.Count > 0;
+        SortButton.IsEnabled = _section is Section.Videos or Section.Music;
         LibraryMoreButton.IsEnabled = _section is Section.Videos or Section.Music ? Directory.Exists(_folder) : OpenPlaylist is not null;
     }
+
+    /// <summary>The rows as shown (filtered and sorted): the play queue follows this order.</summary>
+    private IEnumerable<MediaEntry> Shown => MediaGrid.ItemsSource as IEnumerable<MediaEntry> ?? _entries;
 
     private void ApplyFilter(string? emptyMessage = null)
     {
@@ -340,9 +343,8 @@ public sealed partial class MainWindow : Window
         if (query.Length > 0) items = items.Where(e => e.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase));
         if (_section is Section.Videos or Section.Music)
         {
-            items = _sortDescending
-                ? items.OrderBy(e => !e.IsFolder).ThenByDescending(e => e.Name, StringComparer.CurrentCultureIgnoreCase)
-                : items.OrderBy(e => !e.IsFolder).ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase);
+            items = Sorted(items);
+            if (_section == Section.Music && SortOrder is var sort && (sort.StartsWith("Artist") || sort.StartsWith("Album") || sort.StartsWith("Track") || sort.StartsWith("Disc"))) _ = LoadTagsAsync();
         }
         var list = items.ToList();
         MediaGrid.ItemsSource = list;
@@ -374,7 +376,7 @@ public sealed partial class MainWindow : Window
             NavigateTo(entry.Path);
             return;
         }
-        var queue = _entries
+        var queue = Shown
             .Where(x => !x.IsFolder && !x.Path.StartsWith("vlc-", StringComparison.Ordinal))
             .Select(x => x.Path).ToList();
         Play(entry.Path, queue);
@@ -392,12 +394,6 @@ public sealed partial class MainWindow : Window
         if (_forward.Count == 0) return;
         _back.Push(_folder);
         NavigateTo(_forward.Pop(), record: false);
-    }
-
-    private void Sort_Click(object sender, RoutedEventArgs e)
-    {
-        _sortDescending = !_sortDescending;
-        ApplyFilter();
     }
 
     private void Search_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter();
