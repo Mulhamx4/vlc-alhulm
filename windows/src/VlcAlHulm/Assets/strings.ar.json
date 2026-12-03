@@ -791,5 +791,8 @@
   "subtitles": "ترجمة",
   "Open this from a file's menu": "افتح هذا من قائمة ملف",
   "From OpenSubtitles": "من OpenSubtitles",
-  "Needs an OpenSubtitles account and API key; not set up": "يتطلب حساب OpenSubtitles ومفتاح API، ولم يُعدّ بعد"
+  "Needs an OpenSubtitles account and API key; not set up": "يتطلب حساب OpenSubtitles ومفتاح API، ولم يُعدّ بعد",
+
+  "Continue Watching": "متابعة المشاهدة",
+  "You’ve watched till {n} already.": "لقد شاهدت حتى {n} من قبل."
 }

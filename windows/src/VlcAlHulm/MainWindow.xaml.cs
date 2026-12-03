@@ -418,7 +418,7 @@ public sealed partial class MainWindow : Window
     {
         _mode = mode;
         var player = mode == Mode.Player;
-        if (!player) HidePanel();
+        if (!player) { HidePanel(); HideResume(); }
         var hasMedia = _engine.CurrentSource is not null;
 
         SidebarFull.Visibility = !player && !_fullscreen ? Visibility.Visible : Visibility.Collapsed;
@@ -507,6 +507,7 @@ public sealed partial class MainWindow : Window
         _queueSelection = -1;
         _recent.Add(source);
         RememberProgress();
+        OfferResume(source);
         var subtitles = _subtitleStore.For(source);
         foreach (var file in subtitles) if (!_externalSubtitles.Contains(file, StringComparer.OrdinalIgnoreCase)) _externalSubtitles.Add(file);
         _engine.Open(source, subtitles, _audioStore.For(source));
@@ -558,6 +559,7 @@ public sealed partial class MainWindow : Window
         var ratio = t.Length > 0 ? (double)t.Time / t.Length : 0;
         Seek.Value = ratio;
         MiniSeek.Value = ratio;
+        ShowResumeWhenReady(t.Length);
     }
 
     private static string Format(long ms) => TimeSpan.FromMilliseconds(Math.Max(0, ms)).ToString(@"hh\:mm\:ss");
