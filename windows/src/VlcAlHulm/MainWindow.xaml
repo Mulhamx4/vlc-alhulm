@@ -209,6 +209,25 @@
             <!-- Player page: the video sits on #1B1B1B with a 10px frame. -->
             <Grid x:Name="PlayerPage" Grid.Column="1" Background="{ThemeResource BG.A3.Brush}" Visibility="Collapsed">
                 <c:VIcon x:Name="IdleLogo" Glyph="vlc" Size="96" Foreground="{ThemeResource Divider.Bright.Brush}" />
+
+                <!-- "Player - Music" (Figma 4767:23726): the cover, blown up and blurred, behind the
+                     738px cover (radius 20) and "Title - Artist" (24px, #969696). -->
+                <Grid x:Name="MusicView" Visibility="Collapsed">
+                    <Image x:Name="MusicBackdrop" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Border Background="{ThemeResource BG.A3.Brush}" Opacity="0.35" />
+                    <!-- 738 cover, 73 gap, 29 title as designed for 1080p; scaled down together in a smaller window. -->
+                    <Viewbox Margin="40,73,40,74" Stretch="Uniform" StretchDirection="DownOnly">
+                        <StackPanel Width="738" Spacing="73">
+                            <Grid Width="738" Height="738" CornerRadius="20" Background="{ThemeResource BG.A1.Brush}">
+                                <c:VIcon Glyph="music" Size="160" Foreground="{ThemeResource FG.A3.Brush}" />
+                                <Image x:Name="MusicCover" Stretch="UniformToFill" />
+                            </Grid>
+                            <TextBlock x:Name="MusicTitle" Style="{StaticResource Label}" FontSize="24" Height="29"
+                                       FontWeight="Medium" HorizontalAlignment="Center" TextAlignment="Center"
+                                       Foreground="{ThemeResource FG.A1.Brush}" />
+                        </StackPanel>
+                    </Viewbox>
+                </Grid>
             </Grid>
 
             <!-- Miniplayer (library mode): 391x339, radius 14, #1B1B1B, 6px from the corner. -->
@@ -226,7 +245,9 @@
                     <RowDefinition Height="20" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <Border CornerRadius="6" Background="{ThemeResource BG.B2.Brush}" />
+                <Border CornerRadius="6" Background="{ThemeResource BG.B2.Brush}">
+                    <Image x:Name="MiniCover" Stretch="UniformToFill" />
+                </Border>
                 <c:SeekBar x:Name="MiniSeek" Grid.Row="2" ShowThumb="False" Seeked="Seek_Seeked" />
                 <StackPanel Grid.Row="4" Padding="8,4" Spacing="14">
                     <TextBlock x:Name="MiniTitle" Style="{StaticResource Body}" FontSize="16"

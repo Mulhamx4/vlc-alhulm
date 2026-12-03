@@ -149,6 +149,8 @@ public sealed partial class MainWindow
         {
             _engine.Visualizer = _settings.String(id);
             _engine.Reload();
+            if (_engine.CurrentSource is { } playing) ShowMusic(playing);
+            SetMode(_mode);
         }
         if (all || id == "interface/hide-after")
         {

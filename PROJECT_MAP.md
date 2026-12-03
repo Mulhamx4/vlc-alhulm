@@ -56,6 +56,7 @@ windows/src/VlcAlHulm/
   MainWindow.Thumbnails.cs  — row thumbnails + watch progress
   MainWindow.Dialogs.cs     — Open Network Stream, Keyboard Shortcuts
   MainWindow.Tracks.cs      — Add Subtitles / Add Audio Tracks dialog, stored external tracks
+  MainWindow.Music.cs       — Player - Music (cover, blurred backdrop, title - artist)
   MainWindow.LibraryTools.cs — library toolbar: View Options (list / grid), Sorting Options, More (folder menu)
   Engine/PlayerEngine.cs    — the only file that calls libvlc
   Library/                  — Library (folders), RecentStore, PlaylistStore, ProgressStore, ExternalTrackStore
@@ -96,12 +97,14 @@ Verify = run the app and drive it through UI Automation / real clicks, with scre
 | GOAL-11 | "View options" switches list ↔ grid view (Figma 858:3290, card 2151:9673); grid cards show a 256px frame and the watched bar; the choice is kept | manual: Videos + Recent in Grid View, back to List View, settings.json 2026-12-03 | verified |
 | GOAL-12 | Sort button opens Sorting Options (Figma 856:2215) and sorts accordingly; Artist / Album / Track / Disc (from the files' tags) only in Music; the choice is kept; the play queue follows the shown order | manual: tagged test mp3s + dated clips, every order checked by on-screen row position 2026-12-03 | verified (Watched / Unwatched First not exercised: both test clips were watched) |
 | GOAL-13 | Add Subtitles dialog pairs a folder's videos with subtitle files (Figma 1911:7545…); the pick loads whenever the video plays | manual: media/ + Subs/ .srt, pair, Save, play → subtitle on screen 2026-12-03 | verified (dialog opened from code: screen was locked, so the right-click path was not clicked; audio twin built on the same code, not played) |
-| GOAL-14 | Player - Music layout for audio files (Figma 4767:23726, 4778:25123) | manual: play an mp3 | not started |
+| GOAL-14 | Player - Music layout for audio files (Figma 4767:23726): blurred cover behind a 738px cover and "Title - Artist"; the mini player shows the cover; a chosen visualizer replaces it | manual: tagged mp3 with cover, mp3 without, then a video 2026-12-03 | verified |
 | GOAL-15 | Player - customize: choose which controls the bar shows (Figma 2107:5604…) | manual | not started |
 | GOAL-16 | Onboarding on first launch (Figma 1899:3055, 1902:*) | manual: delete settings, launch | not started |
 | GOAL-17 | Light theme matches "Player - Light" (2425:13624) across library, panels, menus, dialogs | manual: Settings › theme Light | not started |
 | GOAL-18 | Arabic / RTL layout is correct | manual: FlowDirection RightToLeft | not started |
 | GOAL-19 | Inter font is bundled and used, not the system fallback | manual: font check | not started |
+| GOAL-20 | "You've watched till hh:mm:ss already · Continue Watching" pill when a file with saved progress opens (in the Player - Music frames, 519x52 at the bottom) | manual: play, close, reopen | not started |
+| GOAL-21 | Library panel beside the player (Figma 4778:25123: 377px list with crumbs, item count, the folder's files) opened from the rail | manual | not started |
 
 ## [ORPHANS_AND_PENDING]
 

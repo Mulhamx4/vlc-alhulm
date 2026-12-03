@@ -416,6 +416,8 @@ public sealed partial class MainWindow : Window
         PlayerTitleTools.Visibility = player ? Visibility.Visible : Visibility.Collapsed;
         MiniCard.Visibility = !player && hasMedia ? Visibility.Visible : Visibility.Collapsed;
         VideoHost.Visibility = hasMedia ? Visibility.Visible : Visibility.Collapsed;
+        // Audio: the cover shows through; the surface stays (libvlc needs it shown to start) and keeps its clicks.
+        VideoHost.Opacity = _musicShown ? 0 : 1;
 
         if (player)
         {
@@ -504,6 +506,7 @@ public sealed partial class MainWindow : Window
         MiniFolder.Text = isUrl ? uri!.Host : Path.GetFileName(Path.GetDirectoryName(source)) ?? string.Empty;
         LocationText.Text = MiniFolder.Text.Length > 0 ? MiniFolder.Text : _section.ToString();
         IdleLogo.Visibility = Visibility.Collapsed;
+        ShowMusic(source);
         SetMode(Mode.Player);
         if (_panelKind == PanelKind.Queue) _panel?.Refresh();
     }
