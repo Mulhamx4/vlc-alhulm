@@ -616,26 +616,6 @@ public sealed partial class MainWindow : Window
         else if (files.Count > 1) Play(files[0].Path, files.Select(f => f.Path).ToList());
     }
 
-    private async void OpenNetwork_Click(object sender, RoutedEventArgs e)
-    {
-        var box = new TextBox { PlaceholderText = "https://… / rtsp://… / udp://@…", MinWidth = 420 };
-        var dialog = new ContentDialog
-        {
-            XamlRoot = Root.XamlRoot,
-            Title = "Open network stream",
-            Content = box,
-            PrimaryButtonText = "Play",
-            CloseButtonText = "Cancel",
-            DefaultButton = ContentDialogButton.Primary,
-            RequestedTheme = Root.ActualTheme,
-        };
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary
-            && Uri.TryCreate(box.Text.Trim(), UriKind.Absolute, out var uri))
-        {
-            Play(uri.ToString());
-        }
-    }
-
     private async void About_Click(object sender, RoutedEventArgs e)
     {
         var engine = _engine.EngineVersion is { } v ? $"libvlc {v}" : "libvlc (loads with the first video)";

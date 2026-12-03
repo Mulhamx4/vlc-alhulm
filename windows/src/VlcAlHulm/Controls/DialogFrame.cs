@@ -22,19 +22,33 @@ internal sealed class DialogFrame : Grid
     /// <summary>True for the primary action, false for Cancel, the close button or Esc.</summary>
     public event EventHandler<bool>? Done;
 
-    public DialogFrame(FrameworkElement owner, string title, FrameworkElement body, string? primary, double width)
+    /// <param name="toolbar">A row under the title (search, filters): the title bar then grows from 50 to 96px.</param>
+    /// <param name="cancel">The text of the left button ("Cancel", or "Close" for a dialog with nothing to save).</param>
+    /// <param name="scroll">Long bodies (shortcuts, file lists) scroll inside the dialog.</param>
+    public DialogFrame(FrameworkElement owner, string title, FrameworkElement body, string? primary, double width,
+                       FrameworkElement? toolbar = null, string cancel = "Cancel", bool scroll = false)
     {
         _owner = owner;
         Width = width;
         Background = Ui.B(owner, "BG.A4");
         CornerRadius = new CornerRadius(14);
-        RowDefinitions.Add(new RowDefinition { Height = new GridLength(50) });
+        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
         // Title bar.
-        var bar = new Grid { Background = Ui.B(owner, "BG.B2"), Padding = new Thickness(19, 9, 9, 9) };
-        bar.Children.Add(Ui.Text(owner, title, "FG.A2"));
+        var bar = new Grid { Background = Ui.B(owner, "BG.B2"), Padding = new Thickness(9), RowSpacing = 12 };
+        bar.RowDefinitions.Add(new RowDefinition { Height = new GridLength(32) });
+        bar.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        var heading = Ui.Text(owner, title, "FG.A2");
+        heading.Margin = new Thickness(10, 0, 0, 0);
+        heading.VerticalAlignment = VerticalAlignment.Center;
+        bar.Children.Add(heading);
+        if (toolbar is not null)
+        {
+            SetRow(toolbar, 1);
+            bar.Children.Add(toolbar);
+        }
         var close = new Button
         {
             Style = Ui.S("IconButton"), Width = 32, Height = 32, Padding = new Thickness(4),
@@ -46,7 +60,7 @@ internal sealed class DialogFrame : Grid
         bar.Children.Add(close);
         Children.Add(bar);
 
-        var content = new ContentControl
+        FrameworkElement content = new ContentControl
         {
             Content = body,
             Padding = new Thickness(20, 22, 20, 22),
@@ -54,14 +68,15 @@ internal sealed class DialogFrame : Grid
             VerticalContentAlignment = VerticalAlignment.Stretch,
             IsTabStop = false,
         };
+        if (scroll) content = new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         SetRow(content, 1);
         Children.Add(content);
 
         // Footer: Cancel and the action.
         var footer = new Grid { Padding = new Thickness(20) };
-        var cancel = FooterButton("Cancel", "BG.A3", "FG.A2", out _);
-        cancel.Click += (_, _) => Done?.Invoke(this, false);
-        footer.Children.Add(cancel);
+        var dismiss = FooterButton(cancel, "BG.A3", "FG.A2", out _);
+        dismiss.Click += (_, _) => Done?.Invoke(this, false);
+        footer.Children.Add(dismiss);
         if (primary is not null)
         {
             _primary = FooterButton(primary, "BG.AccentBright", "Accent.Main", out _primaryText);
@@ -88,6 +103,18 @@ internal sealed class DialogFrame : Grid
             _primary.IsEnabled = value;
             _primary.Background = value ? Ui.B(_owner, "BG.AccentBright") : null;
             _primaryText.Foreground = Ui.B(_owner, value ? "Accent.Main" : "FG.A4");
+        }
+    }
+
+    /// <summary>The action's text ("Play" turns into "Save" once a playlist name is typed).</summary>
+    public string PrimaryText
+    {
+        get => _primaryText?.Text ?? "";
+        set
+        {
+            if (_primaryText is null || _primary is null) return;
+            _primaryText.Text = value;
+            AutomationProperties.SetName(_primary, value);
         }
     }
 

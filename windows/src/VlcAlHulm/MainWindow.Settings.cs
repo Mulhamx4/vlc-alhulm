@@ -113,21 +113,6 @@ public sealed partial class MainWindow
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
     }
 
-    private Task ShowShortcutsAsync() => ShowMessageAsync("Keyboard shortcuts", string.Join('\n',
-        "Space\tPlay / pause",
-        "←  →\tSkip back / forward (short skip)",
-        "Shift + ←  →\tVery short skip",
-        "Alt + ←  →\tMedium skip",
-        "Ctrl + ←  →\tLong skip",
-        "↑  ↓\tVolume",
-        "M\tMute",
-        "F, F11\tFull screen",
-        "Esc\tLeave full screen / close settings",
-        "N, P\tNext / previous in the folder",
-        "Ctrl + O\tOpen a file",
-        "Ctrl + N\tOpen a network stream",
-        "Ctrl + P\tSettings"));
-
     // ───────────────────────────── Applying settings ─────────────────────────────
 
     /// <summary>Applies one setting (or all of them, for "*") to the window and the engine.</summary>
