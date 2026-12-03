@@ -75,6 +75,15 @@ internal static class ExtraIcons
                                Stroke("M9.5 12L11.25 13.75L14.75 10.25")]);
         all.TryAdd("view.grid", [Stroke("M3 3H9A2 2 0 0 1 11 5V9A2 2 0 0 1 9 11H3A2 2 0 0 1 1 9V5A2 2 0 0 1 3 3ZM15 3H21A2 2 0 0 1 23 5V9A2 2 0 0 1 21 11H15A2 2 0 0 1 13 9V5A2 2 0 0 1 15 3ZM3 13H9A2 2 0 0 1 11 15V19A2 2 0 0 1 9 21H3A2 2 0 0 1 1 19V15A2 2 0 0 1 3 13ZM15 13H21A2 2 0 0 1 23 15V19A2 2 0 0 1 21 21H15A2 2 0 0 1 13 19V15A2 2 0 0 1 15 13Z")]);
         all.TryAdd("view.list", [Stroke("M4 4H6A2 2 0 0 1 8 6V8A2 2 0 0 1 6 10H4A2 2 0 0 1 2 8V6A2 2 0 0 1 4 4ZM4 14H6A2 2 0 0 1 8 16V18A2 2 0 0 1 6 20H4A2 2 0 0 1 2 18V16A2 2 0 0 1 4 14ZM10 7H21M10 17H21")]);
+        // "Customize Player" palette (2107:5604): items the icon set has no component for.
+        all.TryAdd("speed", [Stroke("M5.6 18.4A9 9 0 1 1 18.4 18.4"), Stroke("M12 13L15.5 8.5"), Fill("M12 11.5A1.5 1.5 0 1 1 11.99 11.5Z")]);
+        all.TryAdd("snapshot", [Stroke("M4 8.5V6.5A2 2 0 0 1 6 4.5H8M16 4.5H18A2 2 0 0 1 20 6.5V8.5M20 15.5V17.5A2 2 0 0 1 18 19.5H16M8 19.5H6A2 2 0 0 1 4 17.5V15.5"),
+                                Stroke("M12 9A3 3 0 1 1 11.99 9Z")]);
+        all.TryAdd("pip", [Stroke("M5 4.75H19A2.25 2.25 0 0 1 21.25 7V17A2.25 2.25 0 0 1 19 19.25H5A2.25 2.25 0 0 1 2.75 17V7A2.25 2.25 0 0 1 5 4.75Z"),
+                           Fill("M12.5 11H18V16H12.5Z")]);
+        all.TryAdd("zoom", [Stroke("M11 3.75A7.25 7.25 0 1 1 10.99 3.75Z"), Stroke("M16.25 16.25L20.5 20.5"), Stroke("M11 8V14M8 11H14")]);
+        all.TryAdd("seekbar", [Stroke("M2.75 12H21.25"), Fill("M8 8H10.5V16H8Z")]);
+        all.TryAdd("thumbnail", [Fill("M6 4H18A2 2 0 0 1 20 6V18A2 2 0 0 1 18 20H6A2 2 0 0 1 4 18V6A2 2 0 0 1 6 4Z")]);
         all.TryAdd("export", [Stroke("M12 14.5V3.75M8.25 7.5L12 3.75L15.75 7.5"),
                               Stroke("M8 10.75H6.75A1.5 1.5 0 0 0 5.25 12.25V18.75A1.5 1.5 0 0 0 6.75 20.25H17.25A1.5 1.5 0 0 0 18.75 18.75V12.25A1.5 1.5 0 0 0 17.25 10.75H16")]);
     }

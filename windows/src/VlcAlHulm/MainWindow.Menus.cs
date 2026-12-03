@@ -25,7 +25,7 @@ public sealed partial class MainWindow
         MenuEntry.Separator,
         new("Profile (Default)", "profile", Submenu: () => [new("Default", Checked: true)]),
         new("Keyboard Shortcuts", "hotkeys", Invoke: () => _ = ShowShortcutsAsync()),
-        new("Customize Player", "paint", Invoke: () => ShowSettings("interface")),
+        new("Customize Player", "paint", Invoke: () => _ = CustomizePlayerAsync()),
         new("Settings", "settings", "Ctrl + P", () => ShowSettings()),
         new("About VLC", "info", "Shift + F1", () => About_Click(this, new RoutedEventArgs())),
     ];
@@ -100,7 +100,7 @@ public sealed partial class MainWindow
                 new("Bookmarks", Invoke: () => ShowPanel(PanelKind.Queue, "bookmarks")),
                 new("Chapters", Invoke: () => ShowPanel(PanelKind.Queue, "chapters")),
                 MenuEntry.Separator,
-                new("Shuffle", Checked: _shuffle, Invoke: () => { _shuffle = !_shuffle; if (_panelKind == PanelKind.Queue) _panel?.Refresh(); }),
+                new("Shuffle", Checked: _shuffle, Invoke: ToggleShuffle),
             ]),
             new("Open Media", "file", Submenu: OpenEntries),
             new("Quit VLC", "quit", "Ctrl + Q", Close),

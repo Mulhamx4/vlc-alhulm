@@ -58,6 +58,8 @@ windows/src/VlcAlHulm/
   MainWindow.Tracks.cs      — Add Subtitles / Add Audio Tracks dialog, stored external tracks
   MainWindow.Music.cs       — Player - Music (cover, blurred backdrop, title - artist)
   MainWindow.LibraryTools.cs — library toolbar: View Options (list / grid), Sorting Options, More (folder menu)
+  MainWindow.Customize.cs   — the player's bars (title / top row / controls) built from a layout, Customize Player dialog
+  Player/BarLayout.cs       — the bar layout: three ordered lists of item ids, parse / move / insert / remove
   Engine/PlayerEngine.cs    — the only file that calls libvlc
   Library/                  — Library (folders), RecentStore, PlaylistStore, ProgressStore, ExternalTrackStore
   Settings/                 — SettingsStore, SettingsView, SettingControls (Ui helpers)
@@ -71,7 +73,7 @@ tools/                      — generators for icons, tokens, settings
 ```
 
 **Data model** (all in `%LocalAppData%\VlcAlHulm\`):
-`settings.json` {id: value; also library/sort, library/view} · `recent.json` [path] · `playlists.json` [{Name, Thumbnail, Items[], Created}] ·
+`settings.json` {id: value; also library/sort, library/view, player/bars ("title|top|controls" item ids)} · `recent.json` [path] · `playlists.json` [{Name, Thumbnail, Items[], Created}] ·
 `progress.json` {path: fraction 0..1} · `subtitles.json` / `audio-tracks.json` {videoPath: [trackPath]}
 
 **State ownership:** playback state lives in `PlayerEngine`; library location (`_section`, `_folder`,
@@ -98,7 +100,7 @@ Verify = run the app and drive it through UI Automation / real clicks, with scre
 | GOAL-12 | Sort button opens Sorting Options (Figma 856:2215) and sorts accordingly; Artist / Album / Track / Disc (from the files' tags) only in Music; the choice is kept; the play queue follows the shown order | manual: tagged test mp3s + dated clips, every order checked by on-screen row position 2026-12-03 | verified (Watched / Unwatched First not exercised: both test clips were watched) |
 | GOAL-13 | Add Subtitles dialog pairs a folder's videos with subtitle files (Figma 1911:7545…); the pick loads whenever the video plays | manual: media/ + Subs/ .srt, pair, Save, play → subtitle on screen 2026-12-03 | verified (dialog opened from code: screen was locked, so the right-click path was not clicked; audio twin built on the same code, not played) |
 | GOAL-14 | Player - Music layout for audio files (Figma 4767:23726): blurred cover behind a 738px cover and "Title - Artist"; the mini player shows the cover; a chosen visualizer replaces it | manual: tagged mp3 with cover, mp3 without, then a video 2026-12-03 | verified |
-| GOAL-15 | Player - customize: choose which controls the bar shows (Figma 2107:5604…) | manual | not started |
+| GOAL-15 | Player - customize (Figma 2107:5604, 2160:6137…8732): "Customize Player" in the ··· menu opens a palette over the video; the bars stay live with each item outlined; items move by drag or by their menu (Move Left / Right, Move to another bar, Remove, Add from the palette); Save stores "player/bars", Cancel restores | manual via UIA 2026-12-03: added Snapshot (PNG written), moved Seek Bar to the top row, saved, restarted (layout kept), moved back and removed via menus (default string saved), Forward 10s (+10 s), Shuffle (state On), Picture in Picture (2103x1182 → 860x360 → back), opened from the library (returns there), full screen bars | verified — the drag gestures and the visual match are NOT checked: the session was locked (no mouse, no window rendering) |
 | GOAL-16 | Onboarding on first launch (Figma 1899:3055, 1902:*) | manual: delete settings, launch | not started |
 | GOAL-17 | Light theme matches "Player - Light" (2425:13624) across library, panels, menus, dialogs | manual: Settings › theme Light | not started |
 | GOAL-18 | Arabic / RTL layout is correct | manual: FlowDirection RightToLeft | not started |
@@ -115,6 +117,7 @@ Verify = run the app and drive it through UI Automation / real clicks, with scre
 | Panel "Preset" dropdown (MainWindow.Panels.cs SettingsFooter) | one entry "Default Preset", choosing does nothing — dead UI | yes — needs presets design |
 | Glass blur of menus | popups can't blur what is behind them; solid #191919 used | no — deliberate |
 | macOS app (`macos/`) | starts after the Windows app is accepted | no — by plan |
+| Customize palette items Record, HDR, Right Sidebar, Playlist Name, Favorite, Bookmark, Bookmarks | left out of the palette: no record API, HDR has no options, the right library panel is GOAL-21, the playing playlist isn't tracked, favorites and bookmark storage don't exist | no — add each with its feature |
 
 ## [INCIDENT_LOG]
 

@@ -24,40 +24,14 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- ═══ Title bar (40px). Transparent so Mica shows through, like the design's blurred #191919. -->
+        <!-- ═══ Title bar (40px). Transparent so Mica shows through, like the design's blurred #191919.
+             After the logo, TitleStrip holds the items "Customize Player" puts there (MainWindow.Customize.cs). -->
         <Grid x:Name="TitleBar" Grid.Row="0">
-            <StackPanel x:Name="TitleLeft" Orientation="Horizontal" Spacing="7" Margin="6,6,0,6"
-                        HorizontalAlignment="Left">
-                <Border Width="38" Height="28" Padding="7,2">
-                    <c:VIcon Glyph="vlc" Foreground="{ThemeResource Accent.Logo.Brush}" />
-                </Border>
-                <Button x:Name="MoreButton" Style="{StaticResource IconButton}" Padding="2"
-                        ToolTipService.ToolTip="Menu" Click="MoreButton_Click">
-                    <c:VIcon Glyph="more" />
-                </Button>
-                <StackPanel x:Name="PlayerTitleTools" Orientation="Horizontal" Spacing="7" Visibility="Collapsed">
-                    <Button x:Name="SidebarToggle" Style="{StaticResource IconButton}" Click="SidebarToggle_Click"
-                            ToolTipService.ToolTip="Show sidebar">
-                        <c:VIcon Glyph="sidebar.left" />
-                    </Button>
-                    <Rectangle Width="1" Height="16" VerticalAlignment="Center" Fill="{ThemeResource Divider.Bright.Brush}" />
-                    <Button Style="{StaticResource IconButton}" Padding="4,2" Click="ShowLibrary_Click" ToolTipService.ToolTip="Show in library">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <c:VIcon Glyph="folder" Size="20" />
-                            <TextBlock x:Name="LocationText" Style="{StaticResource Label}" Text="Videos" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-            </StackPanel>
-
-            <TextBlock x:Name="TitleText" Style="{StaticResource Body}" HorizontalAlignment="Center"
-                       MaxWidth="600" Text="VLC الحلم" />
-
-            <!-- Fullscreen sits just left of the system caption buttons (margin set from code). -->
-            <Button x:Name="FullscreenButton" Style="{StaticResource IconButton}" HorizontalAlignment="Right"
-                    Click="Fullscreen_Click" ToolTipService.ToolTip="Full screen (F11)">
-                <c:VIcon Glyph="fullscreen" />
-            </Button>
+            <Border Width="38" Height="28" Padding="7,2" Margin="6,6,0,6" HorizontalAlignment="Left">
+                <c:VIcon Glyph="vlc" Foreground="{ThemeResource Accent.Logo.Brush}" />
+            </Border>
+            <!-- Spans the bar; its insets clear the logo and the system caption buttons (set from code). -->
+            <Grid x:Name="TitleStrip" Margin="0,6" ColumnSpacing="7" />
         </Grid>
 
         <!-- ═══ Body -->
@@ -274,31 +248,47 @@
             </Border>
         </Grid>
 
-        <!-- ═══ Controls (54px, #1B1B1B, 20px padding, 20px between groups). -->
-        <Grid x:Name="ControlsBar" Grid.Row="2" Height="54" Padding="20,0" ColumnSpacing="20"
-              Background="{ThemeResource BG.A3.Brush}" Visibility="Collapsed">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+        <!-- ═══ Controls: a row above (empty unless customized) and the 54px #1B1B1B bar, 20px padding. -->
+        <StackPanel x:Name="BottomBars" Grid.Row="2" Background="{ThemeResource BG.A3.Brush}" Visibility="Collapsed">
+            <Grid x:Name="TopStrip" Height="54" ColumnSpacing="20" Visibility="Collapsed" />
+            <Grid x:Name="ControlsBar" Height="54" ColumnSpacing="20" />
+        </StackPanel>
 
-            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <Button Style="{StaticResource IconButton}" Click="Previous_Click" ToolTipService.ToolTip="Back 10 s (←)">
-                    <c:VIcon Glyph="previous" />
-                </Button>
-                <Button x:Name="PlayButton" Style="{StaticResource PlayButton}" Click="PlayPause_Click"
-                        ToolTipService.ToolTip="Play / pause (Space)">
-                    <c:VIcon x:Name="PlayIcon" Glyph="play" />
-                </Button>
-                <Button Style="{StaticResource IconButton}" Click="Next_Click" ToolTipService.ToolTip="Forward 10 s (→)">
-                    <c:VIcon Glyph="next" />
-                </Button>
-            </StackPanel>
+        <!-- ═══ The bar items. Collapsed here: the layout code moves each to the strip it belongs in. -->
+        <Grid x:Name="ItemPool" Grid.Row="2" Visibility="Collapsed">
+            <Button x:Name="MoreButton" Style="{StaticResource IconButton}" Padding="2"
+                    ToolTipService.ToolTip="Menu" Click="MoreButton_Click">
+                <c:VIcon Glyph="more" />
+            </Button>
+            <Button x:Name="SidebarToggle" Style="{StaticResource IconButton}" Click="SidebarToggle_Click"
+                    ToolTipService.ToolTip="Show sidebar">
+                <c:VIcon Glyph="sidebar.left" />
+            </Button>
+            <Button x:Name="LocationButton" Style="{StaticResource IconButton}" Padding="4,2" Click="ShowLibrary_Click"
+                    ToolTipService.ToolTip="Show in library">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:VIcon Glyph="folder" Size="20" />
+                    <TextBlock x:Name="LocationText" Style="{StaticResource Label}" Text="Videos" />
+                </StackPanel>
+            </Button>
+            <TextBlock x:Name="TitleText" Style="{StaticResource Body}" MaxWidth="600" VerticalAlignment="Center"
+                       Text="VLC الحلم" />
+            <Button x:Name="FullscreenButton" Style="{StaticResource IconButton}"
+                    Click="Fullscreen_Click" ToolTipService.ToolTip="Full screen (F11)">
+                <c:VIcon Glyph="fullscreen" />
+            </Button>
 
-            <Grid Grid.Column="1" ColumnSpacing="8" Height="28">
+            <Button x:Name="PreviousButton" Style="{StaticResource IconButton}" Click="Previous_Click" ToolTipService.ToolTip="Previous">
+                <c:VIcon Glyph="previous" />
+            </Button>
+            <Button x:Name="PlayButton" Style="{StaticResource PlayButton}" Click="PlayPause_Click"
+                    ToolTipService.ToolTip="Play / pause (Space)">
+                <c:VIcon x:Name="PlayIcon" Glyph="play" />
+            </Button>
+            <Button x:Name="NextButton" Style="{StaticResource IconButton}" Click="Next_Click" ToolTipService.ToolTip="Next">
+                <c:VIcon Glyph="next" />
+            </Button>
+            <Grid x:Name="SeekItem" ColumnSpacing="8" Height="28">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
@@ -308,28 +298,22 @@
                 <c:SeekBar x:Name="Seek" Grid.Column="1" Seeked="Seek_Seeked" />
                 <TextBlock x:Name="Duration" Grid.Column="2" Style="{StaticResource TimeBox}" Text="00:00:00" />
             </Grid>
-
-            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <StackPanel x:Name="VolumeItem" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <Button Style="{StaticResource IconButton}" Padding="0" Click="Mute_Click" ToolTipService.ToolTip="Mute (M)">
                     <c:VIcon x:Name="VolumeIcon" Glyph="volume.high" />
                 </Button>
                 <c:VolumeBar x:Name="Volume" Changed="Volume_Changed" />
             </StackPanel>
-
-            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                <Button Style="{StaticResource IconButton}" Click="Audio_Click" ToolTipService.ToolTip="Audio tracks">
-                    <c:VIcon x:Name="AudioIcon" Glyph="audio" />
-                </Button>
-                <Button Style="{StaticResource IconButton}" Click="Subtitles_Click" ToolTipService.ToolTip="Subtitles">
-                    <c:VIcon x:Name="SubtitlesIcon" Glyph="subtitles" />
-                </Button>
-                <Button Style="{StaticResource IconButton}" Click="PlayerSettings_Click" ToolTipService.ToolTip="Playback settings">
-                    <c:VIcon x:Name="SettingsIcon" Glyph="playback-settings" />
-                </Button>
-            </StackPanel>
-
-            <Button Grid.Column="4" Style="{StaticResource IconButton}" Click="Queue_Click"
-                    ToolTipService.ToolTip="Queue">
+            <Button x:Name="AudioButton" Style="{StaticResource IconButton}" Click="Audio_Click" ToolTipService.ToolTip="Audio tracks">
+                <c:VIcon x:Name="AudioIcon" Glyph="audio" />
+            </Button>
+            <Button x:Name="SubtitlesButton" Style="{StaticResource IconButton}" Click="Subtitles_Click" ToolTipService.ToolTip="Subtitles">
+                <c:VIcon x:Name="SubtitlesIcon" Glyph="subtitles" />
+            </Button>
+            <Button x:Name="SettingsButton" Style="{StaticResource IconButton}" Click="PlayerSettings_Click" ToolTipService.ToolTip="Playback settings">
+                <c:VIcon x:Name="SettingsIcon" Glyph="playback-settings" />
+            </Button>
+            <Button x:Name="QueueButton" Style="{StaticResource IconButton}" Click="Queue_Click" ToolTipService.ToolTip="Queue">
                 <c:VIcon x:Name="QueueIcon" Glyph="lists" />
             </Button>
         </Grid>

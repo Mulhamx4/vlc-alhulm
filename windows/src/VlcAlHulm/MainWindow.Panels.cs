@@ -456,7 +456,7 @@ public sealed partial class MainWindow
                 _settings.Set("playback/repeat", repeat switch { "Off" => "All", "All" => "Current item", _ => "Off" });
                 _panel?.Refresh();
             }, repeat != "Off"),
-            Kit.Tool(Root, "shuffle.right", "Shuffle", () => { _shuffle = !_shuffle; _panel?.Refresh(); }, _shuffle),
+            Kit.Tool(Root, "shuffle.right", "Shuffle", ToggleShuffle, _shuffle),
             Kit.Tool(Root, "remove", "Remove from queue", () =>
             {
                 if (_queueSelection < 0 || _queueSelection >= _queue.Count) return;

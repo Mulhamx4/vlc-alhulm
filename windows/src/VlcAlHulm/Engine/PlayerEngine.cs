@@ -394,6 +394,9 @@ public sealed class PlayerEngine : IDisposable
         if (_player is { IsSeekable: true }) _player.Time = Math.Max(0, milliseconds);
     }
 
+    /// <summary>Saves the current video frame, at its own size, as a PNG. False when there is no video.</summary>
+    public bool TakeSnapshot(string path) => _player is { } player && player.TakeSnapshot(0, path, 0, 0);
+
     private void Post(PlaybackState state) => _ui.TryEnqueue(() =>
     {
         State = state;

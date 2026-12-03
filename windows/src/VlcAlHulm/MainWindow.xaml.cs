@@ -114,7 +114,7 @@ public sealed partial class MainWindow : Window
 
         _hideControlsTimer = DispatcherQueue.CreateTimer();
         _hideControlsTimer.Interval = TimeSpan.FromSeconds(2.5);
-        _hideControlsTimer.Tick += (_, _) => { if (_fullscreen && _panelKind == PanelKind.None) ControlsBar.Visibility = Visibility.Collapsed; };
+        _hideControlsTimer.Tick += (_, _) => { if (_fullscreen && _panelKind == PanelKind.None && _editBars is null) BottomBars.Visibility = Visibility.Collapsed; };
         _singleClickTimer = DispatcherQueue.CreateTimer();
         _singleClickTimer.Interval = TimeSpan.FromMilliseconds(280);
         _singleClickTimer.IsRepeating = false;
@@ -128,6 +128,7 @@ public sealed partial class MainWindow : Window
         MediaGrid.ElementPrepared += (_, e) => { StyleMediaItem((Button)e.Element); DecorateMediaItem((Button)e.Element); };
         BuildNav();
         ApplyView();
+        LoadBars();
         AddShortcuts();
         ShowSection(Section.Videos);
 
@@ -155,7 +156,13 @@ public sealed partial class MainWindow : Window
     {
         if (Root.XamlRoot is null) return;
         var scale = Root.XamlRoot.RasterizationScale;
-        FullscreenButton.Margin = new Thickness(0, 0, AppWindow.TitleBar.RightInset / scale + 6, 0);
+        var inset = AppWindow.TitleBar.RightInset / scale + 6;
+        if (Math.Abs(inset - _captionInset) > 0.5)
+        {
+            _captionInset = inset;
+            _barsKey = null;
+            ApplyBars();
+        }
 
         RectInt32 Rect(FrameworkElement e)
         {
@@ -164,8 +171,9 @@ public sealed partial class MainWindow : Window
                                  (int)Math.Round(b.Width * scale), (int)Math.Round(b.Height * scale));
         }
 
-        var regions = new List<RectInt32> { Rect(MoreButton), Rect(FullscreenButton) };
-        if (PlayerTitleTools.Visibility == Visibility.Visible) regions.Add(Rect(PlayerTitleTools));
+        // While the bars are being customized the whole strip takes drops; otherwise only its buttons.
+        var regions = _editBars is not null ? [Rect(TitleStrip)]
+            : _titleButtons.Where(b => b.XamlRoot is not null && b.ActualWidth > 0).Select(Rect).ToList();
         InputNonClientPointerSource.GetForWindowId(AppWindow.Id)
             .SetRegionRects(NonClientRegionKind.Passthrough, regions.ToArray());
     }
@@ -412,8 +420,7 @@ public sealed partial class MainWindow : Window
         SidebarRail.Visibility = player && _railShown && !_fullscreen ? Visibility.Visible : Visibility.Collapsed;
         LibraryPage.Visibility = player ? Visibility.Collapsed : Visibility.Visible;
         PlayerPage.Visibility = player ? Visibility.Visible : Visibility.Collapsed;
-        ControlsBar.Visibility = player ? Visibility.Visible : Visibility.Collapsed;
-        PlayerTitleTools.Visibility = player ? Visibility.Visible : Visibility.Collapsed;
+        BottomBars.Visibility = player ? Visibility.Visible : Visibility.Collapsed;
         MiniCard.Visibility = !player && hasMedia ? Visibility.Visible : Visibility.Collapsed;
         VideoHost.Visibility = hasMedia ? Visibility.Visible : Visibility.Collapsed;
         // Audio: the cover shows through; the surface stays (libvlc needs it shown to start) and keeps its clicks.
@@ -443,10 +450,10 @@ public sealed partial class MainWindow : Window
         if (player && _uiHidden)
         {
             // "Hide UI": only the video stays.
-            ControlsBar.Visibility = Visibility.Collapsed;
+            BottomBars.Visibility = Visibility.Collapsed;
             SidebarRail.Visibility = Visibility.Collapsed;
-            PlayerTitleTools.Visibility = Visibility.Collapsed;
         }
+        ApplyBars();
         UpdateTitleBarRegions();
     }
 
@@ -507,6 +514,7 @@ public sealed partial class MainWindow : Window
         LocationText.Text = MiniFolder.Text.Length > 0 ? MiniFolder.Text : _section.ToString();
         IdleLogo.Visibility = Visibility.Collapsed;
         ShowMusic(source);
+        ShowBarInfo(source);
         SetMode(Mode.Player);
         if (_panelKind == PanelKind.Queue) _panel?.Refresh();
     }
@@ -588,9 +596,9 @@ public sealed partial class MainWindow : Window
         TitleBar.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
 
         // In full screen the controls float over the video ("Player - hide UI") and hide when idle.
-        Grid.SetRow(ControlsBar, on ? 1 : 2);
-        ControlsBar.VerticalAlignment = on ? VerticalAlignment.Bottom : VerticalAlignment.Stretch;
-        ControlsBar.Background = Theme.Brush(Root, on ? "BG.B1Transparent.Brush" : "BG.A3.Brush");
+        Grid.SetRow(BottomBars, on ? 1 : 2);
+        BottomBars.VerticalAlignment = on ? VerticalAlignment.Bottom : VerticalAlignment.Stretch;
+        BottomBars.Background = Theme.Brush(Root, on ? "BG.B1Transparent.Brush" : "BG.A3.Brush");
         SetMode(Mode.Player);
         PlacePanel();
         if (on) _hideControlsTimer.Start(); else _hideControlsTimer.Stop();
@@ -599,7 +607,7 @@ public sealed partial class MainWindow : Window
     private void Root_PointerMoved(object sender, PointerRoutedEventArgs e)
     {
         if (!_fullscreen) return;
-        ControlsBar.Visibility = Visibility.Visible;
+        BottomBars.Visibility = Visibility.Visible;
         _hideControlsTimer.Stop();
         _hideControlsTimer.Start();
     }
