@@ -144,8 +144,9 @@
                         </ItemsRepeater.Layout>
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="lib:MediaEntry">
-                                <Button Style="{StaticResource NavButton}" Width="406" Click="MediaItem_Click"
-                                        Tag="{x:Bind}" ToolTipService.ToolTip="{x:Bind Path}">
+                                <Button Style="{StaticResource NavButton}" Width="406" Click="MediaItem_Click" RightTapped="MediaItem_RightTapped"
+                                        Tag="{x:Bind}" ToolTipService.ToolTip="{x:Bind Path}"
+                                        AutomationProperties.Name="{x:Bind Name}">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
                                         <Border Width="32" Height="32" CornerRadius="4" Background="{ThemeResource BG.A1.Brush}">
                                             <c:VIcon Glyph="{x:Bind c:Glyphs.ForEntry(IsFolder, Path)}" Size="20" />
@@ -299,6 +300,17 @@
               Background="{ThemeResource BG.B2Transparent.Brush}" Tapped="SettingsOverlay_Tapped"
               SizeChanged="SettingsOverlay_SizeChanged">
             <Border x:Name="SettingsHost" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    CornerRadius="14" Translation="0,0,48">
+                <Border.Shadow>
+                    <ThemeShadow />
+                </Border.Shadow>
+            </Border>
+        </Grid>
+
+        <!-- ═══ Dialogs (Figma "new playlist", "Open network stream", …) over the dimmed window. -->
+        <Grid x:Name="DialogOverlay" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed"
+              Background="{ThemeResource BG.B2Transparent.Brush}" Tapped="DialogOverlay_Tapped">
+            <Border x:Name="DialogHost" HorizontalAlignment="Center" VerticalAlignment="Center"
                     CornerRadius="14" Translation="0,0,48">
                 <Border.Shadow>
                     <ThemeShadow />

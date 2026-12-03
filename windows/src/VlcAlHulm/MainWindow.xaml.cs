@@ -263,12 +263,13 @@ public sealed partial class MainWindow : Window
                     ? "Welcome to VLC الحلم.\nOpen a file, drop one on the window, or pick a library on the left."
                     : "Nothing played yet.");
                 break;
+            case Section.Playlists:
+                ShowPlaylistLocation(PlaylistsRoot);
+                break;
             default:
                 _entries = [];
                 SetCrumbs([(section.ToString(), "")]);
-                ApplyFilter(section == Section.Network
-                    ? "Play a stream from a URL (http, https, rtsp, rtmp, udp…)."
-                    : "Playlists are coming in the next version.");
+                ApplyFilter("Play a stream from a URL (http, https, rtsp, rtmp, udp…).");
                 break;
         }
     }
@@ -279,6 +280,11 @@ public sealed partial class MainWindow : Window
         {
             _back.Push(_folder);
             _forward.Clear();
+        }
+        if (folder.StartsWith("vlc-", StringComparison.Ordinal))
+        {
+            ShowPlaylistLocation(folder);
+            return;
         }
         _folder = folder;
         _entries = Library.Library.List(folder, _kind);
@@ -357,12 +363,19 @@ public sealed partial class MainWindow : Window
     private void MediaItem_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as Button)?.Tag is not MediaEntry entry) return;
-        if (entry.IsFolder)
+        if (entry.Path == Glyphs.CreatePlaylist)
+        {
+            _ = NewPlaylistAsync();
+            return;
+        }
+        if (entry.IsFolder || entry.Path.StartsWith(Glyphs.PlaylistPrefix, StringComparison.Ordinal))
         {
             NavigateTo(entry.Path);
             return;
         }
-        var queue = _entries.Where(x => !x.IsFolder).Select(x => x.Path).ToList();
+        var queue = _entries
+            .Where(x => !x.IsFolder && !x.Path.StartsWith("vlc-", StringComparison.Ordinal))
+            .Select(x => x.Path).ToList();
         Play(entry.Path, queue);
     }
 
@@ -675,6 +688,14 @@ public sealed partial class MainWindow : Window
             accelerator.Invoked += (_, args) =>
             {
                 // Let text boxes keep their keys (space, arrows).
+                // A dialog keeps every key; Esc cancels it.
+                if (DialogOverlay.Visibility == Visibility.Visible)
+                {
+                    if (key != VirtualKey.Escape) return;
+                    CancelDialog();
+                    args.Handled = true;
+                    return;
+                }
                 if (FocusManager.GetFocusedElement(Root.XamlRoot) is TextBox) return;
                 // The settings panel keeps its keys (space on a toggle, arrows on a slider); Esc closes it.
                 if (SettingsOverlay.Visibility == Visibility.Visible)

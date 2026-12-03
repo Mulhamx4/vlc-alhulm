@@ -275,6 +275,10 @@ public sealed class PlayerEngine : IDisposable
     public bool AddSubtitleFile(string path) =>
         _player?.AddSlave(MediaSlaveType.Subtitle, new Uri(path).AbsoluteUri, true) ?? false;
 
+    /// <summary>Adds an audio file (another language, a commentary) to the playing media as a track.</summary>
+    public bool AddAudioFile(string path) =>
+        _player?.AddSlave(MediaSlaveType.Audio, new Uri(path).AbsoluteUri, true) ?? false;
+
     /// <summary>Audio outputs of the default module: (id, name). The first entry is the system default.</summary>
     public IReadOnlyList<MediaTrack> AudioDevices =>
         _player?.AudioOutputDeviceEnum.Select((d, i) => new MediaTrack(i, d.Description ?? d.DeviceIdentifier ?? "", d.DeviceIdentifier)).ToList()

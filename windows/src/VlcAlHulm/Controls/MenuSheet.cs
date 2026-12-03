@@ -36,13 +36,15 @@ internal sealed class MenuSheet
     private readonly FrameworkElement _owner;
     private readonly MenuSheet? _parent;
     private readonly Flyout _flyout;
+    private readonly bool _accentIcons;
     private MenuSheet? _child;
     private Button? _childRow;
 
-    private MenuSheet(FrameworkElement owner, IReadOnlyList<MenuEntry> entries, double width, MenuSheet? parent)
+    private MenuSheet(FrameworkElement owner, IReadOnlyList<MenuEntry> entries, double width, MenuSheet? parent, bool accentIcons)
     {
         _owner = owner;
         _parent = parent;
+        _accentIcons = accentIcons;
         _flyout = new Flyout
         {
             FlyoutPresenterStyle = PresenterStyle(owner),
@@ -52,11 +54,14 @@ internal sealed class MenuSheet
         _flyout.Closed += (_, _) => _child?._flyout.Hide();
     }
 
-    /// <summary>Opens a menu under <paramref name="target"/>, or at <paramref name="point"/> inside it.</summary>
+    /// <summary>
+    /// Opens a menu under <paramref name="target"/>, or at <paramref name="point"/> inside it.
+    /// <paramref name="accentIcons"/>: the library's file and playlist menus draw their icons in the accent.
+    /// </summary>
     public static MenuSheet ShowAt(FrameworkElement owner, FrameworkElement target, IReadOnlyList<MenuEntry> entries,
-                                   double width, Point? point = null)
+                                   double width, Point? point = null, bool accentIcons = false)
     {
-        var sheet = new MenuSheet(owner, entries, width, null);
+        var sheet = new MenuSheet(owner, entries, width, null, accentIcons);
         var options = point is { } p
             ? new FlyoutShowOptions { Position = p, Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft, ShowMode = FlyoutShowMode.Standard }
             : new FlyoutShowOptions { Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft, ShowMode = FlyoutShowMode.Standard };
@@ -129,7 +134,7 @@ internal sealed class MenuSheet
             {
                 Glyph = glyph,
                 Size = entry.Glyph is null ? 20 : 24,
-                Foreground = Ui.B(_owner, entry.Glyph is null || entry.Checked ? "Accent.Main" : "FG.A2"),
+                Foreground = Ui.B(_owner, entry.Glyph is null || entry.Checked || _accentIcons ? "Accent.Main" : "FG.A2"),
             });
         }
 
@@ -182,7 +187,7 @@ internal sealed class MenuSheet
         CloseChild();
         var items = entry.Submenu!();
         if (items.Count == 0) return;
-        _child = new MenuSheet(_owner, items, 260, this);
+        _child = new MenuSheet(_owner, items, 260, this, _accentIcons);
         _childRow = row;
         _child._flyout.Opened += (_, _) => { if (focus) FocusFirst(_child); };
         _child._flyout.ShowAt(row, new FlyoutShowOptions

@@ -37,6 +37,12 @@ public sealed class RecentStore
         Save();
     }
 
+    /// <summary>"Mark as unwatched": forget one item.</summary>
+    public void Remove(string path)
+    {
+        if (_items.RemoveAll(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase)) > 0) Save();
+    }
+
     /// <summary>Settings › Privacy › "Clear history now".</summary>
     public void Clear()
     {

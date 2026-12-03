@@ -68,5 +68,12 @@ internal static class ExtraIcons
                           Stroke("M3.75 15H20.25")]);
         all.TryAdd("quit", [Stroke("M13.5 4.75H7.75A2 2 0 0 0 5.75 6.75V17.25A2 2 0 0 0 7.75 19.25H13.5"),
                             Stroke("M10.5 12H20.25M17 8.75L20.25 12L17 15.25")]);
+
+        // The library's file and playlist menus (Figma "file context menu", "playlist context menu").
+        all.TryAdd("heart", [Stroke("M12 19.25C12 19.25 4 14.75 4 9.25A4.25 4.25 0 0 1 12 7.25A4.25 4.25 0 0 1 20 9.25C20 14.75 12 19.25 12 19.25Z")]);
+        all.TryAdd("watched", [Stroke("M3 12C5 7.75 8.25 5.75 12 5.75S19 7.75 21 12C19 16.25 15.75 18.25 12 18.25S5 16.25 3 12Z"),
+                               Stroke("M9.5 12L11.25 13.75L14.75 10.25")]);
+        all.TryAdd("export", [Stroke("M12 14.5V3.75M8.25 7.5L12 3.75L15.75 7.5"),
+                              Stroke("M8 10.75H6.75A1.5 1.5 0 0 0 5.25 12.25V18.75A1.5 1.5 0 0 0 6.75 20.25H17.25A1.5 1.5 0 0 0 18.75 18.75V12.25A1.5 1.5 0 0 0 17.25 10.75H16")]);
     }
 }
