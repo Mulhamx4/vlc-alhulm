@@ -59,7 +59,7 @@ public sealed partial class MainWindow
     private void WelcomeStep(Canvas canvas)
     {
         Place(canvas, new VIcon { Glyph = "vlc", Size = 141, Foreground = Ui.B(Root, "Accent.Logo") }, 475, 116);
-        Place(canvas, Centred(Light("Welcome to VLC!", "FG.1", 32), OnboardingWidth), 0, 286);
+        Place(canvas, Centred(Light("Welcome to VLC!", "Text.Strong", 32), OnboardingWidth), 0, 286);
 
         var about = Light("VLC is a free and open source cross-platform multimedia player and framework that plays most " +
                           "multimedia files as well as DVDs, Audio CDs, VCDs, and various streaming protocols.", "FG.A1", 16);
@@ -336,7 +336,7 @@ public sealed partial class MainWindow
             Height = 42, VerticalAlignment = VerticalAlignment.Bottom, CornerRadius = new CornerRadius(12),
             Background = Ui.B(Root, "BG.A5"),
         });
-        var label = Light(key, "FG.1", 16);
+        var label = Light(key, "Text.Strong", 16);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         var side = key.Length > 1 ? 22 : 15;
         cap.Children.Add(new Border

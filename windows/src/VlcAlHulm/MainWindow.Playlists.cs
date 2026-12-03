@@ -159,7 +159,9 @@ public sealed partial class MainWindow
         dropZone.Children.Add(new Rectangle
         {
             RadiusX = 6, RadiusY = 6, StrokeThickness = 2, StrokeDashArray = [2, 2],
-            Stroke = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 0x2D, 0x2D, 0x2D)),
+            // #2D2D2D in the (dark-only) design; the light theme's divider on the light drop zone.
+            Stroke = Theme.Current == ElementTheme.Light ? Ui.B(Root, "Divider.Bright")
+                : new SolidColorBrush(Windows.UI.Color.FromArgb(255, 0x2D, 0x2D, 0x2D)),
         });
         var dropButton = new Button
         {

@@ -143,7 +143,7 @@ public sealed partial class MainWindow
             {
                 var on = ticked.Contains(track);
                 var content = new Grid();
-                content.Children.Add(TrackLabel(Path.GetRelativePath(source, track), audio ? "audio" : "subtitles", on ? "FG.2" : "FG.A1"));
+                content.Children.Add(TrackLabel(Path.GetRelativePath(source, track), audio ? "audio" : "subtitles", on ? "Text.Heading" : "FG.A1"));
                 if (on) content.Children.Add(new VIcon { Glyph = "tick", Size = 20, HorizontalAlignment = HorizontalAlignment.Right, Foreground = Ui.B(Root, "Accent.Main") });
                 var row = new Button
                 {

@@ -179,7 +179,7 @@ public sealed partial class MainWindow
                 var group = new StackPanel { Spacing = 14 };
                 foreach (var (action, keys) in shown)
                 {
-                    group.Children.Add(ShortcutRow(Ui.Text(Root, action, "FG.2"), KeyBox(keys), KeyBox(""), header: false));
+                    group.Children.Add(ShortcutRow(Ui.Text(Root, action, "Text.Heading"), KeyBox(keys), KeyBox(""), header: false));
                 }
                 list.Children.Add(group);
             }
@@ -227,7 +227,7 @@ public sealed partial class MainWindow
 
     private Border KeyBox(string keys)
     {
-        var text = Ui.Text(Root, keys, "FG.2");
+        var text = Ui.Text(Root, keys, "Text.Heading");
         text.HorizontalAlignment = HorizontalAlignment.Center;
         return new Border { Height = 33, CornerRadius = new CornerRadius(6), Background = Ui.B(Root, "BG.B2"), Child = text };
     }
