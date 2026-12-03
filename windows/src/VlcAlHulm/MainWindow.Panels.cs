@@ -92,7 +92,13 @@ public sealed partial class MainWindow
     {
         if (_panel is null) return;
         var bar = _fullscreen ? 54 : 0; // in full screen the bar floats over the same row
-        PanelHost.Margin = new Thickness(0, 0, 20, 20 + bar);
+        // The control bar stays left-to-right in Arabic, so the panel stays above its buttons on the right:
+        // in a right-to-left window that is the logical left.
+        var rtl = Root.FlowDirection == FlowDirection.RightToLeft;
+        PanelHost.HorizontalAlignment = rtl ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        // There the icon rail is on the right too, under the panel's row: keep clear of it.
+        var rail = rtl && SidebarRail.Visibility == Visibility.Visible ? SidebarRail.Width : 0;
+        PanelHost.Margin = rtl ? new Thickness(20 + rail, 0, 0, 20 + bar) : new Thickness(0, 0, 20, 20 + bar);
         _panel.MaxHeight = Math.Max(200, ContentArea.ActualHeight - 40 - bar);
     }
 

@@ -298,7 +298,8 @@ public sealed partial class MainWindow
                 Place(canvas, label, x, y + 11);
 
                 // Alternatives are split by "/" (10px apart); keys pressed together sit 4px apart.
-                var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
+                // Keys read left to right in Arabic too ("← / →", "SHIFT + S").
+                var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, FlowDirection = FlowDirection.LeftToRight };
                 for (var k = 0; k < keys.Length; k++)
                 {
                     if (k > 0) line.Children.Add(Light("/", "FG.A1", 16));

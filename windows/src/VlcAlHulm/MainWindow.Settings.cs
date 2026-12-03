@@ -119,6 +119,7 @@ public sealed partial class MainWindow
     private void ApplySetting(string id)
     {
         var all = id == "*";
+        if (all || id == "global/interface-language") ApplyLanguage();
         if (all || id == "global/theme") ApplyTheme();
         if (all || id == "global/accent-color")
         {
@@ -179,6 +180,37 @@ public sealed partial class MainWindow
                           _settings.Number("video/contrast", 0.5), _settings.Number("video/saturation", 0.5),
                           _settings.Number("video/gamma", 0.5));
         _engine.Visualizer = _settings.String("audio/visualizer");
+    }
+
+    private bool _translatePending;
+
+    /// <summary>
+    /// "Interface language": Arabic lays the window out right to left and shows the Arabic text
+    /// (Controls/Loc.cs). The title bar (the system caption buttons stay on the right), the video
+    /// picture and the player's control bars keep left-to-right, as media controls do in RTL players.
+    /// </summary>
+    private void ApplyLanguage()
+    {
+        var arabic = _settings.String("global/interface-language") == Loc.ArabicName;
+        Loc.SetArabic(arabic);
+        Root.FlowDirection = arabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        TitleBar.FlowDirection = FlowDirection.LeftToRight;
+        VideoHost.FlowDirection = FlowDirection.LeftToRight;
+        BottomBars.FlowDirection = FlowDirection.LeftToRight;
+        PlacePanel();
+        TranslateSoon();
+    }
+
+    /// <summary>Translates the window once the current layout pass is over (at most one pending pass).</summary>
+    private void TranslateSoon()
+    {
+        if (_translatePending) return;
+        _translatePending = true;
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            _translatePending = false;
+            Loc.Apply(Root);
+        });
     }
 
     private void ApplyTheme()

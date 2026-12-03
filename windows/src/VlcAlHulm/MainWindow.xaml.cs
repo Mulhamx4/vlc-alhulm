@@ -122,6 +122,9 @@ public sealed partial class MainWindow : Window
         VideoHost.PointerWheelChanged += Video_PointerWheelChanged;
         VideoHost.RightTapped += Video_RightTapped;
 
+        Loc.Load();
+        // In Arabic, text the code puts on screen is translated after each layout pass.
+        Root.LayoutUpdated += (_, _) => { if (Loc.Arabic) TranslateSoon(); };
         _settings.Changed += (_, id) => ApplySetting(id);
         ApplySetting("*");
 

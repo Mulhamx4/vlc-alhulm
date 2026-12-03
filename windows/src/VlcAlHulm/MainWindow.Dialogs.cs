@@ -170,6 +170,7 @@ public sealed partial class MainWindow
                 if (section != "All Fields" && section != name) continue;
                 var shown = rows.Where(r => query.Length == 0
                     || r.Action.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                    || Loc.T(r.Action).Contains(query, StringComparison.CurrentCultureIgnoreCase)
                     || r.Keys.Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToList();
                 if (shown.Count == 0) continue;
                 any = true;
@@ -229,6 +230,7 @@ public sealed partial class MainWindow
     {
         var text = Ui.Text(Root, keys, "Text.Heading");
         text.HorizontalAlignment = HorizontalAlignment.Center;
+        text.FlowDirection = FlowDirection.LeftToRight; // "<  /  >", "Ctrl + ←" keep their order in Arabic
         return new Border { Height = 33, CornerRadius = new CornerRadius(6), Background = Ui.B(Root, "BG.B2"), Child = text };
     }
 }

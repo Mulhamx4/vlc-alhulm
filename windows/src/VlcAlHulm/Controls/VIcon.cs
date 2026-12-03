@@ -51,8 +51,14 @@ public sealed partial class VIcon : UserControl
         Height = Size;
     }
 
+    /// <summary>Icons that point along the reading direction; in right-to-left layouts they mirror.</summary>
+    private static readonly string[] Directional = ["arrow.left", "arrow.right", "chevron.left", "chevron.right", "sidebar.left"];
+
     private void Build()
     {
+        // Everything else (play, next, volume, …) keeps its drawing in Arabic, like the media controls of RTL players.
+        if (Glyph is { } g && Directional.Any(d => g.StartsWith(d, StringComparison.Ordinal))) ClearValue(FlowDirectionProperty);
+        else FlowDirection = FlowDirection.LeftToRight;
         var canvas = new Canvas { Width = 24, Height = 24 };
         if (Glyph is { } key && (IconData.All.TryGetValue(key, out var parts) || IconData.All.TryGetValue(key.Split('.')[0], out parts)))
         {

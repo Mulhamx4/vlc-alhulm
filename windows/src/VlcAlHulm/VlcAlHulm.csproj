@@ -33,6 +33,7 @@
   <ItemGroup Label="Settings model">
     <!-- Written by tools/gen_settings.py from the Figma "Settings - *" frames. -->
     <Content Include="Assets\settings.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\strings.ar.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup Label="Windows UI">

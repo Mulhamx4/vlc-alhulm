@@ -211,7 +211,8 @@ public sealed partial class SettingsView : UserControl
             foreach (var category in _store.Model.Groups.SelectMany(g => g.Categories))
             {
                 var rows = category.Sections.SelectMany(s => s.Rows)
-                    .Where(r => r.Label.Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToList();
+                    .Where(r => r.Label.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                             || Loc.T(r.Label).Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToList();
                 if (rows.Count == 0) continue;
                 any = true;
                 _page.Children.Add(Section(category.Label, rows));
