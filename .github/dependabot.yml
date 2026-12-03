@@ -1,0 +1,27 @@
+# Keeps the VLC engine (and the rest) current. Each week Dependabot checks NuGet
+# and opens a pull request when VideoLAN ships a new libvlc / LibVLCSharp build;
+# the Windows CI workflow builds that pull request before you merge it.
+# See docs/UPDATING-VLC.md.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /windows/src/VlcAlHulm
+    schedule:
+      interval: weekly
+    groups:
+      vlc-engine:
+        patterns:
+          - "VideoLAN.LibVLC.*"
+          - "LibVLCSharp*"
+      windows-app-sdk:
+        patterns:
+          - "Microsoft.WindowsAppSDK*"
+          - "Microsoft.Windows.SDK.BuildTools"
+    labels:
+      - dependencies
+      - windows
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

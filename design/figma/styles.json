@@ -1,0 +1,947 @@
+{
+ "paint": [
+  {
+   "id": "S:c2f410c5cd1384564688d875af58b98c7db00a2f,",
+   "name": "Dark/FG/1",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.9191331267356873,
+      "g": 0.9191331267356873,
+      "b": 0.9191331267356873
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:6964eda4f35cde65d1bea1b59d00674bc95b9fc5,",
+   "name": "Dark/FG/2",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.7768179178237915,
+      "g": 0.7768179178237915,
+      "b": 0.7768179178237915
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:ddc0c029358d9e1ad0d51b53e2722e834f913b98,",
+   "name": "Dark/FG/A1",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.5896371603012085,
+      "g": 0.5896371603012085,
+      "b": 0.5896371603012085
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:b758749d02b30501d20066a694e7267fbd32419d,",
+   "name": "Dark/FG/A2",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.5607843399047852,
+      "g": 0.5607843399047852,
+      "b": 0.5607843399047852
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:2a62c56e6ec9588189e0d7910e0afb0a0b39076a,",
+   "name": "Dark/FG/A3",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.41960784792900085,
+      "g": 0.41960784792900085,
+      "b": 0.41960784792900085
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:e3ec1b55c3f43def63a939bfa5a2d7b4b8d7e4aa,",
+   "name": "Dark/FG/A4",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.24968074262142181,
+      "g": 0.24968074262142181,
+      "b": 0.24968074262142181
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:838b26933866f7f0360e416e1dc0f5380a26fe0b,",
+   "name": "Dark/FG/B1",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.08627451211214066,
+      "g": 0.08627451211214066,
+      "b": 0.08627451211214066
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:3d884637e34be579a5df5e2e6e3b1d361ee8ebf8,",
+   "name": "Dark/Accent/Main",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.8274509906768799,
+      "g": 0.4745098054409027,
+      "b": 0.0941176488995552
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:6c49ff2b2753d9ed92a3a9430939a28d4bf2e83c,",
+   "name": "Dark/Accent/Bright",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.9882352948188782,
+      "g": 0.5921568870544434,
+      "b": 0.16078431904315948
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:a36a30a9c78736b6eb483b79fa4160f6f3149967,",
+   "name": "Dark/Accent/Logo",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.8274509906768799,
+      "g": 0.4745098054409027,
+      "b": 0.0941176488995552
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:b6a2ee7cfd8617f86fa156b50a015bf31add96fd,",
+   "name": "Dark/Accent/DIm",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.6721754670143127,
+      "g": 0.38660386204719543,
+      "b": 0.07882105559110641
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:a071b963ab2eb861b694387d9d00ab9929863782,",
+   "name": "Dark/BG/Accent Bright",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.21568627655506134,
+      "g": 0.12156862765550613,
+      "b": 0.0235294122248888
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:82b73880bc8dfa676248156237a94e89d5998e8e,",
+   "name": "Dark/BG/Accent Dark",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.10196078568696976,
+      "g": 0.08627451211214066,
+      "b": 0.06666667014360428
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:8d0ab17e2ca98cad8f4b4717e718203f25db0376,",
+   "name": "Dark/BG/A1",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.13527268171310425,
+      "g": 0.13389576971530914,
+      "b": 0.13389576971530914
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:626dd775ce18929442ec696462826554f2e24edc,",
+   "name": "Dark/BG/A2",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.12269005179405212,
+      "g": 0.12269005179405212,
+      "b": 0.12269005179405212
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:8cbc80f2ce00c12c22c81e716100c7f916c47d5e,",
+   "name": "Dark/BG/A3",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.10770357400178909,
+      "g": 0.10770357400178909,
+      "b": 0.10770357400178909
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:3a590eb7e78c57e7d8f1d41fec6be27597d1b343,",
+   "name": "Dark/BG/A4",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.0966796875,
+      "g": 0.0966796875,
+      "b": 0.0966796875
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:894bdce6ff88228a74fb4f6201a994ce254d8e66,",
+   "name": "Dark/BG/A5",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.08404071629047394,
+      "g": 0.08404071629047394,
+      "b": 0.08404071629047394
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:68e0bb777ca91b1fa51469b7ebcfa2fa193a4ead,",
+   "name": "Dark/BG/B1",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.054901961237192154,
+      "g": 0.054901961237192154,
+      "b": 0.054901961237192154
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:b7dfd978fed32a44f16c3a10183657b884a51015,",
+   "name": "Dark/BG/B2",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.035719651728868484,
+      "g": 0.035719651728868484,
+      "b": 0.035719651728868484
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:b97f3b346e8e58ae42dc46648b202b88f2f51a16,",
+   "name": "Dark/BG/A3 Transparent",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 0.949999988079071,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.0966796875,
+      "g": 0.0966796875,
+      "b": 0.0966796875
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:b3be28c832111d5abba7dd08262e274bea8358af,",
+   "name": "Dark/BG/B1 Transparent",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 0.949999988079071,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.054901961237192154,
+      "g": 0.054901961237192154,
+      "b": 0.054901961237192154
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:b086eeb7e767a7c14fedbaeda0f66b6fe8250b16,",
+   "name": "Dark/BG/B2 Transparent",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 0.800000011920929,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0,
+      "g": 0,
+      "b": 0
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:4fd39207a8b0758a1e3eb97327d5067c81e8c511,",
+   "name": "Dark/Divider/Bright",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.2138296216726303,
+      "g": 0.2138296216726303,
+      "b": 0.2138296216726303
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:47a471d0bc93620cc9c17151093c5347e518bcbd,",
+   "name": "Dark/Divider/Dim",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.13144156336784363,
+      "g": 0.13144156336784363,
+      "b": 0.13144156336784363
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:ebcfdd8cb93c6e2b4e131b6e3af10e94aeb67daf,",
+   "name": "Light/FG/1",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.9191331267356873,
+      "g": 0.9191331267356873,
+      "b": 0.9191331267356873
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:4744e29a66ac92528396d5ca8a5af026bf00b173,",
+   "name": "Light/FG/2",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.7768179178237915,
+      "g": 0.7768179178237915,
+      "b": 0.7768179178237915
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:34db0eaaedffed1a6d9d9116f06c5c7ce264c2f0,",
+   "name": "Light/FG/A1",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.23398062586784363,
+      "g": 0.23398062586784363,
+      "b": 0.23398062586784363
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:f2be9bc3876deedf756739961a18d58710a2740b,",
+   "name": "Light/FG/A2",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.17893630266189575,
+      "g": 0.17893630266189575,
+      "b": 0.17893630266189575
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:256f320b6b637b2bec129384d6b6dbea3ef102d9,",
+   "name": "Light/FG/A3",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.41960784792900085,
+      "g": 0.41960784792900085,
+      "b": 0.41960784792900085
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:87e539957aeb374528a52386a54f3ac2d449c228,",
+   "name": "Light/FG/A4",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.2296987622976303,
+      "g": 0.2296987622976303,
+      "b": 0.2296987622976303
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:8e0c09d7fe3513c63c114ceb297742f679fd4a37,",
+   "name": "Light/FG/B1",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.08627451211214066,
+      "g": 0.08627451211214066,
+      "b": 0.08627451211214066
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:b25a100400fe76a892369d4e65656358fdb3ade2,",
+   "name": "Light/Accent/Main",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.9106462001800537,
+      "g": 0.5208312273025513,
+      "b": 0.10069695115089417
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:6daf8216b1ee103f6d30455576c232abc33242c8,",
+   "name": "Light/Accent/Bright",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 1,
+      "g": 0.6319518089294434,
+      "b": 0.23110726475715637
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:47f66381d8677b20122ed2c0ead8f43e69f98785,",
+   "name": "Light/Accent/Logo",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.7598114013671875,
+      "g": 0.4426777958869934,
+      "b": 0.10087822377681732
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:4824815118a05d98525b6e00816b7eae4940fd77,",
+   "name": "Light/Accent/DIm",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.5900023579597473,
+      "g": 0.34723761677742004,
+      "b": 0.08559107035398483
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:ae3e6adf48f9f54a8921aed7ea9af36458f08f52,",
+   "name": "Light/BG/Accent Bright",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.8480387926101685,
+      "g": 0.7288944721221924,
+      "b": 0.6047857403755188
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:8db843aeaabc75a58cf41ade94c95043daf40bb7,",
+   "name": "Light/BG/Accent Dark",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.7768118977546692,
+      "g": 0.6708643436431885,
+      "b": 0.5384299755096436
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:b5a44c03d9d16ded2b0bafd1570ac02081b7e398,",
+   "name": "Light/BG/A1",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.9307579398155212,
+      "g": 0.9307579398155212,
+      "b": 0.9307579398155212
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:e05a168c23643a7175f3569fae400411c68833b7,",
+   "name": "Light/BG/A2",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.8676470518112183,
+      "g": 0.8676470518112183,
+      "b": 0.8676470518112183
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:5e17772523f3ab8de1b150dec97302d016add204,",
+   "name": "Light/BG/A3",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.8357121348381042,
+      "g": 0.8357121348381042,
+      "b": 0.8357121348381042
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:07839d9e49c1744530f80dd5a7571679c1a4bf30,",
+   "name": "Light/BG/A4",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.7019608020782471,
+      "g": 0.7019608020782471,
+      "b": 0.7019608020782471
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:61035daba370d43d4ce99797989c5d62147780c9,",
+   "name": "Light/BG/A5",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.5348745584487915,
+      "g": 0.5348745584487915,
+      "b": 0.5348745584487915
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:c9fa95b1d5765c5b5fccc04a9fc4b8076187ff67,",
+   "name": "Light/BG/B1",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.9058823585510254,
+      "g": 0.9058823585510254,
+      "b": 0.9058823585510254
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:23ad202e241b28f8e0c4264aeb3b0f8043551741,",
+   "name": "Light/BG/B2",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.8705882430076599,
+      "g": 0.8705882430076599,
+      "b": 0.8705882430076599
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:98ea27e405b5ec1636416ab9434c05e2bfec296f,",
+   "name": "Light/BG/A3 Transparent",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 0.75,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.8369140625,
+      "g": 0.8369140625,
+      "b": 0.8369140625
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:c56bb60f3aa5db55de22fa968e95e4d023f2cb17,",
+   "name": "Light/BG/B1 Transparent",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 0.800000011920929,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.9073392152786255,
+      "g": 0.9073392152786255,
+      "b": 0.9073392152786255
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:49a7c1b7ecedf394222db1fd290b7cf20899a1e0,",
+   "name": "Light/Divider/Bright",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.6070838570594788,
+      "g": 0.6070838570594788,
+      "b": 0.6070838570594788
+     },
+     "boundVariables": {}
+    }
+   ]
+  },
+  {
+   "id": "S:7cd6c6816c5f2ebab8e77c146428b12cd8283741,",
+   "name": "Light/Divider/Dim",
+   "paints": [
+    {
+     "type": "SOLID",
+     "visible": true,
+     "opacity": 1,
+     "blendMode": "NORMAL",
+     "color": {
+      "r": 0.672682523727417,
+      "g": 0.672682523727417,
+      "b": 0.672682523727417
+     },
+     "boundVariables": {}
+    }
+   ]
+  }
+ ],
+ "text": [],
+ "effect": [
+  {
+   "id": "S:ff560c42f7da1c3b7e2a7b6222b7beb3ea9492f1,",
+   "name": "bg blur",
+   "effects": [
+    {
+     "type": "BACKGROUND_BLUR",
+     "visible": true,
+     "radius": 50,
+     "boundVariables": {},
+     "blurType": "NORMAL"
+    }
+   ]
+  },
+  {
+   "id": "S:a4277a3fd9b2e64f43fbd3fc8fa1b10be38f95dc,",
+   "name": "bg blur + shadow",
+   "effects": [
+    {
+     "type": "BACKGROUND_BLUR",
+     "visible": true,
+     "radius": 50,
+     "boundVariables": {},
+     "blurType": "NORMAL"
+    },
+    {
+     "type": "DROP_SHADOW",
+     "visible": true,
+     "radius": 15,
+     "boundVariables": {},
+     "color": {
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "a": 0.46000000834465027
+     },
+     "offset": {
+      "x": 0,
+      "y": 8
+     },
+     "spread": 0,
+     "blendMode": "NORMAL",
+     "showShadowBehindNode": false
+    }
+   ]
+  }
+ ],
+ "collections": [
+  {
+   "id": "VariableCollectionId:87:1006",
+   "name": "Variable collection",
+   "modes": [
+    {
+     "name": "Mode 1",
+     "modeId": "87:0"
+    }
+   ]
+  }
+ ],
+ "vars": []
+}

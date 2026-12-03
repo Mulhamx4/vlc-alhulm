@@ -1,0 +1,658 @@
+using LibVLCSharp.Platforms.Windows;
+using Microsoft.UI;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Input;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using VlcAlHulm.Controls;
+using VlcAlHulm.Engine;
+using VlcAlHulm.Library;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.Foundation;
+using Windows.Graphics;
+using Windows.Storage;
+using Windows.Storage.Pickers;
+using Windows.System;
+using Windows.UI;
+using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
+
+namespace VlcAlHulm;
+
+public sealed partial class MainWindow : Window
+{
+    private enum Section { Home, Videos, Music, Network, Playlists, Recent }
+    private enum Mode { Library, Player }
+
+    private sealed record NavItem(Section? Section, string Glyph, string Label);
+
+    private static readonly NavItem[] Nav =
+    [
+        new(Section.Home, "home", "Home"),
+        new(Section.Videos, "videos", "Videos"),
+        new(Section.Music, "songs", "Music"),
+        new(Section.Network, "streaming", "Network"),
+        new(Section.Playlists, "playlist", "Playlists"),
+        new(Section.Recent, "recent", "Recent"),
+        new(null, "add", "Add item"),
+    ];
+
+    private readonly PlayerEngine _engine;
+    private readonly RecentStore _recent = new();
+    private readonly DispatcherQueueTimer _hideControlsTimer;
+    private readonly Stack<string> _back = new();
+    private readonly Stack<string> _forward = new();
+    private readonly List<(NavItem Item, Button Full, Button Rail)> _navButtons = [];
+
+    private Mode _mode = Mode.Library;
+    private Section _section = Section.Videos;
+    private MediaKind _kind = MediaKind.Video;
+    private string _folder = Library.Library.Root(MediaKind.Video);
+    private IReadOnlyList<MediaEntry> _entries = [];
+    private List<string> _queue = [];
+    private bool _sortDescending;
+    private bool _fullscreen;
+    private bool _railShown = true;
+
+    /// <summary>
+    /// Icon-only buttons have a tooltip but no text: give screen readers (and UI Automation)
+    /// the tooltip as the button's name.
+    /// </summary>
+    private static void NameIconButtons(DependencyObject parent)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is ButtonBase button
+                && string.IsNullOrEmpty(AutomationProperties.GetName(button))
+                && ToolTipService.GetToolTip(button) is string tip)
+            {
+                AutomationProperties.SetName(button, tip);
+            }
+            NameIconButtons(child);
+        }
+    }
+
+    /// <summary>Opens at 16:9 (the Figma frame is 1920x1080), about 75% of the screen, centred.</summary>
+    private void SizeToScreen()
+    {
+        var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        var width = (int)Math.Min(area.Width * 0.75, area.Height * 0.85 * 16 / 9);
+        var height = width * 9 / 16;
+        AppWindow.MoveAndResize(new RectInt32(
+            area.X + (area.Width - width) / 2, area.Y + (area.Height - height) / 2, width, height));
+    }
+
+    public MainWindow(string? fileToPlay)
+    {
+        InitializeComponent();
+        Title = "VLC الحلم";
+
+        // Our own title bar content, but the real Windows caption buttons.
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(TitleBar);
+        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Standard;
+        SizeToScreen();
+        Root.ActualThemeChanged += (_, _) => StyleCaptionButtons();
+        Root.Loaded += (_, _) => { StyleCaptionButtons(); UpdateTitleBarRegions(); NameIconButtons(Root); };
+        TitleBar.SizeChanged += (_, _) => UpdateTitleBarRegions();
+        AppWindow.Changed += (_, e) => { if (e.DidSizeChange || e.DidPresenterChange) UpdateTitleBarRegions(); };
+
+        _engine = new PlayerEngine(DispatcherQueue);
+        _engine.StateChanged += Engine_StateChanged;
+        _engine.TimeChanged += Engine_TimeChanged;
+        Closed += (_, _) => _engine.Dispose();
+
+        _hideControlsTimer = DispatcherQueue.CreateTimer();
+        _hideControlsTimer.Interval = TimeSpan.FromSeconds(2.5);
+        _hideControlsTimer.Tick += (_, _) => { if (_fullscreen) ControlsBar.Visibility = Visibility.Collapsed; };
+
+        MediaGrid.ElementPrepared += (_, e) => StyleMediaItem((Button)e.Element);
+        BuildNav();
+        AddShortcuts();
+        ShowSection(Section.Videos);
+
+        if (fileToPlay is not null) Play(fileToPlay, QueueOf(fileToPlay));
+    }
+
+    // ───────────────────────────── Title bar ─────────────────────────────
+
+    private void StyleCaptionButtons()
+    {
+        Color C(string key) => ((SolidColorBrush)Theme.Brush(Root, key)).Color;
+        var bar = AppWindow.TitleBar;
+        bar.ButtonBackgroundColor = Colors.Transparent;
+        bar.ButtonInactiveBackgroundColor = Colors.Transparent;
+        bar.ButtonForegroundColor = C("FG.A2.Brush");
+        bar.ButtonInactiveForegroundColor = C("FG.A3.Brush");
+        bar.ButtonHoverBackgroundColor = C("BG.A1.Brush");
+        bar.ButtonHoverForegroundColor = C("FG.1.Brush");
+        bar.ButtonPressedBackgroundColor = C("BG.A3.Brush");
+        bar.ButtonPressedForegroundColor = C("Accent.Main.Brush");
+    }
+
+    /// <summary>Buttons inside the drag area must be marked as pass-through to be clickable.</summary>
+    private void UpdateTitleBarRegions()
+    {
+        if (Root.XamlRoot is null) return;
+        var scale = Root.XamlRoot.RasterizationScale;
+        FullscreenButton.Margin = new Thickness(0, 0, AppWindow.TitleBar.RightInset / scale + 6, 0);
+
+        RectInt32 Rect(FrameworkElement e)
+        {
+            var b = e.TransformToVisual(null).TransformBounds(new Rect(0, 0, e.ActualWidth, e.ActualHeight));
+            return new RectInt32((int)Math.Round(b.X * scale), (int)Math.Round(b.Y * scale),
+                                 (int)Math.Round(b.Width * scale), (int)Math.Round(b.Height * scale));
+        }
+
+        var regions = new List<RectInt32> { Rect(MoreButton), Rect(FullscreenButton) };
+        if (PlayerTitleTools.Visibility == Visibility.Visible) regions.Add(Rect(PlayerTitleTools));
+        InputNonClientPointerSource.GetForWindowId(AppWindow.Id)
+            .SetRegionRects(NonClientRegionKind.Passthrough, regions.ToArray());
+    }
+
+    // ───────────────────────────── Sidebar ─────────────────────────────
+
+    private void BuildNav()
+    {
+        foreach (var item in Nav)
+        {
+            var full = new Button
+            {
+                Style = (Style)Application.Current.Resources["NavButton"],
+                Content = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Spacing = 8,
+                    Children =
+                    {
+                        new Border { Padding = new Thickness(3, 4, 3, 4), Child = new VIcon { Glyph = item.Glyph } },
+                        new TextBlock { Text = item.Label, Style = (Style)Application.Current.Resources["Label"] },
+                    },
+                },
+            };
+            var rail = new Button
+            {
+                Style = (Style)Application.Current.Resources["IconButton"],
+                Content = new VIcon { Glyph = item.Glyph },
+            };
+            ToolTipService.SetToolTip(rail, item.Label);
+            AutomationProperties.SetName(full, item.Label);
+            AutomationProperties.SetName(rail, item.Label);
+            full.Click += (_, _) => NavClicked(item);
+            rail.Click += (_, _) => NavClicked(item);
+            NavFull.Children.Add(full);
+            NavRail.Children.Add(rail);
+            _navButtons.Add((item, full, rail));
+        }
+    }
+
+    private async void NavClicked(NavItem item)
+    {
+        if (item.Section is not { } section)
+        {
+            await PickAndPlayAsync();
+            return;
+        }
+        ShowSection(section);
+        SetMode(Mode.Library);
+    }
+
+    private void UpdateNavSelection()
+    {
+        var accent = Theme.Brush(Root, "Accent.Main.Brush");
+        foreach (var (item, full, rail) in _navButtons)
+        {
+            var selected = item.Section == _section;
+            var glyph = selected ? item.Glyph + ".active" : item.Glyph;
+            foreach (var icon in new[] { (VIcon)((Border)((StackPanel)full.Content).Children[0]).Child, (VIcon)rail.Content })
+            {
+                icon.Glyph = glyph;
+                if (selected) icon.Foreground = accent; else icon.ClearValue(Control.ForegroundProperty);
+            }
+            var label = (TextBlock)((StackPanel)full.Content).Children[1];
+            if (selected) label.Foreground = Theme.Brush(Root, "FG.1.Brush"); else label.ClearValue(TextBlock.ForegroundProperty);
+        }
+    }
+
+    // ───────────────────────────── Library ─────────────────────────────
+
+    private void ShowSection(Section section)
+    {
+        _section = section;
+        _back.Clear();
+        _forward.Clear();
+        SearchBox.Text = string.Empty;
+        UpdateNavSelection();
+
+        switch (section)
+        {
+            case Section.Videos:
+            case Section.Music:
+                _kind = section == Section.Music ? MediaKind.Music : MediaKind.Video;
+                LocationText.Text = section.ToString();
+                NavigateTo(Library.Library.Root(_kind), record: false);
+                break;
+            case Section.Home:
+            case Section.Recent:
+                _entries = _recent.Items
+                    .Take(section == Section.Home ? 24 : 100)
+                    .Select(p => new MediaEntry(p, Path.GetFileName(p) is { Length: > 0 } n ? n : p, false))
+                    .ToList();
+                SetCrumbs([(section.ToString(), "")]);
+                ApplyFilter(section == Section.Home
+                    ? "Welcome to VLC الحلم.\nOpen a file, drop one on the window, or pick a library on the left."
+                    : "Nothing played yet.");
+                break;
+            default:
+                _entries = [];
+                SetCrumbs([(section.ToString(), "")]);
+                ApplyFilter(section == Section.Network
+                    ? "Play a stream from a URL (http, https, rtsp, rtmp, udp…)."
+                    : "Playlists are coming in the next version.");
+                break;
+        }
+    }
+
+    private void NavigateTo(string folder, bool record = true)
+    {
+        if (record)
+        {
+            _back.Push(_folder);
+            _forward.Clear();
+        }
+        _folder = folder;
+        _entries = Library.Library.List(folder, _kind);
+        var rootName = _kind == MediaKind.Music ? "Music" : "Videos";
+        SetCrumbs(Library.Library.Crumbs(folder, _kind, rootName));
+        ApplyFilter(Directory.Exists(folder) ? "This folder has no media yet." : "This library folder doesn't exist.");
+    }
+
+    private void SetCrumbs(IReadOnlyList<(string Name, string Path)> crumbs)
+    {
+        Breadcrumb.Children.Clear();
+        for (var i = 0; i < crumbs.Count; i++)
+        {
+            var (name, path) = crumbs[i];
+            var last = i == crumbs.Count - 1;
+            if (i > 0)
+            {
+                Breadcrumb.Children.Add(new FontIcon
+                {
+                    Glyph = "", // small play triangle, like the design's separators
+                    FontSize = 7,
+                    Foreground = Theme.Brush(Root, "FG.A3.Brush"),
+                    VerticalAlignment = VerticalAlignment.Center,
+                });
+            }
+            var crumb = new Button
+            {
+                Style = (Style)Application.Current.Resources["IconButton"],
+                Padding = new Thickness(2, 0, 2, 0),
+                Content = new TextBlock
+                {
+                    Text = name,
+                    FontSize = 16,
+                    FontFamily = (FontFamily)Application.Current.Resources["AppFont"],
+                    FontWeight = last ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal,
+                },
+                IsHitTestVisible = !last && path.Length > 0,
+            };
+            if (last) crumb.Foreground = Theme.Brush(Root, "FG.1.Brush");
+            crumb.Click += (_, _) => NavigateTo(path);
+            Breadcrumb.Children.Add(crumb);
+        }
+        BackButton.IsEnabled = _back.Count > 0;
+        ForwardButton.IsEnabled = _forward.Count > 0;
+    }
+
+    private void ApplyFilter(string? emptyMessage = null)
+    {
+        var query = SearchBox.Text.Trim();
+        IEnumerable<MediaEntry> items = _entries;
+        if (query.Length > 0) items = items.Where(e => e.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase));
+        if (_section is Section.Videos or Section.Music)
+        {
+            items = _sortDescending
+                ? items.OrderBy(e => !e.IsFolder).ThenByDescending(e => e.Name, StringComparer.CurrentCultureIgnoreCase)
+                : items.OrderBy(e => !e.IsFolder).ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase);
+        }
+        var list = items.ToList();
+        MediaGrid.ItemsSource = list;
+        ItemCount.Text = list.Count == 1 ? "1 item" : $"{list.Count} items";
+        EmptyState.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (list.Count == 0) EmptyText.Text = query.Length > 0 ? "No results." : emptyMessage ?? EmptyText.Text;
+    }
+
+    /// <summary>Playing = accent, already watched = dim, others = #969696 (as in the design).</summary>
+    private void StyleMediaItem(Button button)
+    {
+        if (button.Tag is not MediaEntry entry) return;
+        var key = string.Equals(entry.Path, _engine.CurrentSource, StringComparison.OrdinalIgnoreCase) ? "Accent.Main.Brush"
+            : !entry.IsFolder && _recent.Contains(entry.Path) ? "FG.A3.Brush"
+            : "FG.A1.Brush";
+        button.Foreground = Theme.Brush(Root, key);
+    }
+
+    private void MediaItem_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as Button)?.Tag is not MediaEntry entry) return;
+        if (entry.IsFolder)
+        {
+            NavigateTo(entry.Path);
+            return;
+        }
+        var queue = _entries.Where(x => !x.IsFolder).Select(x => x.Path).ToList();
+        Play(entry.Path, queue);
+    }
+
+    private void Back_Click(object sender, RoutedEventArgs e)
+    {
+        if (_back.Count == 0) return;
+        _forward.Push(_folder);
+        NavigateTo(_back.Pop(), record: false);
+    }
+
+    private void Forward_Click(object sender, RoutedEventArgs e)
+    {
+        if (_forward.Count == 0) return;
+        _back.Push(_folder);
+        NavigateTo(_forward.Pop(), record: false);
+    }
+
+    private void Sort_Click(object sender, RoutedEventArgs e)
+    {
+        _sortDescending = !_sortDescending;
+        ApplyFilter();
+    }
+
+    private void Search_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter();
+
+    // ───────────────────────────── Modes ─────────────────────────────
+
+    private void SetMode(Mode mode)
+    {
+        _mode = mode;
+        var player = mode == Mode.Player;
+        var hasMedia = _engine.CurrentSource is not null;
+
+        SidebarFull.Visibility = !player && !_fullscreen ? Visibility.Visible : Visibility.Collapsed;
+        SidebarRail.Visibility = player && _railShown && !_fullscreen ? Visibility.Visible : Visibility.Collapsed;
+        LibraryPage.Visibility = player ? Visibility.Collapsed : Visibility.Visible;
+        PlayerPage.Visibility = player ? Visibility.Visible : Visibility.Collapsed;
+        ControlsBar.Visibility = player ? Visibility.Visible : Visibility.Collapsed;
+        PlayerTitleTools.Visibility = player ? Visibility.Visible : Visibility.Collapsed;
+        MiniCard.Visibility = !player && hasMedia ? Visibility.Visible : Visibility.Collapsed;
+        VideoHost.Visibility = hasMedia ? Visibility.Visible : Visibility.Collapsed;
+
+        if (player)
+        {
+            // Full player: fills the page inside the 10px #1B1B1B frame.
+            VideoHost.HorizontalAlignment = HorizontalAlignment.Stretch;
+            VideoHost.VerticalAlignment = VerticalAlignment.Stretch;
+            VideoHost.Width = double.NaN;
+            VideoHost.Height = double.NaN;
+            VideoHost.CornerRadius = new CornerRadius(_fullscreen ? 0 : 6);
+            VideoHost.Margin = _fullscreen ? new Thickness(0) : new Thickness(10, 0, 10, 0);
+        }
+        else
+        {
+            // Mini player: the 375x211 video slot at the top of the card.
+            VideoHost.HorizontalAlignment = HorizontalAlignment.Right;
+            VideoHost.VerticalAlignment = VerticalAlignment.Bottom;
+            VideoHost.Width = 375;
+            VideoHost.Height = 211;
+            VideoHost.CornerRadius = new CornerRadius(6);
+            VideoHost.Margin = new Thickness(0, 0, 6 + 8, 6 + 339 - 8 - 211);
+            ApplyFilter(); // refresh the playing / watched colours
+        }
+        UpdateTitleBarRegions();
+    }
+
+    private void SidebarToggle_Click(object sender, RoutedEventArgs e)
+    {
+        _railShown = !_railShown;
+        SetMode(_mode);
+    }
+
+    private void ShowLibrary_Click(object sender, RoutedEventArgs e) => SetMode(Mode.Library);
+    private void MiniCard_Tapped(object sender, TappedRoutedEventArgs e) => SetMode(Mode.Player);
+    private void MiniCard_Open(object sender, RoutedEventArgs e) => SetMode(Mode.Player);
+
+    private void Video_Tapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (_mode == Mode.Library) SetMode(Mode.Player);
+    }
+
+    private void Video_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+    {
+        if (_mode == Mode.Player) SetFullscreen(!_fullscreen);
+    }
+
+    // ───────────────────────────── Playback ─────────────────────────────
+
+    private void Video_Initialized(object sender, InitializedEventArgs e)
+    {
+        _engine.Initialize(e.SwapChainOptions);
+        Video.MediaPlayer = _engine.MediaPlayer;
+        _engine.Volume = Volume.Value;
+    }
+
+    private void Play(string source, List<string>? queue = null)
+    {
+        _queue = queue ?? [source];
+        _recent.Add(source);
+        _engine.Open(source);
+
+        var isUrl = Uri.TryCreate(source, UriKind.Absolute, out var uri) && !uri.IsFile;
+        var name = isUrl ? source : Path.GetFileName(source);
+        TitleText.Text = name;
+        MiniTitle.Text = name;
+        MiniFolder.Text = isUrl ? uri!.Host : Path.GetFileName(Path.GetDirectoryName(source)) ?? string.Empty;
+        LocationText.Text = MiniFolder.Text.Length > 0 ? MiniFolder.Text : _section.ToString();
+        IdleLogo.Visibility = Visibility.Collapsed;
+        SetMode(Mode.Player);
+    }
+
+    private static List<string> QueueOf(string file)
+    {
+        var dir = Path.GetDirectoryName(file);
+        if (dir is null || !Directory.Exists(dir) || !Library.Library.IsPlayable(file)) return [file];
+        return Directory.EnumerateFiles(dir)
+            .Where(Library.Library.IsPlayable)
+            .OrderBy(p => Path.GetFileName(p), StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+    }
+
+    private void PlayNeighbour(int step)
+    {
+        var index = _queue.FindIndex(p => string.Equals(p, _engine.CurrentSource, StringComparison.OrdinalIgnoreCase));
+        var next = index + step;
+        if (index >= 0 && next >= 0 && next < _queue.Count) Play(_queue[next], _queue);
+    }
+
+    private void Engine_StateChanged(object? sender, PlaybackState state)
+    {
+        PlayIcon.Glyph = state == PlaybackState.Playing ? "pause" : "play";
+        if (state == PlaybackState.Ended) PlayNeighbour(+1);
+        if (state == PlaybackState.Error)
+        {
+            _ = ShowMessageAsync("Can't play this", $"VLC couldn't open:\n{_engine.CurrentSource}");
+        }
+    }
+
+    private void Engine_TimeChanged(object? sender, (long Time, long Length) t)
+    {
+        CurrentTime.Text = Format(t.Time);
+        Duration.Text = Format(t.Length);
+        var ratio = t.Length > 0 ? (double)t.Time / t.Length : 0;
+        Seek.Value = ratio;
+        MiniSeek.Value = ratio;
+    }
+
+    private static string Format(long ms) => TimeSpan.FromMilliseconds(Math.Max(0, ms)).ToString(@"hh\:mm\:ss");
+
+    private void PlayPause_Click(object sender, RoutedEventArgs e) => _engine.PlayPause();
+    private void Previous_Click(object sender, RoutedEventArgs e) => PlayNeighbour(-1);
+    private void Next_Click(object sender, RoutedEventArgs e) => PlayNeighbour(+1);
+    private void Seek_Seeked(object? sender, double ratio) => _engine.Seek(ratio);
+
+    private void Volume_Changed(object? sender, double value)
+    {
+        _engine.Volume = value;
+        _engine.Mute = false;
+        VolumeIcon.Opacity = 1;
+    }
+
+    private void Mute_Click(object sender, RoutedEventArgs e) => ToggleMute();
+
+    private void ToggleMute()
+    {
+        _engine.Mute = !_engine.Mute;
+        VolumeIcon.Opacity = _engine.Mute ? 0.4 : 1;
+    }
+
+    private void ChangeVolume(double delta)
+    {
+        Volume.Value += delta;
+        Volume_Changed(null, Volume.Value);
+    }
+
+    // ───────────────────────────── Full screen ─────────────────────────────
+
+    private void Fullscreen_Click(object sender, RoutedEventArgs e) => SetFullscreen(!_fullscreen);
+
+    private void SetFullscreen(bool on)
+    {
+        if (on && _engine.CurrentSource is null) return;
+        _fullscreen = on;
+        AppWindow.SetPresenter(on ? AppWindowPresenterKind.FullScreen : AppWindowPresenterKind.Overlapped);
+        TitleRow.Height = new GridLength(on ? 0 : 40);
+        TitleBar.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
+
+        // In full screen the controls float over the video ("Player - hide UI") and hide when idle.
+        Grid.SetRow(ControlsBar, on ? 1 : 2);
+        ControlsBar.VerticalAlignment = on ? VerticalAlignment.Bottom : VerticalAlignment.Stretch;
+        ControlsBar.Background = Theme.Brush(Root, on ? "BG.B1Transparent.Brush" : "BG.A3.Brush");
+        SetMode(Mode.Player);
+        if (on) _hideControlsTimer.Start(); else _hideControlsTimer.Stop();
+    }
+
+    private void Root_PointerMoved(object sender, PointerRoutedEventArgs e)
+    {
+        if (!_fullscreen) return;
+        ControlsBar.Visibility = Visibility.Visible;
+        _hideControlsTimer.Stop();
+        _hideControlsTimer.Start();
+    }
+
+    // ───────────────────────────── Open ─────────────────────────────
+
+    private async void OpenFile_Click(object sender, RoutedEventArgs e) => await PickAndPlayAsync();
+
+    private async Task PickAndPlayAsync()
+    {
+        var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.VideosLibrary };
+        picker.FileTypeFilter.Add("*");
+        WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
+        if (await picker.PickSingleFileAsync() is { } file) Play(file.Path, QueueOf(file.Path));
+    }
+
+    private async void OpenNetwork_Click(object sender, RoutedEventArgs e)
+    {
+        var box = new TextBox { PlaceholderText = "https://… / rtsp://… / udp://@…", MinWidth = 420 };
+        var dialog = new ContentDialog
+        {
+            XamlRoot = Root.XamlRoot,
+            Title = "Open network stream",
+            Content = box,
+            PrimaryButtonText = "Play",
+            CloseButtonText = "Cancel",
+            DefaultButton = ContentDialogButton.Primary,
+            RequestedTheme = Root.ActualTheme,
+        };
+        if (await dialog.ShowAsync() == ContentDialogResult.Primary
+            && Uri.TryCreate(box.Text.Trim(), UriKind.Absolute, out var uri))
+        {
+            Play(uri.ToString());
+        }
+    }
+
+    private async void About_Click(object sender, RoutedEventArgs e)
+    {
+        var engine = _engine.EngineVersion is { } v ? $"libvlc {v}" : "libvlc (loads with the first video)";
+        await ShowMessageAsync("VLC الحلم",
+            $"A native Windows player on the VLC engine.\n\nEngine: {engine}\n\n" +
+            "Interface design: \"VLC Redesign\" by Juxtopposed (Figma Community, CC BY 4.0).\n" +
+            "Not affiliated with or endorsed by VideoLAN. VLC is a trademark of VideoLAN.");
+    }
+
+    private async Task ShowMessageAsync(string title, string message)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = Root.XamlRoot,
+            Title = title,
+            Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true },
+            CloseButtonText = "OK",
+            RequestedTheme = Root.ActualTheme,
+        };
+        await dialog.ShowAsync();
+    }
+
+    private void Root_DragOver(object sender, DragEventArgs e)
+    {
+        if (e.DataView.Contains(StandardDataFormats.StorageItems)) e.AcceptedOperation = DataPackageOperation.Copy;
+    }
+
+    private async void Root_Drop(object sender, DragEventArgs e)
+    {
+        if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
+        var items = await e.DataView.GetStorageItemsAsync();
+        if (items.OfType<StorageFile>().FirstOrDefault() is { } file)
+        {
+            Play(file.Path, QueueOf(file.Path));
+        }
+        else if (items.OfType<StorageFolder>().FirstOrDefault() is { } folder)
+        {
+            ShowSection(Section.Videos);
+            NavigateTo(folder.Path);
+            SetMode(Mode.Library);
+        }
+    }
+
+    // ───────────────────────────── Keyboard ─────────────────────────────
+
+    private void AddShortcuts()
+    {
+        void Add(VirtualKey key, Action action, VirtualKeyModifiers modifiers = VirtualKeyModifiers.None)
+        {
+            var accelerator = new KeyboardAccelerator { Key = key, Modifiers = modifiers };
+            accelerator.Invoked += (_, args) =>
+            {
+                // Let text boxes keep their keys (space, arrows).
+                if (FocusManager.GetFocusedElement(Root.XamlRoot) is TextBox) return;
+                action();
+                args.Handled = true;
+            };
+            Root.KeyboardAccelerators.Add(accelerator);
+        }
+
+        Root.KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
+        Add(VirtualKey.Space, _engine.PlayPause);
+        Add(VirtualKey.Left, () => _engine.SkipBy(TimeSpan.FromSeconds(-10)));
+        Add(VirtualKey.Right, () => _engine.SkipBy(TimeSpan.FromSeconds(10)));
+        Add(VirtualKey.Up, () => ChangeVolume(0.05));
+        Add(VirtualKey.Down, () => ChangeVolume(-0.05));
+        Add(VirtualKey.M, ToggleMute);
+        Add(VirtualKey.F, () => SetFullscreen(!_fullscreen));
+        Add(VirtualKey.F11, () => SetFullscreen(!_fullscreen));
+        Add(VirtualKey.Escape, () => { if (_fullscreen) SetFullscreen(false); });
+        Add(VirtualKey.N, () => PlayNeighbour(+1));
+        Add(VirtualKey.P, () => PlayNeighbour(-1));
+    }
+}

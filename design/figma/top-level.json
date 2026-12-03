@@ -1,0 +1,947 @@
+[
+ {
+  "id": "42:356",
+  "name": "Icon",
+  "type": "COMPONENT_SET",
+  "x": 2097,
+  "y": -6639,
+  "w": 548,
+  "h": 812
+ },
+ {
+  "id": "187:328",
+  "name": "Player",
+  "type": "FRAME",
+  "x": 7773,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "970:3308",
+  "name": "Player",
+  "type": "FRAME",
+  "x": 11693,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "970:3792",
+  "name": "Player",
+  "type": "FRAME",
+  "x": 13653,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "970:2703",
+  "name": "Player",
+  "type": "FRAME",
+  "x": 9733,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "970:4028",
+  "name": "Player",
+  "type": "FRAME",
+  "x": 15613,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "6261:15078",
+  "name": "Player",
+  "type": "FRAME",
+  "x": 17573,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "247:445",
+  "name": "Player",
+  "type": "FRAME",
+  "x": 5813,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "4767:23726",
+  "name": "Player - Music",
+  "type": "FRAME",
+  "x": 19908,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "4778:25123",
+  "name": "Player - Music",
+  "type": "FRAME",
+  "x": 21868,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "3328:11554",
+  "name": "Player - hide UI",
+  "type": "FRAME",
+  "x": 42420,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "2425:13624",
+  "name": "Player - Light",
+  "type": "FRAME",
+  "x": 44935,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "2107:5604",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "x": 24203,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "2160:6137",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "x": 26163,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "2160:6564",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "x": 28123,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "2160:7005",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "x": 30083,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "2160:7437",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "x": 32043,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "2160:7869",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "x": 34003,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "6587:19923",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "x": 35963,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "2160:8301",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "x": 37934,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "2160:8732",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "x": 39905,
+  "y": -4962,
+  "w": 1920,
+  "h": 1080
+ },
+ {
+  "id": "999:5047",
+  "name": "Settings - global",
+  "type": "FRAME",
+  "x": 5813,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "3046:9282",
+  "name": "Settings - global",
+  "type": "FRAME",
+  "x": 6901,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "3046:10057",
+  "name": "Settings - interface",
+  "type": "FRAME",
+  "x": 7989,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "3062:11379",
+  "name": "Settings - interface",
+  "type": "FRAME",
+  "x": 9077,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "3062:11911",
+  "name": "Settings - privacy",
+  "type": "FRAME",
+  "x": 10165,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "3062:12552",
+  "name": "Settings - playback",
+  "type": "FRAME",
+  "x": 11253,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "3072:13408",
+  "name": "Settings - playback",
+  "type": "FRAME",
+  "x": 12341,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "3073:14187",
+  "name": "Settings - video",
+  "type": "FRAME",
+  "x": 13429,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "3073:15375",
+  "name": "Settings - video",
+  "type": "FRAME",
+  "x": 14517,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "3073:15879",
+  "name": "Settings - audio",
+  "type": "FRAME",
+  "x": 15605,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "3180:17398",
+  "name": "Settings - audio",
+  "type": "FRAME",
+  "x": 16693,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "3180:17989",
+  "name": "Settings - subtitles",
+  "type": "FRAME",
+  "x": 17781,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "6536:13908",
+  "name": "Settings - subtitles",
+  "type": "FRAME",
+  "x": 18869,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "6536:14482",
+  "name": "Settings - controls",
+  "type": "FRAME",
+  "x": 19957,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "6542:15251",
+  "name": "Settings - library",
+  "type": "FRAME",
+  "x": 21045,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "6543:15649",
+  "name": "Settings - network",
+  "type": "FRAME",
+  "x": 22133,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "6571:15958",
+  "name": "Settings - performance",
+  "type": "FRAME",
+  "x": 23221,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "6571:16429",
+  "name": "Settings - recording",
+  "type": "FRAME",
+  "x": 24309,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "6575:17137",
+  "name": "Settings - extensions",
+  "type": "FRAME",
+  "x": 25397,
+  "y": -1437,
+  "w": 1048,
+  "h": 865
+ },
+ {
+  "id": "1911:7545",
+  "name": "Add Subtitles to Playlist/Folder",
+  "type": "FRAME",
+  "x": 5813,
+  "y": -3220,
+  "w": 1048,
+  "h": 800
+ },
+ {
+  "id": "3336:11929",
+  "name": "Add Subtitles to Playlist/Folder",
+  "type": "FRAME",
+  "x": 9089,
+  "y": -3220,
+  "w": 1048,
+  "h": 800
+ },
+ {
+  "id": "1919:8707",
+  "name": "Add Subtitles to Playlist/Folder",
+  "type": "FRAME",
+  "x": 6913,
+  "y": -3220,
+  "w": 1048,
+  "h": 800
+ },
+ {
+  "id": "1919:9278",
+  "name": "Add Subtitles to Playlist/Folder",
+  "type": "FRAME",
+  "x": 8001,
+  "y": -3220,
+  "w": 1048,
+  "h": 800
+ },
+ {
+  "id": "2437:14832",
+  "name": "Keyboard Shortcuts",
+  "type": "FRAME",
+  "x": 10445,
+  "y": -3220,
+  "w": 1048,
+  "h": 800
+ },
+ {
+  "id": "6216:13614",
+  "name": "Open network stream",
+  "type": "FRAME",
+  "x": 11801,
+  "y": -3220,
+  "w": 1048,
+  "h": 631
+ },
+ {
+  "id": "6259:14954",
+  "name": "new playlist",
+  "type": "FRAME",
+  "x": 12889,
+  "y": -3220,
+  "w": 713,
+  "h": 589
+ },
+ {
+  "id": "1899:3055",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "x": 5813,
+  "y": -6643,
+  "w": 1090,
+  "h": 759
+ },
+ {
+  "id": "1902:3670",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "x": 6948,
+  "y": -6643,
+  "w": 1090,
+  "h": 759
+ },
+ {
+  "id": "1902:6770",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "x": 17116,
+  "y": -6643,
+  "w": 1090,
+  "h": 759
+ },
+ {
+  "id": "1902:4020",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "x": 8078,
+  "y": -6643,
+  "w": 1090,
+  "h": 759
+ },
+ {
+  "id": "1902:4325",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "x": 9208,
+  "y": -6643,
+  "w": 1090,
+  "h": 759
+ },
+ {
+  "id": "1902:4634",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "x": 10338,
+  "y": -6643,
+  "w": 1090,
+  "h": 759
+ },
+ {
+  "id": "1902:4940",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "x": 11468,
+  "y": -6643,
+  "w": 1090,
+  "h": 759
+ },
+ {
+  "id": "1902:5245",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "x": 12598,
+  "y": -6643,
+  "w": 1090,
+  "h": 759
+ },
+ {
+  "id": "1902:5550",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "x": 13728,
+  "y": -6643,
+  "w": 1090,
+  "h": 759
+ },
+ {
+  "id": "1902:6160",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "x": 14856,
+  "y": -6643,
+  "w": 1090,
+  "h": 759
+ },
+ {
+  "id": "1902:6465",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "x": 15986,
+  "y": -6643,
+  "w": 1090,
+  "h": 759
+ },
+ {
+  "id": "177:98",
+  "name": "Icon Wrapper",
+  "type": "COMPONENT_SET",
+  "x": 2859,
+  "y": -6639,
+  "w": 72,
+  "h": 122
+ },
+ {
+  "id": "244:184",
+  "name": "volume",
+  "type": "COMPONENT_SET",
+  "x": 2687,
+  "y": -6639,
+  "w": 130,
+  "h": 646
+ },
+ {
+  "id": "491:1780",
+  "name": "Controls",
+  "type": "COMPONENT_SET",
+  "x": -110,
+  "y": -4251,
+  "w": 1960,
+  "h": 11139
+ },
+ {
+  "id": "2151:9673",
+  "name": "thumbnail",
+  "type": "FRAME",
+  "x": 1924,
+  "y": -3762,
+  "w": 272,
+  "h": 189
+ },
+ {
+  "id": "500:3063",
+  "name": "Button",
+  "type": "COMPONENT_SET",
+  "x": 2493,
+  "y": -4251,
+  "w": 400,
+  "h": 140
+ },
+ {
+  "id": "536:1014",
+  "name": "Toggle",
+  "type": "COMPONENT_SET",
+  "x": 2493,
+  "y": -3996,
+  "w": 120,
+  "h": 194
+ },
+ {
+  "id": "536:1513",
+  "name": "Audio - Compressor Settings",
+  "type": "COMPONENT_SET",
+  "x": 1924,
+  "y": 1949,
+  "w": 400,
+  "h": 821
+ },
+ {
+  "id": "6114:13610",
+  "name": "Audio - Equalizer",
+  "type": "COMPONENT_SET",
+  "x": 3238,
+  "y": 1019,
+  "w": 400,
+  "h": 1623
+ },
+ {
+  "id": "536:1703",
+  "name": "Audio - Spatializer Settings",
+  "type": "COMPONENT_SET",
+  "x": 2362,
+  "y": 1949,
+  "w": 400,
+  "h": 821
+ },
+ {
+  "id": "612:1223",
+  "name": "Audio - Stereo Widener",
+  "type": "COMPONENT_SET",
+  "x": 2800,
+  "y": 1949,
+  "w": 400,
+  "h": 821
+ },
+ {
+  "id": "536:1855",
+  "name": "Video - Essential",
+  "type": "COMPONENT_SET",
+  "x": 1924,
+  "y": 1019,
+  "w": 400,
+  "h": 821
+ },
+ {
+  "id": "543:990",
+  "name": "Video - Crop",
+  "type": "COMPONENT_SET",
+  "x": 2356,
+  "y": 1019,
+  "w": 400,
+  "h": 821
+ },
+ {
+  "id": "614:1430",
+  "name": "Video - Colors",
+  "type": "COMPONENT_SET",
+  "x": 2788,
+  "y": 1019,
+  "w": 400,
+  "h": 888
+ },
+ {
+  "id": "804:1208",
+  "name": "Values",
+  "type": "COMPONENT_SET",
+  "x": 1924,
+  "y": -96,
+  "w": 253,
+  "h": 404
+ },
+ {
+  "id": "848:1712",
+  "name": "play",
+  "type": "COMPONENT_SET",
+  "x": 2955,
+  "y": -6639,
+  "w": 94,
+  "h": 116
+ },
+ {
+  "id": "848:1996",
+  "name": "sidebar",
+  "type": "COMPONENT_SET",
+  "x": -110,
+  "y": -5669,
+  "w": 4492,
+  "h": 1028
+ },
+ {
+  "id": "856:2215",
+  "name": "Sorting Options",
+  "type": "FRAME",
+  "x": 1416,
+  "y": -6643,
+  "w": 265,
+  "h": 776
+ },
+ {
+  "id": "2107:5903",
+  "name": "context menu",
+  "type": "FRAME",
+  "x": 189,
+  "y": -6647,
+  "w": 265,
+  "h": 296
+ },
+ {
+  "id": "2139:8935",
+  "name": "folder context menu",
+  "type": "FRAME",
+  "x": -110,
+  "y": -6647,
+  "w": 265,
+  "h": 296
+ },
+ {
+  "id": "2404:13340",
+  "name": "file context menu",
+  "type": "FRAME",
+  "x": 1135,
+  "y": -6643,
+  "w": 265,
+  "h": 584
+ },
+ {
+  "id": "2459:9389",
+  "name": "playlist context menu",
+  "type": "FRAME",
+  "x": 544,
+  "y": -6639,
+  "w": 265,
+  "h": 392
+ },
+ {
+  "id": "858:3290",
+  "name": "View Options",
+  "type": "FRAME",
+  "x": 1737,
+  "y": -6255,
+  "w": 265,
+  "h": 104
+ },
+ {
+  "id": "970:3091",
+  "name": "Miniplayer",
+  "type": "COMPONENT_SET",
+  "x": 1924,
+  "y": -3454,
+  "w": 431,
+  "h": 2816.375
+ },
+ {
+  "id": "1904:7238",
+  "name": "Current Time",
+  "type": "COMPONENT_SET",
+  "x": 2114,
+  "y": -4251,
+  "w": 114,
+  "h": 164
+ },
+ {
+  "id": "2245:9805",
+  "name": "audio value",
+  "type": "FRAME",
+  "x": 1959,
+  "y": -4251,
+  "w": 121,
+  "h": 37
+ },
+ {
+  "id": "1905:7312",
+  "name": "Duration",
+  "type": "COMPONENT_SET",
+  "x": 2114,
+  "y": -4027,
+  "w": 114,
+  "h": 164
+ },
+ {
+  "id": "1915:8397",
+  "name": "subtitle multiple",
+  "type": "COMPONENT_SET",
+  "x": 2451,
+  "y": -2625,
+  "w": 519,
+  "h": 239
+ },
+ {
+  "id": "1919:9121",
+  "name": "subtitle one",
+  "type": "COMPONENT_SET",
+  "x": 2451,
+  "y": -2338,
+  "w": 519,
+  "h": 239
+ },
+ {
+  "id": "1959:5325",
+  "name": "target",
+  "type": "COMPONENT_SET",
+  "x": 2743,
+  "y": -3220,
+  "w": 240,
+  "h": 520
+ },
+ {
+  "id": "1963:5465",
+  "name": "origin",
+  "type": "COMPONENT_SET",
+  "x": 2451,
+  "y": -3220,
+  "w": 240,
+  "h": 525
+ },
+ {
+  "id": "2107:5935",
+  "name": "option",
+  "type": "COMPONENT_SET",
+  "x": 1737,
+  "y": -6639,
+  "w": 301,
+  "h": 292
+ },
+ {
+  "id": "6062:13354",
+  "name": "menu",
+  "type": "FRAME",
+  "x": 3100,
+  "y": -4251,
+  "w": 375,
+  "h": 585
+ },
+ {
+  "id": "2372:8300",
+  "name": "Dropdown",
+  "type": "COMPONENT_SET",
+  "x": 2248,
+  "y": -96,
+  "w": 406,
+  "h": 369
+ },
+ {
+  "id": "2372:8834",
+  "name": "Setting Preset",
+  "type": "COMPONENT_SET",
+  "x": 1924,
+  "y": 389,
+  "w": 406,
+  "h": 412
+ },
+ {
+  "id": "2372:8487",
+  "name": "EQ presets",
+  "type": "COMPONENT_SET",
+  "x": 2694,
+  "y": -96,
+  "w": 406,
+  "h": 460
+ },
+ {
+  "id": "2372:8639",
+  "name": "Audio Visualizer",
+  "type": "COMPONENT_SET",
+  "x": 3140,
+  "y": -96,
+  "w": 406,
+  "h": 369
+ },
+ {
+  "id": "2372:8733",
+  "name": "HDR Options",
+  "type": "COMPONENT_SET",
+  "x": 3586,
+  "y": -96,
+  "w": 406,
+  "h": 422
+ },
+ {
+  "id": "6456:13892",
+  "name": "sub filename",
+  "type": "COMPONENT_SET",
+  "x": 4022,
+  "y": -96,
+  "w": 406,
+  "h": 422
+ },
+ {
+  "id": "2404:9167",
+  "name": "media",
+  "type": "COMPONENT_SET",
+  "x": 1135,
+  "y": -6914,
+  "w": 377,
+  "h": 228
+ },
+ {
+  "id": "2459:9352",
+  "name": "playlist",
+  "type": "COMPONENT_SET",
+  "x": 544,
+  "y": -6914,
+  "w": 377,
+  "h": 228
+ },
+ {
+  "id": "3021:9835",
+  "name": "setting category",
+  "type": "COMPONENT_SET",
+  "x": 2839,
+  "y": -1437,
+  "w": 228,
+  "h": 140
+ },
+ {
+  "id": "3176:16556",
+  "name": "Values",
+  "type": "COMPONENT_SET",
+  "x": 2451,
+  "y": -1437,
+  "w": 360,
+  "h": 216
+ },
+ {
+  "id": "3178:16769",
+  "name": "EQ",
+  "type": "COMPONENT_SET",
+  "x": 2451,
+  "y": -1173,
+  "w": 824,
+  "h": 628
+ },
+ {
+  "id": "6065:13616",
+  "name": "right-click menu",
+  "type": "FRAME",
+  "x": 826,
+  "y": -6639,
+  "w": 292,
+  "h": 683
+ },
+ {
+  "id": "6648:20666",
+  "name": "Profiles",
+  "type": "FRAME",
+  "x": 3100,
+  "y": -3585,
+  "w": 651,
+  "h": 633
+ },
+ {
+  "id": "6841:16196",
+  "name": "Components",
+  "type": "TEXT",
+  "x": -110,
+  "y": -9010,
+  "w": 4220,
+  "h": 847
+ },
+ {
+  "id": "6841:16197",
+  "name": "Designs",
+  "type": "TEXT",
+  "x": 5813,
+  "y": -9010,
+  "w": 2645,
+  "h": 847
+ }
+]

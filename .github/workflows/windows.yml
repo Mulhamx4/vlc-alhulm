@@ -1,0 +1,36 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  pull_request:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        # VideoLAN.LibVLC.Windows 3.0.x ships x86/x64 native builds only; ARM64 waits for libvlc 4.
+        platform: [x64]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet publish windows/src/VlcAlHulm/VlcAlHulm.csproj -c Release -p:Platform=${{ matrix.platform }} -o out/${{ matrix.platform }}
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: VlcAlHulm-windows-${{ matrix.platform }}
+          path: out/${{ matrix.platform }}
+          if-no-files-found: error

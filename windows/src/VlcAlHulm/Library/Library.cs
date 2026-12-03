@@ -1,0 +1,65 @@
+namespace VlcAlHulm.Library;
+
+public enum MediaKind { Video, Music }
+
+/// <summary>One row in the library grid: a sub-folder or a playable file.</summary>
+public sealed record MediaEntry(string Path, string Name, bool IsFolder);
+
+/// <summary>Lists the user's Videos / Music folders for the library view.</summary>
+public static class Library
+{
+    private static readonly HashSet<string> VideoExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".mp4", ".mkv", ".avi", ".mov", ".wmv", ".webm", ".flv", ".m4v", ".mpg", ".mpeg",
+        ".ts", ".m2ts", ".mts", ".3gp", ".ogv", ".vob", ".divx", ".rm", ".rmvb", ".asf",
+    };
+
+    private static readonly HashSet<string> AudioExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".mp3", ".flac", ".m4a", ".aac", ".wav", ".ogg", ".opus", ".wma", ".alac", ".aiff", ".ape", ".mka",
+    };
+
+    public static string Root(MediaKind kind) => Environment.GetFolderPath(
+        kind == MediaKind.Music ? Environment.SpecialFolder.MyMusic : Environment.SpecialFolder.MyVideos);
+
+    public static bool IsPlayable(string path) =>
+        VideoExtensions.Contains(Path.GetExtension(path)) || AudioExtensions.Contains(Path.GetExtension(path));
+
+    public static IReadOnlyList<MediaEntry> List(string folder, MediaKind kind)
+    {
+        var wanted = kind == MediaKind.Music ? AudioExtensions : VideoExtensions;
+        try
+        {
+            var dir = new DirectoryInfo(folder);
+            var folders = dir.EnumerateDirectories()
+                .Where(d => !d.Attributes.HasFlag(FileAttributes.Hidden))
+                .OrderBy(d => d.Name, StringComparer.CurrentCultureIgnoreCase)
+                .Select(d => new MediaEntry(d.FullName, d.Name, true));
+            var files = dir.EnumerateFiles()
+                .Where(f => wanted.Contains(f.Extension))
+                .OrderBy(f => f.Name, StringComparer.CurrentCultureIgnoreCase)
+                .Select(f => new MediaEntry(f.FullName, f.Name, false));
+            return folders.Concat(files).ToList();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>Breadcrumb parts from the library root down to <paramref name="folder"/>.</summary>
+    public static IReadOnlyList<(string Name, string Path)> Crumbs(string folder, MediaKind kind, string rootName)
+    {
+        var root = Root(kind);
+        var parts = new List<(string, string)> { (rootName, root) };
+        var relative = Path.GetRelativePath(root, folder);
+        if (relative is "." || relative.StartsWith("..", StringComparison.Ordinal)) return parts;
+        var current = root;
+        foreach (var part in relative.Split(Path.DirectorySeparatorChar))
+        {
+            current = Path.Combine(current, part);
+            parts.Add((part, current));
+        }
+        return parts;
+    }
+}
