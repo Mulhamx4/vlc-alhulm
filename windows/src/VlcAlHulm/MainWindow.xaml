@@ -32,29 +32,8 @@
                     <c:VIcon Glyph="vlc" Foreground="{ThemeResource Accent.Logo.Brush}" />
                 </Border>
                 <Button x:Name="MoreButton" Style="{StaticResource IconButton}" Padding="2"
-                        ToolTipService.ToolTip="Menu">
+                        ToolTipService.ToolTip="Menu" Click="MoreButton_Click">
                     <c:VIcon Glyph="more" />
-                    <Button.Flyout>
-                        <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                            <MenuFlyoutItem Text="Open file…" Click="OpenFile_Click">
-                                <MenuFlyoutItem.KeyboardAccelerators>
-                                    <KeyboardAccelerator Modifiers="Control" Key="O" />
-                                </MenuFlyoutItem.KeyboardAccelerators>
-                            </MenuFlyoutItem>
-                            <MenuFlyoutItem Text="Open network stream…" Click="OpenNetwork_Click">
-                                <MenuFlyoutItem.KeyboardAccelerators>
-                                    <KeyboardAccelerator Modifiers="Control" Key="N" />
-                                </MenuFlyoutItem.KeyboardAccelerators>
-                            </MenuFlyoutItem>
-                            <MenuFlyoutSeparator />
-                            <MenuFlyoutItem Text="Settings" Click="Settings_Click">
-                                <MenuFlyoutItem.KeyboardAccelerators>
-                                    <KeyboardAccelerator Modifiers="Control" Key="P" />
-                                </MenuFlyoutItem.KeyboardAccelerators>
-                            </MenuFlyoutItem>
-                            <MenuFlyoutItem Text="About VLC الحلم" Click="About_Click" />
-                        </MenuFlyout>
-                    </Button.Flyout>
                 </Button>
                 <StackPanel x:Name="PlayerTitleTools" Orientation="Horizontal" Spacing="7" Visibility="Collapsed">
                     <Button x:Name="SidebarToggle" Style="{StaticResource IconButton}" Click="SidebarToggle_Click"

@@ -52,5 +52,21 @@ internal static class ExtraIcons
         all.TryAdd("chapters.active", [Fill("M3 8L7 10.5L3 13Z"), Stroke("M10 6H21M10 10.5H21M10 15H21M3 19.5H21", 2)]);
         all.TryAdd("queue", [Stroke("M5 4.75H19A1.25 1.25 0 0 1 19 9.75H5A1.25 1.25 0 0 1 5 4.75Z"), Stroke("M4 14H20M4 19H20")]);
         all.TryAdd("queue.active", [Fill("M5 4.75H19A1.25 1.25 0 0 1 19 9.75H5A1.25 1.25 0 0 1 5 4.75Z"), Stroke("M4 14H20M4 19H20")]);
+
+        // The ··· menu and the right-click menu (Figma "menu" 6062:13354, "right-click menu" 6065:13616).
+        all.TryAdd("file", [Stroke("M7 3.75H13.5L18.25 8.5V19A1.25 1.25 0 0 1 17 20.25H7A1.25 1.25 0 0 1 5.75 19V5A1.25 1.25 0 0 1 7 3.75Z"),
+                            Stroke("M13.5 3.75V8.5H18.25")]);
+        all.TryAdd("disc", [Stroke("M12 3A9 9 0 1 1 11.99 3Z"), Stroke("M12 9.5A2.5 2.5 0 1 1 11.99 9.5Z"),
+                            Stroke("M12 6A6 6 0 0 0 6 12M12 18A6 6 0 0 0 18 12")]);
+        all.TryAdd("capture-device", [Stroke("M5.75 6.75H13.25A2 2 0 0 1 15.25 8.75V15.25A2 2 0 0 1 13.25 17.25H5.75A2 2 0 0 1 3.75 15.25V8.75A2 2 0 0 1 5.75 6.75Z"),
+                                      Stroke("M15.25 10.5L20.25 7.75V16.25L15.25 13.5")]);
+        all.TryAdd("swap", [Stroke("M4 8.5H19.5M19.5 8.5L16 5M20 15.5H4.5M4.5 15.5L8 19")]);
+        all.TryAdd("profile", [Stroke("M12 4A3.75 3.75 0 1 1 11.99 4Z"), Stroke("M4.75 20.25C5.5 16.75 8.4 14.75 12 14.75S18.5 16.75 19.25 20.25")]);
+        all.TryAdd("paint", [Stroke("M7.75 3.75H16.25A3 3 0 0 1 19.25 6.75V8.25A3 3 0 0 1 16.25 11.25H7.75A3 3 0 0 1 4.75 8.25V6.75A3 3 0 0 1 7.75 3.75Z"),
+                             Stroke("M12 11.25V14.25M11 14.25H13A0.75 0.75 0 0 1 13.75 15V19.5A0.75 0.75 0 0 1 13 20.25H11A0.75 0.75 0 0 1 10.25 19.5V15A0.75 0.75 0 0 1 11 14.25Z")]);
+        all.TryAdd("ui", [Stroke("M6.75 4.75H17.25A3 3 0 0 1 20.25 7.75V16.25A3 3 0 0 1 17.25 19.25H6.75A3 3 0 0 1 3.75 16.25V7.75A3 3 0 0 1 6.75 4.75Z"),
+                          Stroke("M3.75 15H20.25")]);
+        all.TryAdd("quit", [Stroke("M13.5 4.75H7.75A2 2 0 0 0 5.75 6.75V17.25A2 2 0 0 0 7.75 19.25H13.5"),
+                            Stroke("M10.5 12H20.25M17 8.75L20.25 12L17 15.25")]);
     }
 }

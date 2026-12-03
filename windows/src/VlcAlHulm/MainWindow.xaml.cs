@@ -121,6 +121,7 @@ public sealed partial class MainWindow : Window
         _singleClickTimer.IsRepeating = false;
         _singleClickTimer.Tick += (_, _) => _engine.PlayPause();
         VideoHost.PointerWheelChanged += Video_PointerWheelChanged;
+        VideoHost.RightTapped += Video_RightTapped;
 
         _settings.Changed += (_, id) => ApplySetting(id);
         ApplySetting("*");
@@ -426,6 +427,13 @@ public sealed partial class MainWindow : Window
             VideoHost.Margin = new Thickness(0, 0, 6 + 8, 6 + 339 - 8 - 211);
             ApplyFilter(); // refresh the playing / watched colours
         }
+        if (player && _uiHidden)
+        {
+            // "Hide UI": only the video stays.
+            ControlsBar.Visibility = Visibility.Collapsed;
+            SidebarRail.Visibility = Visibility.Collapsed;
+            PlayerTitleTools.Visibility = Visibility.Collapsed;
+        }
         UpdateTitleBarRegions();
     }
 
@@ -588,7 +596,10 @@ public sealed partial class MainWindow : Window
         var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.VideosLibrary };
         picker.FileTypeFilter.Add("*");
         WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
-        if (await picker.PickSingleFileAsync() is { } file) Play(file.Path, QueueOf(file.Path));
+        var files = await picker.PickMultipleFilesAsync();
+        // One file plays with its folder as the queue; several make the queue themselves.
+        if (files.Count == 1) Play(files[0].Path, QueueOf(files[0].Path));
+        else if (files.Count > 1) Play(files[0].Path, files.Select(f => f.Path).ToList());
     }
 
     private async void OpenNetwork_Click(object sender, RoutedEventArgs e)
@@ -698,8 +709,21 @@ public sealed partial class MainWindow : Window
         {
             if (_panelKind != PanelKind.None) HidePanel();
             else if (_fullscreen) SetFullscreen(false);
+            else if (_uiHidden) ToggleHideUi();
         });
         Add(VirtualKey.N, () => PlayNeighbour(+1));
         Add(VirtualKey.P, () => PlayNeighbour(-1));
+
+        // The shortcuts the ··· and right-click menus show.
+        var ctrl = VirtualKeyModifiers.Control;
+        Add(VirtualKey.O, () => _ = PickAndPlayAsync(), ctrl);
+        Add(VirtualKey.F, () => _ = OpenFolderAsync(), ctrl);
+        Add(VirtualKey.N, () => OpenNetwork_Click(this, new RoutedEventArgs()), ctrl);
+        Add(VirtualKey.D, () => _ = OpenDiscAsync(), ctrl);
+        Add(VirtualKey.C, () => Play("dshow://"), ctrl);
+        Add(VirtualKey.P, () => ShowSettings(), ctrl);
+        Add(VirtualKey.F1, () => About_Click(this, new RoutedEventArgs()), VirtualKeyModifiers.Shift);
+        Add(VirtualKey.S, _engine.Stop);
+        Add((VirtualKey)220, ToggleHideUi, ctrl); // Ctrl +         Add(VirtualKey.Q, Close, ctrl);
     }
 }
