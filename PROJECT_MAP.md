@@ -1,0 +1,119 @@
+# PROJECT_MAP — VLC الحلم
+
+Last updated: 2026-12-03 · Mode of last change: EXECUTE
+
+This file describes the project **as it actually is**, not as intended. If code exists but
+isn't connected, it belongs in [ORPHANS_AND_PENDING] until it is connected and verified.
+
+Goal of the project: a media player whose UI matches the Figma Community file "VLC Redesign"
+by Juxtopposed (CC BY 4.0), as one native app per OS on the VLC engine. Windows first;
+macOS (Liquid Glass) after Windows is accepted; Linux later. Engine updates must need only
+small changes (all libvlc calls live in `Engine/PlayerEngine.cs`, see `docs/UPDATING-VLC.md`).
+
+## [TECH_STACK]
+
+| Package / tool | Version | Why it's here | Verified |
+|---|---|---|---|
+| .NET | 10 (`net10.0-windows10.0.19041.0`) | app runtime, self-contained | ✅ builds 2026-12-03 |
+| Microsoft.WindowsAppSDK | 1.8.260921001 | WinUI 3, unpackaged, native caption buttons | ✅ builds 2026-12-03 |
+| Microsoft.Windows.SDK.BuildTools | 10.0.28000.3231 | Windows SDK projections | ✅ builds 2026-12-03 |
+| LibVLCSharp.WinUI | 3.10.2 | VideoView + .NET binding of libvlc | ✅ plays 2026-12-03 |
+| VideoLAN.LibVLC.Windows | 3.0.24 | the VLC engine (libvlc 3) | ✅ plays 2026-12-03 |
+| Python 3 (tools only) | any 3.x | `tools/gen_*.py` regenerate icons, theme tokens, settings from `design/` | ✅ |
+
+Runtime: Windows 10 19041+ / Windows 11, x64. Build: `dotnet build windows/src/VlcAlHulm`.
+
+## [SYSTEM_FLOW]
+
+```
+1. Launch                     → library page, Home section (recent media, or welcome text when empty)
+2. Sidebar section            → Videos / Music: folders of the user library, crumbs, back/forward
+                                Playlists: "Create playlist" row + saved playlists
+                                Recent: last 100 played; Network: hint + open-stream button
+3. Click a file               → player page plays it; the folder (or playlist) becomes the queue
+   Click a folder / playlist  → navigates into it
+   Right-click a row          → file / folder / playlist menu (play, queue, playlists, properties…)
+4. Player                     → controls bar, panels (playback, video, audio, subtitles, queue),
+                                right-click menu on the video, ··· menu in the title bar
+   Esc                        → closes a dialog / panel, then leaves full screen, then shows hidden UI
+5. Back to library            → mini player in the corner keeps playing
+6. Settings (Ctrl+P)          → 14 tabs, every change saved to settings.json and applied live
+7. Close the window           → how far the current file got is stored (progress bar in the library)
+Empty states: empty folder / library missing / empty playlist / no search results each show a message.
+Errors: unreadable file or stream → message dialog; unsaved stores never stop playback.
+```
+
+## [ARCHITECTURE]
+
+```
+windows/src/VlcAlHulm/
+  App.xaml(.cs)             — starts the window, single instance
+  MainWindow.xaml(.cs)      — layout, library sections, navigation, playback wiring, shortcuts
+  MainWindow.Menus.cs       — ··· menu, right-click menu of the video, open folder/disc
+  MainWindow.Panels.cs      — player panels (tracks, playback, queue, bookmarks, chapters)
+  MainWindow.Settings.cs    — settings window host, applying settings, confirm dialog
+  MainWindow.Playlists.cs   — Playlists section, New Playlist dialog, library row menus
+  MainWindow.Thumbnails.cs  — row thumbnails + watch progress
+  MainWindow.Dialogs.cs     — Open Network Stream, Keyboard Shortcuts
+  Engine/PlayerEngine.cs    — the only file that calls libvlc
+  Library/                  — Library (folders), RecentStore, PlaylistStore, ProgressStore
+  Settings/                 — SettingsStore, SettingsView, SettingControls (Ui helpers)
+  Player/PlayerPanel.cs     — the 400px panels over the video
+  Controls/                 — VIcon, SeekBar, VolumeBar, MenuSheet, DialogFrame, Theme, Glyphs
+  Themes/                   — Tokens.g.xaml (generated from design/tokens.json), Styles.xaml
+  Generated/IconData.g.cs   — Figma icons as vector paths (tools/gen_icons.py)
+  Assets/settings.json      — settings schema (tools/gen_settings.py)
+design/figma/               — exported Figma nodes (JSON) used as the source for layouts
+tools/                      — generators for icons, tokens, settings
+```
+
+**Data model** (all in `%LocalAppData%\VlcAlHulm\`):
+`settings.json` {id: value} · `recent.json` [path] · `playlists.json` [{Name, Thumbnail, Items[], Created}] ·
+`progress.json` {path: fraction 0..1}
+
+**State ownership:** playback state lives in `PlayerEngine`; library location (`_section`, `_folder`,
+`_entries`) and the queue live in `MainWindow`; each store owns its file.
+**Boundaries:** only `Engine/` touches libvlc; `Library/` and `Settings/SettingsStore` have no UI.
+
+## [VERIFIABLE_GOALS]
+
+Verify = run the app and drive it through UI Automation / real clicks, with screenshots.
+
+| ID | Goal (observable behavior) | Verify by | Status |
+|---|---|---|---|
+| GOAL-1 | Videos/Music show the user's folders; crumbs, back and forward move between them | manual: open Videos, enter a folder, back | verified |
+| GOAL-2 | Clicking a file plays it with working play/pause, seek, volume, full screen | manual: play a test clip | verified |
+| GOAL-3 | Settings: every tab renders, changes persist in settings.json and apply live | manual: change accent, reopen | verified |
+| GOAL-4 | Player panels: playback speed, tracks, subtitles, queue, bookmarks work | manual: open each panel while playing | verified (Chapters tab not checked: no chaptered file) |
+| GOAL-5 | ··· menu and video right-click menu match Figma, nested submenus act | manual: Video › Aspect Ratio 16:9, Mute twice | verified |
+| GOAL-6 | Playlists: create, rename, add file, open, remove file | manual: "Road Trip" flow 2026-12-03 | verified (Delete, Export, Shuffle not exercised) |
+| GOAL-7 | Library rows show a video frame and the watched fraction | manual: play 7 s, close, Recent shows bar | verified |
+| GOAL-8 | Open Network Stream: several URLs, optional playlist name | manual: dialog, Play enables on a valid URL | verified UI (playing a real stream not exercised) |
+| GOAL-9 | Keyboard Shortcuts dialog lists the real shortcuts, search filters | manual: search "mute" | verified |
+| GOAL-10 | Library "More" button opens the folder menu (Figma 2139:8935) | manual | not started |
+| GOAL-11 | "View options" switches list ↔ grid view (Figma 858:3290, card 2151:9673) | manual | not started |
+| GOAL-12 | Sort button opens Sorting Options (Figma 856:2215) and sorts accordingly | manual | not started |
+| GOAL-13 | Add Subtitles dialog pairs a folder's videos with subtitle files (Figma 1911:7545…) | manual | not started |
+| GOAL-14 | Player - Music layout for audio files (Figma 4767:23726, 4778:25123) | manual: play an mp3 | not started |
+| GOAL-15 | Player - customize: choose which controls the bar shows (Figma 2107:5604…) | manual | not started |
+| GOAL-16 | Onboarding on first launch (Figma 1899:3055, 1902:*) | manual: delete settings, launch | not started |
+| GOAL-17 | Light theme matches "Player - Light" (2425:13624) across library, panels, menus, dialogs | manual: Settings › theme Light | not started |
+| GOAL-18 | Arabic / RTL layout is correct | manual: FlowDirection RightToLeft | not started |
+| GOAL-19 | Inter font is bundled and used, not the system fallback | manual: font check | not started |
+
+## [ORPHANS_AND_PENDING]
+
+| Item | Why it's here | Blocking? |
+|---|---|---|
+| "View options" button (MainWindow.xaml, library toolbar) | no Click handler — dead UI | yes — GOAL-11 |
+| Library "More" button (MainWindow.xaml, library toolbar) | no Click handler — dead UI | yes — GOAL-10 |
+| Sort button | only toggles A–Z / Z–A; design has a full sorting menu | yes — GOAL-12 |
+| Menu entries Record, Convert, Stream | shown disabled with a tooltip: libvlc 3 has no record API; convert/stream not built | no — deliberate |
+| Glass blur of menus | popups can't blur what is behind them; solid #191919 used | no — deliberate |
+| macOS app (`macos/`) | starts after the Windows app is accepted | no — by plan |
+
+## [INCIDENT_LOG]
+
+```
+(none yet)
+```
