@@ -495,7 +495,9 @@ public sealed partial class MainWindow : Window
         _queueSelection = -1;
         _recent.Add(source);
         RememberProgress();
-        _engine.Open(source);
+        var subtitles = _subtitleStore.For(source);
+        foreach (var file in subtitles) if (!_externalSubtitles.Contains(file, StringComparer.OrdinalIgnoreCase)) _externalSubtitles.Add(file);
+        _engine.Open(source, subtitles, _audioStore.For(source));
 
         var isUrl = Uri.TryCreate(source, UriKind.Absolute, out var uri) && !uri.IsFile;
         var name = isUrl ? source : Path.GetFileName(source);

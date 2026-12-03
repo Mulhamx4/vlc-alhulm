@@ -22,7 +22,8 @@ public sealed class PlayerEngine : IDisposable
     private readonly DispatcherQueue _ui;
     private LibVLC? _libVlc;
     private MediaPlayer? _player;
-    private string? _pendingOpen;
+    private (string Source, IReadOnlyList<string> Subtitles, IReadOnlyList<string> Audio)? _pendingOpen;
+    private (IReadOnlyList<string> Subtitles, IReadOnlyList<string> Audio) _slaves = ([], []);
 
     public PlayerEngine(DispatcherQueue ui) => _ui = ui;
 
@@ -82,19 +83,23 @@ public sealed class PlayerEngine : IDisposable
         if (_pendingOpen is { } pending)
         {
             _pendingOpen = null;
-            Open(pending);
+            Open(pending.Source, pending.Subtitles, pending.Audio);
         }
     }
 
-    /// <summary>Plays a local path or a network URL (http, rtsp, …).</summary>
-    public void Open(string source)
+    /// <summary>
+    /// Plays a local path or a network URL (http, rtsp, …), with external subtitle and audio
+    /// files attached as tracks; attached by the user, VLC selects them.
+    /// </summary>
+    public void Open(string source, IReadOnlyList<string>? subtitles = null, IReadOnlyList<string>? audio = null)
     {
         // Set first: the UI shows the video view because of it, and only a shown
         // view raises Initialized, which is what lets a pending source play.
         CurrentSource = source;
+        _slaves = (subtitles ?? [], audio ?? []);
         if (_libVlc is null || _player is null)
         {
-            _pendingOpen = source; // the video view isn't ready yet
+            _pendingOpen = (source, subtitles ?? [], audio ?? []); // the video view isn't ready yet
             return;
         }
 
@@ -103,6 +108,8 @@ public sealed class PlayerEngine : IDisposable
             ? new Media(_libVlc, uri!)
             : new Media(_libVlc, source, FromType.FromPath);
         foreach (var option in MediaOptions()) media.AddOption(option);
+        foreach (var file in subtitles ?? []) media.AddSlave(MediaSlaveType.Subtitle, 4, new Uri(file).AbsoluteUri);
+        foreach (var file in audio ?? []) media.AddSlave(MediaSlaveType.Audio, 4, new Uri(file).AbsoluteUri);
         _player.Play(media);
     }
 
@@ -118,7 +125,7 @@ public sealed class PlayerEngine : IDisposable
     {
         if (CurrentSource is not { } source || _player is null) return;
         _resumeAt = _player.Time;
-        Open(source);
+        Open(source, _slaves.Subtitles, _slaves.Audio);
     }
 
     /// <summary>Audio visualizer: "Disabled", "Spectrometer", "Scope", "Spectrum", "VU meter", "Goom". Applies on Reload.</summary>

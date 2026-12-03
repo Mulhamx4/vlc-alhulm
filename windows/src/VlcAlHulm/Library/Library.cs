@@ -22,6 +22,8 @@ public static class Library
     public static string Root(MediaKind kind) => Environment.GetFolderPath(
         kind == MediaKind.Music ? Environment.SpecialFolder.MyMusic : Environment.SpecialFolder.MyVideos);
 
+    public static bool IsVideo(string path) => VideoExtensions.Contains(Path.GetExtension(path));
+
     public static bool IsPlayable(string path) =>
         VideoExtensions.Contains(Path.GetExtension(path)) || AudioExtensions.Contains(Path.GetExtension(path));
 

@@ -253,7 +253,6 @@ public sealed partial class MainWindow
     private List<MenuEntry> FileMenu(string path)
     {
         var isFile = File.Exists(path);
-        var playing = string.Equals(path, _engine.CurrentSource, StringComparison.OrdinalIgnoreCase);
         var watched = _recent.Contains(path);
         var favorites = _playlists.Find("Favorites");
         var favorite = favorites?.Items.Contains(path, StringComparer.OrdinalIgnoreCase) == true;
@@ -278,10 +277,10 @@ public sealed partial class MainWindow
             new("Show in File Explorer", "folder", Enabled: isFile, Invoke: () =>
                 System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{path}\"")),
             new("Go to Source", "arrow.right", Enabled: isFile, Invoke: () => GoToSource(path)),
-            new("Add Subtitle Tracks", "subtitles", Enabled: playing, Tooltip: playing ? null : "Play this file first",
-                Invoke: () => _ = AddSubtitleAsync()),
-            new("Add Audio Tracks", "audio", Enabled: playing, Tooltip: playing ? null : "Play this file first",
-                Invoke: () => _ = AddAudioTrackAsync()),
+            new("Add Subtitle Tracks", "subtitles", Enabled: isFile && Library.Library.IsVideo(path),
+                Invoke: () => _ = EditTracksAsync(false, Path.GetDirectoryName(path)!, path)),
+            new("Add Audio Tracks", "audio", Enabled: isFile && Library.Library.IsVideo(path),
+                Invoke: () => _ = EditTracksAsync(true, Path.GetDirectoryName(path)!, path)),
             new("Properties & Metadata", "info", Invoke: () => _ = ShowPropertiesAsync(path)),
         };
         if (OpenPlaylist is { } open)
@@ -302,6 +301,8 @@ public sealed partial class MainWindow
             new("Play", "playback", Invoke: () => { if (Files() is [var first, ..] files) Play(first, files); }),
             new("Add to Queue", "queue", Invoke: () => AddToQueue(Files())),
             new("Add to Playlist", "playlist", Submenu: () => AddToPlaylistMenu(Files())),
+            new("Edit Subtitle Tracks", "subtitles", Invoke: () => _ = EditTracksAsync(false, folder)),
+            new("Edit Audio Tracks", "audio", Invoke: () => _ = EditTracksAsync(true, folder)),
             new("Show in File Explorer", "folder", Invoke: () => System.Diagnostics.Process.Start("explorer.exe", $"\"{folder}\"")),
         ];
     }
@@ -358,14 +359,6 @@ public sealed partial class MainWindow
         ShowSection(music ? Section.Music : Section.Videos);
         if (!string.Equals(folder, _folder, StringComparison.OrdinalIgnoreCase)) NavigateTo(folder);
         SetMode(Mode.Library);
-    }
-
-    private async Task AddAudioTrackAsync()
-    {
-        var picker = new FileOpenPicker();
-        foreach (var type in new[] { ".mp3", ".aac", ".ac3", ".eac3", ".dts", ".flac", ".m4a", ".mka", ".ogg", ".opus", ".wav" }) picker.FileTypeFilter.Add(type);
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
-        if (await picker.PickSingleFileAsync() is { } file) _engine.AddAudioFile(file.Path);
     }
 
     private async Task ShowPropertiesAsync(string path)

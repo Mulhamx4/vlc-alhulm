@@ -55,8 +55,9 @@ windows/src/VlcAlHulm/
   MainWindow.Playlists.cs   — Playlists section, New Playlist dialog, library row menus
   MainWindow.Thumbnails.cs  — row thumbnails + watch progress
   MainWindow.Dialogs.cs     — Open Network Stream, Keyboard Shortcuts
+  MainWindow.Tracks.cs      — Add Subtitles / Add Audio Tracks dialog, stored external tracks
   Engine/PlayerEngine.cs    — the only file that calls libvlc
-  Library/                  — Library (folders), RecentStore, PlaylistStore, ProgressStore
+  Library/                  — Library (folders), RecentStore, PlaylistStore, ProgressStore, ExternalTrackStore
   Settings/                 — SettingsStore, SettingsView, SettingControls (Ui helpers)
   Player/PlayerPanel.cs     — the 400px panels over the video
   Controls/                 — VIcon, SeekBar, VolumeBar, MenuSheet, DialogFrame, Theme, Glyphs
@@ -69,7 +70,7 @@ tools/                      — generators for icons, tokens, settings
 
 **Data model** (all in `%LocalAppData%\VlcAlHulm\`):
 `settings.json` {id: value} · `recent.json` [path] · `playlists.json` [{Name, Thumbnail, Items[], Created}] ·
-`progress.json` {path: fraction 0..1}
+`progress.json` {path: fraction 0..1} · `subtitles.json` / `audio-tracks.json` {videoPath: [trackPath]}
 
 **State ownership:** playback state lives in `PlayerEngine`; library location (`_section`, `_folder`,
 `_entries`) and the queue live in `MainWindow`; each store owns its file.
@@ -93,7 +94,7 @@ Verify = run the app and drive it through UI Automation / real clicks, with scre
 | GOAL-10 | Library "More" button opens the folder menu (Figma 2139:8935) | manual | not started |
 | GOAL-11 | "View options" switches list ↔ grid view (Figma 858:3290, card 2151:9673) | manual | not started |
 | GOAL-12 | Sort button opens Sorting Options (Figma 856:2215) and sorts accordingly | manual | not started |
-| GOAL-13 | Add Subtitles dialog pairs a folder's videos with subtitle files (Figma 1911:7545…) | manual | not started |
+| GOAL-13 | Add Subtitles dialog pairs a folder's videos with subtitle files (Figma 1911:7545…); the pick loads whenever the video plays | manual: media/ + Subs/ .srt, pair, Save, play → subtitle on screen 2026-12-03 | verified (dialog opened from code: screen was locked, so the right-click path was not clicked; audio twin built on the same code, not played) |
 | GOAL-14 | Player - Music layout for audio files (Figma 4767:23726, 4778:25123) | manual: play an mp3 | not started |
 | GOAL-15 | Player - customize: choose which controls the bar shows (Figma 2107:5604…) | manual | not started |
 | GOAL-16 | Onboarding on first launch (Figma 1899:3055, 1902:*) | manual: delete settings, launch | not started |
@@ -106,9 +107,11 @@ Verify = run the app and drive it through UI Automation / real clicks, with scre
 | Item | Why it's here | Blocking? |
 |---|---|---|
 | "View options" button (MainWindow.xaml, library toolbar) | no Click handler — dead UI | yes — GOAL-11 |
-| Library "More" button (MainWindow.xaml, library toolbar) | no Click handler — dead UI | yes — GOAL-10 |
+| Library "More" button (MainWindow.xaml, library toolbar) | no Click handler — dead UI (the folder menu itself now has Edit Subtitle / Audio Tracks) | yes — GOAL-10 |
 | Sort button | only toggles A–Z / Z–A; design has a full sorting menu | yes — GOAL-12 |
 | Menu entries Record, Convert, Stream | shown disabled with a tooltip: libvlc 3 has no record API; convert/stream not built | no — deliberate |
+| "From OpenSubtitles" (Add Subtitles origin) | shown disabled with a tooltip: needs an OpenSubtitles account + API key | no — needs a key from the user |
+| Panel "Preset" dropdown (MainWindow.Panels.cs SettingsFooter) | one entry "Default Preset", choosing does nothing — dead UI | yes — needs presets design |
 | Glass blur of menus | popups can't blur what is behind them; solid #191919 used | no — deliberate |
 | macOS app (`macos/`) | starts after the Windows app is accepted | no — by plan |
 
