@@ -330,6 +330,7 @@ public sealed partial class MainWindow : Window
         }
         BackButton.IsEnabled = _back.Count > 0;
         ForwardButton.IsEnabled = _forward.Count > 0;
+        LibraryMoreButton.IsEnabled = _section is Section.Videos or Section.Music ? Directory.Exists(_folder) : OpenPlaylist is not null;
     }
 
     private void ApplyFilter(string? emptyMessage = null)

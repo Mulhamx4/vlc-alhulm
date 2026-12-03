@@ -126,7 +126,7 @@
                             <Button Style="{StaticResource IconButton}" Padding="0" Click="OpenFile_Click" ToolTipService.ToolTip="Add">
                                 <c:VIcon Glyph="add" />
                             </Button>
-                            <Button Style="{StaticResource IconButton}" Padding="0" ToolTipService.ToolTip="More">
+                            <Button x:Name="LibraryMoreButton" Style="{StaticResource IconButton}" Padding="0" Click="More_Click" ToolTipService.ToolTip="More">
                                 <c:VIcon Glyph="more" />
                             </Button>
                         </StackPanel>
