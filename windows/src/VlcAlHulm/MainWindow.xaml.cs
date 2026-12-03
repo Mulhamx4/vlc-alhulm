@@ -111,7 +111,7 @@ public sealed partial class MainWindow : Window
         _engine.TimeChanged += Engine_TimeChanged;
         _engine.TracksChanged += Engine_TracksChanged;
         _sleepTimer.Tick += SleepTimer_Tick;
-        Closed += (_, _) => _engine.Dispose();
+        Closed += (_, _) => { RememberProgress(); _engine.Dispose(); };
 
         _hideControlsTimer = DispatcherQueue.CreateTimer();
         _hideControlsTimer.Interval = TimeSpan.FromSeconds(2.5);
@@ -126,7 +126,7 @@ public sealed partial class MainWindow : Window
         _settings.Changed += (_, id) => ApplySetting(id);
         ApplySetting("*");
 
-        MediaGrid.ElementPrepared += (_, e) => StyleMediaItem((Button)e.Element);
+        MediaGrid.ElementPrepared += (_, e) => { StyleMediaItem((Button)e.Element); DecorateMediaItem((Button)e.Element); };
         BuildNav();
         AddShortcuts();
         ShowSection(Section.Videos);
@@ -494,6 +494,7 @@ public sealed partial class MainWindow : Window
         _queue = queue ?? [source];
         _queueSelection = -1;
         _recent.Add(source);
+        RememberProgress();
         _engine.Open(source);
 
         var isUrl = Uri.TryCreate(source, UriKind.Absolute, out var uri) && !uri.IsFile;

@@ -49,6 +49,7 @@ public sealed partial class MainWindow
         items.Add(new("Clear Recent", Invoke: () =>
         {
             _recent.Clear();
+            _progress.Clear();
             if (_section is Section.Home or Section.Recent) ShowSection(_section); else ApplyFilter();
         }));
         return items;

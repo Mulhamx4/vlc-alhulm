@@ -148,9 +148,15 @@
                                         Tag="{x:Bind}" ToolTipService.ToolTip="{x:Bind Path}"
                                         AutomationProperties.Name="{x:Bind Name}">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <Border Width="32" Height="32" CornerRadius="4" Background="{ThemeResource BG.A1.Brush}">
+                                        <!-- 32px picture (Figma "media"): the icon, or a frame / album art over it,
+                                             and how far it was watched as a 2px accent bar. -->
+                                        <Grid Width="32" Height="32" CornerRadius="4" Background="{ThemeResource BG.A1.Brush}">
                                             <c:VIcon Glyph="{x:Bind c:Glyphs.ForEntry(IsFolder, Path)}" Size="20" />
-                                        </Border>
+                                            <Image x:Name="Thumb" Stretch="UniformToFill" />
+                                            <Border x:Name="ThumbProgress" Height="2" HorizontalAlignment="Left"
+                                                    VerticalAlignment="Bottom" Visibility="Collapsed"
+                                                    Background="{ThemeResource Accent.Main.Brush}" />
+                                        </Grid>
                                         <TextBlock Style="{StaticResource Label}" Width="364"
                                                    Text="{x:Bind Name}" />
                                     </StackPanel>

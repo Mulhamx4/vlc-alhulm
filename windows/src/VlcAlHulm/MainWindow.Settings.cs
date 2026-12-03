@@ -76,6 +76,7 @@ public sealed partial class MainWindow
                 if (await ConfirmAsync("Clear history?", "The Recent list and the watched marks are cleared.", "Clear"))
                 {
                     _recent.Clear();
+                    _progress.Clear();
                     if (_section is Section.Home or Section.Recent) ShowSection(_section); else ApplyFilter();
                 }
                 break;
@@ -241,6 +242,7 @@ public sealed partial class MainWindow
     /// <summary>Settings › Playback › Order: repeat, then what to do at the end.</summary>
     private void OnPlaybackEnded()
     {
+        if (_engine.CurrentSource is { } finished) _progress.Set(finished, 1);
         if (_sleepAtEnd)
         {
             // Sleep timer "End of current item": stop here.
