@@ -16,6 +16,37 @@ SRC = os.path.join(ROOT, "design", "tokens.json")
 OUT = os.path.join(ROOT, "windows", "src", "VlcAlHulm", "Themes", "Tokens.g.xaml")
 
 
+# FG/1 and FG/2 are the same in both Figma themes (text over video). On the light
+# library surfaces the design uses FG/A2 / FG/A1 for the same role, so code and
+# XAML use these role tokens: (dark source, light source).
+ALIASES = {
+    "Text/Strong": ("FG/1", "FG/A2"),
+    "Text/Heading": ("FG/2", "FG/A1"),
+}
+
+
+def with_aliases(colours, index):
+    out = dict(colours)
+    for alias, sources in ALIASES.items():
+        out[alias] = colours[sources[index]]
+    return out
+
+
+def fill_missing(light, dark):
+    """A style that exists only in Dark ("BG/B2 Transparent") gets a light twin:
+    the dark style's alpha over the light base colour ("BG/B2")."""
+    out = dict(light)
+    for name, value in dark.items():
+        if name in out:
+            continue
+        base = name.replace(" Transparent", "")
+        if name.endswith(" Transparent") and base in light and len(value) == 9:
+            out[name] = "#" + value[1:3] + light[base][1:]
+        else:
+            out[name] = value
+    return out
+
+
 def key(name):
     return name.replace("/", ".").replace(" ", "")
 
@@ -37,9 +68,9 @@ def main():
         '<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"',
         '                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">',
         "    <ResourceDictionary.ThemeDictionaries>",
-        *theme_block("Default", tokens["dark"]),
-        *theme_block("Dark", tokens["dark"]),
-        *theme_block("Light", tokens["light"]),
+        *theme_block("Default", with_aliases(tokens["dark"], 0)),
+        *theme_block("Dark", with_aliases(tokens["dark"], 0)),
+        *theme_block("Light", with_aliases(fill_missing(tokens["light"], tokens["dark"]), 1)),
         "    </ResourceDictionary.ThemeDictionaries>",
     ]
     for name, value in tokens["radius"].items():

@@ -54,7 +54,7 @@
                                 <VisualState x:Name="PointerOver">
                                     <VisualState.Setters>
                                         <Setter Target="Root.Background" Value="{ThemeResource BG.A1.Brush}" />
-                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource FG.1.Brush}" />
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource Text.Strong.Brush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Pressed">
@@ -119,6 +119,63 @@
         </Setter>
     </Style>
 
+    <!-- Settings controls (toggle, dropdown, segments, swatches): the content draws everything;
+         the button only adds a slight lift on hover and a dip when pressed. -->
+    <Style x:Key="PlainButton" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{ThemeResource FG.A2.Brush}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="FontFamily" Value="{StaticResource AppFont}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+                        <ContentPresenter x:Name="Presenter" Padding="{TemplateBinding Padding}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Opacity" Value="0.85" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Opacity" Value="0.7" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Opacity" Value="0.4" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Grey text button of the settings ("Browse", "Reset", "Find more extensions"): #191919, radius 6. -->
+    <Style x:Key="SettingsButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+        <Setter Property="Background" Value="{ThemeResource BG.A4.Brush}" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="20,0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+
     <!-- "Current Time" / "Duration": 76x28 box, radius 6, grey text. -->
     <Style x:Key="TimeBox" TargetType="TextBlock" BasedOn="{StaticResource Body}">
         <Setter Property="Width" Value="76" />
@@ -133,7 +190,7 @@
         <Setter Property="Padding" Value="40,7,10,0" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Background" Value="{ThemeResource BG.A3.Brush}" />
-        <Setter Property="Foreground" Value="{ThemeResource FG.1.Brush}" />
+        <Setter Property="Foreground" Value="{ThemeResource Text.Strong.Brush}" />
         <Setter Property="PlaceholderForeground" Value="{ThemeResource FG.A3.Brush}" />
     </Style>
 </ResourceDictionary>

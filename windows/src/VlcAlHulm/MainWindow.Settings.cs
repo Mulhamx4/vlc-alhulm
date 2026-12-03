@@ -1,0 +1,297 @@
+using System.Text.RegularExpressions;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using VlcAlHulm.Controls;
+using VlcAlHulm.Engine;
+using VlcAlHulm.Settings;
+using Windows.System;
+
+namespace VlcAlHulm;
+
+/// <summary>The settings panel, and the settings that change how the window and the player behave.</summary>
+public sealed partial class MainWindow
+{
+    private SettingsView? _settingsView;
+
+    // ───────────────────────────── Panel ─────────────────────────────
+
+    private void Settings_Click(object sender, RoutedEventArgs e) => ShowSettings();
+
+    private void ShowSettings(string? category = null)
+    {
+        if (_settingsView is null)
+        {
+            _settingsView = new SettingsView(_settings)
+            {
+                WindowHandle = WinRT.Interop.WindowNative.GetWindowHandle(this),
+                EqualizerPresets = () => PlayerEngine.EqualizerPresets,
+            };
+            _settingsView.CloseRequested += (_, _) => HideSettings();
+            _settingsView.ActionInvoked += (_, id) => _ = SettingsActionAsync(id);
+            SettingsHost.Child = _settingsView;
+        }
+        _settingsView.Open(category);
+        SettingsOverlay.Visibility = Visibility.Visible;
+        SizeSettings();
+    }
+
+    private void HideSettings()
+    {
+        SettingsOverlay.Visibility = Visibility.Collapsed;
+        Root.Focus(FocusState.Programmatic);
+    }
+
+    /// <summary>Clicking the dimmed area around the panel closes it.</summary>
+    private void SettingsOverlay_Tapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (ReferenceEquals(e.OriginalSource, SettingsOverlay)) HideSettings();
+    }
+
+    private void SettingsOverlay_SizeChanged(object sender, SizeChangedEventArgs e) => SizeSettings();
+
+    /// <summary>1048x865 as designed, smaller when the window is.</summary>
+    private void SizeSettings()
+    {
+        if (_settingsView is null) return;
+        _settingsView.Width = Math.Max(600, Math.Min(1048, SettingsOverlay.ActualWidth - 24));
+        _settingsView.Height = Math.Max(400, Math.Min(865, SettingsOverlay.ActualHeight - 24));
+    }
+
+    private async Task SettingsActionAsync(string id)
+    {
+        switch (id)
+        {
+            case "global/open-configurations-folder":
+                Directory.CreateDirectory(SettingsStore.Folder);
+                await Launcher.LaunchFolderPathAsync(SettingsStore.Folder);
+                break;
+            case "global/reset-all-settings":
+                if (await ConfirmAsync("Reset all settings?", "Every setting goes back to its default. Your library and history stay.", "Reset"))
+                {
+                    _settings.Reset();
+                }
+                break;
+            case "privacy/clear-history-now":
+                if (await ConfirmAsync("Clear history?", "The Recent list and the watched marks are cleared.", "Clear"))
+                {
+                    _recent.Clear();
+                    if (_section is Section.Home or Section.Recent) ShowSection(_section); else ApplyFilter();
+                }
+                break;
+            case "video/reset-picture":
+                foreach (var key in new[] { "video/hue", "video/brightness", "video/contrast", "video/saturation", "video/gamma" })
+                {
+                    _settings.Set(key, 0.5);
+                }
+                break;
+            case "controls/defaults":
+                await ShowShortcutsAsync();
+                break;
+            case "controls/reset-all-shortcuts":
+                await ShowMessageAsync("Keyboard shortcuts", "The shortcuts are the defaults; there is nothing to reset yet.");
+                break;
+            case "performance/rescan-plugins":
+                await ShowMessageAsync("VLC plugins", "VLC looks for plugins each time the player starts. Restart VLC الحلم to pick up new ones.");
+                break;
+        }
+    }
+
+    private async Task<bool> ConfirmAsync(string title, string message, string action)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = Root.XamlRoot,
+            Title = title,
+            Content = message,
+            PrimaryButtonText = action,
+            CloseButtonText = "Cancel",
+            DefaultButton = ContentDialogButton.Close,
+            RequestedTheme = Root.ActualTheme,
+        };
+        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+    }
+
+    private Task ShowShortcutsAsync() => ShowMessageAsync("Keyboard shortcuts", string.Join('\n',
+        "Space\tPlay / pause",
+        "←  →\tSkip back / forward (short skip)",
+        "Shift + ←  →\tVery short skip",
+        "Alt + ←  →\tMedium skip",
+        "Ctrl + ←  →\tLong skip",
+        "↑  ↓\tVolume",
+        "M\tMute",
+        "F, F11\tFull screen",
+        "Esc\tLeave full screen / close settings",
+        "N, P\tNext / previous in the folder",
+        "Ctrl + O\tOpen a file",
+        "Ctrl + N\tOpen a network stream",
+        "Ctrl + P\tSettings"));
+
+    // ───────────────────────────── Applying settings ─────────────────────────────
+
+    /// <summary>Applies one setting (or all of them, for "*") to the window and the engine.</summary>
+    private void ApplySetting(string id)
+    {
+        var all = id == "*";
+        if (all || id == "global/theme") ApplyTheme();
+        if (all || id == "global/accent-color")
+        {
+            if (TryParseColor(_settings.String("global/accent-color"), out var accent)) Theme.SetAccent(accent);
+            StyleCaptionButtons();
+        }
+        if (all || id == "playback/default-playback-speed")
+        {
+            // The slider runs 0.25 … 2 (its tick labels); snap to 0.05.
+            var rate = 0.25 + 1.75 * _settings.Number("playback/default-playback-speed", 0.43);
+            _engine.Rate = Math.Round(rate * 20) / 20;
+        }
+        if (id == "audio/equalizer-preset")
+        {
+            var name = _settings.String(id);
+            var values = name == "None" ? new double[EqualizerPanel.Labels.Length] : PlayerEngine.EqualizerPreset(name);
+            if (values is not null) _settings.Set("audio/equalizer-bands", values); // raises "audio/equalizer-bands"
+        }
+        if (all || id is "audio/equalizer" or "audio/equalizer-bands")
+        {
+            _engine.SetEqualizer(_settings.Bool("audio/equalizer")
+                ? _settings.Numbers("audio/equalizer-bands") ?? new double[EqualizerPanel.Labels.Length]
+                : null);
+        }
+        if (id is "video/zoom" or "video/aspect-ratio" or "video/crop" or "video/hue" or "video/brightness"
+            or "video/contrast" or "video/saturation" or "video/gamma") ApplyPlayerSettings();
+        if (id == "audio/visualizer")
+        {
+            _engine.Visualizer = _settings.String(id);
+            _engine.Reload();
+        }
+        if (all || id == "interface/hide-after")
+        {
+            // 0 … 10 s on the slider; under 1.5 s the controls vanish before they can be used.
+            _hideControlsTimer.Interval = TimeSpan.FromSeconds(Math.Max(1.5, 10 * _settings.Number("interface/hide-after", 0.25)));
+        }
+    }
+
+    /// <summary>The picture settings the player panel and Settings › Video share, applied to the engine.</summary>
+    private void ApplyPlayerSettings()
+    {
+        _engine.Zoom = _settings.String("video/zoom") switch
+        {
+            "1:4" => 0.25f, "1:2" => 0.5f, "Original size" => 1f, "2:1" => 2f, _ => 0f,
+        };
+        var aspect = _settings.String("video/aspect-ratio");
+        _engine.AspectRatio = aspect is "" or "Automatic" ? null : aspect;
+        var crop = _settings.String("video/crop");
+        _engine.Crop = crop is "" or "None" ? null : crop;
+        _engine.SetAdjust(_settings.Number("video/hue", 0.5), _settings.Number("video/brightness", 0.5),
+                          _settings.Number("video/contrast", 0.5), _settings.Number("video/saturation", 0.5),
+                          _settings.Number("video/gamma", 0.5));
+        _engine.Visualizer = _settings.String("audio/visualizer");
+    }
+
+    private void ApplyTheme()
+    {
+        Root.RequestedTheme = _settings.String("global/theme") switch
+        {
+            "Light" => ElementTheme.Light,
+            "Dark" => ElementTheme.Dark,
+            _ => ElementTheme.Default,
+        };
+        var resolved = Root.ActualTheme == ElementTheme.Default
+            ? Application.Current.RequestedTheme == ApplicationTheme.Light ? ElementTheme.Light : ElementTheme.Dark
+            : Root.ActualTheme;
+        var changed = resolved != Theme.Current;
+        Theme.Current = resolved;
+        // ActualThemeChanged does not fire for Root when its own RequestedTheme is set from code.
+        if (changed && Root.IsLoaded) OnThemeChanged();
+    }
+
+    /// <summary>Elements built in code take their colours when made, so they are made again.</summary>
+    private void OnThemeChanged()
+    {
+        Theme.Current = Root.ActualTheme;
+        StyleCaptionButtons();
+        UpdateNavSelection();
+        SetCrumbs(_crumbs);
+        ApplyFilter();
+        // Rebuild after the click that changed the theme has finished (it lives in the old panel),
+        // and once the new theme has reached the panel's elements.
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            if (_settingsView is not null && SettingsOverlay.Visibility == Visibility.Visible) _settingsView.Open();
+        });
+    }
+
+    private static bool TryParseColor(string hex, out Windows.UI.Color color)
+    {
+        color = default;
+        if (!Regex.IsMatch(hex, "^#[0-9A-Fa-f]{6}$")) return false;
+        var v = Convert.ToUInt32(hex[1..], 16);
+        color = Windows.UI.Color.FromArgb(255, (byte)(v >> 16), (byte)(v >> 8), (byte)v);
+        return true;
+    }
+
+    /// <summary>"10 s", "300 s" … from Settings › Controls › Skip Amounts.</summary>
+    private TimeSpan SkipAmount(string id, double fallback)
+    {
+        var match = Regex.Match(_settings.String(id), @"\d+(\.\d+)?");
+        var seconds = match.Success && double.TryParse(match.Value, System.Globalization.CultureInfo.InvariantCulture, out var s) && s > 0 ? s : fallback;
+        return TimeSpan.FromSeconds(seconds);
+    }
+
+    /// <summary>Settings › Playback › Order: repeat, then what to do at the end.</summary>
+    private void OnPlaybackEnded()
+    {
+        if (_sleepAtEnd)
+        {
+            // Sleep timer "End of current item": stop here.
+            _sleepAtEnd = false;
+            _sleep = "Off";
+            return;
+        }
+        var repeat = _settings.String("playback/repeat");
+        if (repeat == "Current item" && _engine.CurrentSource is { } current)
+        {
+            Play(current, _queue);
+            return;
+        }
+        if (_shuffle && ShuffleNext() is { } random)
+        {
+            Play(random, _queue);
+            return;
+        }
+        var index = _queue.FindIndex(p => string.Equals(p, _engine.CurrentSource, StringComparison.OrdinalIgnoreCase));
+        if (index >= 0 && index + 1 < _queue.Count)
+        {
+            Play(_queue[index + 1], _queue);
+            return;
+        }
+        if (repeat == "All" && _queue.Count > 0)
+        {
+            Play(_queue[0], _queue);
+            return;
+        }
+        switch (_settings.String("playback/when-playback-finishes"))
+        {
+            case "Close the player":
+                if (_fullscreen) SetFullscreen(false);
+                SetMode(Mode.Library);
+                break;
+            case "Quit":
+                Close();
+                break;
+        }
+    }
+
+    /// <summary>Settings › Controls › Mouse › "Scroll wheel" over the video.</summary>
+    private void Video_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
+    {
+        var point = e.GetCurrentPoint(VideoHost).Properties;
+        if (point.MouseWheelDelta == 0) return;
+        var action = _settings.String(point.IsHorizontalMouseWheel ? "controls/horizontal-scroll" : "controls/scroll-wheel");
+        var up = point.MouseWheelDelta > 0;
+        if (action == "Volume") ChangeVolume(up ? 0.05 : -0.05);
+        else if (action == "Seek") _engine.SkipBy(up ? SkipAmount("controls/short-skip", 10) : -SkipAmount("controls/short-skip", 10));
+        else return;
+        e.Handled = true;
+    }
+}

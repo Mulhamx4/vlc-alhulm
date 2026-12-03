@@ -47,6 +47,11 @@
                                 </MenuFlyoutItem.KeyboardAccelerators>
                             </MenuFlyoutItem>
                             <MenuFlyoutSeparator />
+                            <MenuFlyoutItem Text="Settings" Click="Settings_Click">
+                                <MenuFlyoutItem.KeyboardAccelerators>
+                                    <KeyboardAccelerator Modifiers="Control" Key="P" />
+                                </MenuFlyoutItem.KeyboardAccelerators>
+                            </MenuFlyoutItem>
                             <MenuFlyoutItem Text="About VLC الحلم" Click="About_Click" />
                         </MenuFlyout>
                     </Button.Flyout>
@@ -77,7 +82,7 @@
         </Grid>
 
         <!-- ═══ Body -->
-        <Grid Grid.Row="1">
+        <Grid x:Name="ContentArea" Grid.Row="1" SizeChanged="ContentArea_SizeChanged">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -285,21 +290,41 @@
             </StackPanel>
 
             <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                <Button Style="{StaticResource IconButton}" ToolTipService.ToolTip="Audio">
-                    <c:VIcon Glyph="audio" />
+                <Button Style="{StaticResource IconButton}" Click="Audio_Click" ToolTipService.ToolTip="Audio tracks">
+                    <c:VIcon x:Name="AudioIcon" Glyph="audio" />
                 </Button>
-                <Button Style="{StaticResource IconButton}" ToolTipService.ToolTip="Subtitles">
-                    <c:VIcon Glyph="subtitles" />
+                <Button Style="{StaticResource IconButton}" Click="Subtitles_Click" ToolTipService.ToolTip="Subtitles">
+                    <c:VIcon x:Name="SubtitlesIcon" Glyph="subtitles" />
                 </Button>
-                <Button Style="{StaticResource IconButton}" ToolTipService.ToolTip="Playback settings">
-                    <c:VIcon Glyph="playback-settings" />
+                <Button Style="{StaticResource IconButton}" Click="PlayerSettings_Click" ToolTipService.ToolTip="Playback settings">
+                    <c:VIcon x:Name="SettingsIcon" Glyph="playback-settings" />
                 </Button>
             </StackPanel>
 
-            <Button Grid.Column="4" Style="{StaticResource IconButton}" Click="ShowLibrary_Click"
-                    ToolTipService.ToolTip="Library">
-                <c:VIcon Glyph="lists" />
+            <Button Grid.Column="4" Style="{StaticResource IconButton}" Click="Queue_Click"
+                    ToolTipService.ToolTip="Queue">
+                <c:VIcon x:Name="QueueIcon" Glyph="lists" />
             </Button>
+        </Grid>
+
+        <!-- ═══ Player panels (Figma "Controls" variants): 400 wide, 20px above the bar and from the right. -->
+        <Border x:Name="PanelHost" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Margin="0,0,20,20" CornerRadius="10" Visibility="Collapsed" Translation="0,0,32">
+            <Border.Shadow>
+                <ThemeShadow />
+            </Border.Shadow>
+        </Border>
+
+        <!-- ═══ Settings (Figma "Settings - *"): a 1048x865 panel over the dimmed window. -->
+        <Grid x:Name="SettingsOverlay" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed"
+              Background="{ThemeResource BG.B2Transparent.Brush}" Tapped="SettingsOverlay_Tapped"
+              SizeChanged="SettingsOverlay_SizeChanged">
+            <Border x:Name="SettingsHost" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    CornerRadius="14" Translation="0,0,48">
+                <Border.Shadow>
+                    <ThemeShadow />
+                </Border.Shadow>
+            </Border>
         </Grid>
     </Grid>
 </Window>

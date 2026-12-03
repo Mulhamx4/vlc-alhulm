@@ -1,0 +1,2436 @@
+{
+ "groups": [
+  {
+   "title": "App",
+   "categories": [
+    {
+     "id": "global",
+     "label": "General",
+     "icon": "preferences",
+     "title": "Global Settings",
+     "sections": [
+      {
+       "title": "Appearance",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Interface language",
+         "info": false,
+         "type": "dropdown",
+         "value": "English",
+         "id": "global/interface-language",
+         "options": [
+          "English",
+          "العربية"
+         ]
+        },
+        {
+         "label": "Theme",
+         "info": false,
+         "type": "segmented",
+         "options": [
+          "Dark",
+          "Light",
+          "System"
+         ],
+         "value": "Dark",
+         "id": "global/theme"
+        },
+        {
+         "label": "Accent color",
+         "info": false,
+         "type": "swatches",
+         "options": [
+          "#D37918",
+          "#E15032",
+          "#C49E23",
+          "#19A234",
+          "#18AAD3",
+          "#185DD3",
+          "#8E42FF",
+          "#F052B3",
+          "#AFAFAF"
+         ],
+         "value": "#D37918",
+         "id": "global/accent-color"
+        }
+       ]
+      },
+      {
+       "title": "Startup",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Show confirmation and error dialogs",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "global/show-confirmation-and-error-dialogs"
+        },
+        {
+         "label": "Check for updates automatically",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "global/check-for-updates-automatically"
+        }
+       ]
+      },
+      {
+       "title": "Diagnostics",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Developer mode",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "global/developer-mode"
+        },
+        {
+         "label": "Save a log",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "global/save-a-log"
+        },
+        {
+         "label": "Log file",
+         "info": true,
+         "type": "browse",
+         "value": "",
+         "id": "global/log-file"
+        },
+        {
+         "label": "Log details",
+         "info": true,
+         "type": "dropdown",
+         "value": "Errors only",
+         "id": "global/log-details",
+         "options": [
+          "Errors only",
+          "Errors and warnings",
+          "Everything (debug)"
+         ]
+        }
+       ]
+      },
+      {
+       "title": "",
+       "advanced": true,
+       "rows": [
+        {
+         "label": "Show minor warnings",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "global/show-minor-warnings"
+        },
+        {
+         "label": "Additional command line options",
+         "info": true,
+         "type": "text",
+         "value": "",
+         "id": "global/additional-command-line-options"
+        },
+        {
+         "label": "Log format",
+         "info": true,
+         "type": "dropdown",
+         "value": "Plain text",
+         "id": "global/log-format",
+         "options": [
+          "Plain text",
+          "HTML"
+         ]
+        },
+        {
+         "label": "Collect playback statistics",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "global/collect-playback-statistics"
+        },
+        {
+         "label": "Open configurations folder",
+         "info": true,
+         "type": "button",
+         "caption": "Open",
+         "id": "global/open-configurations-folder"
+        },
+        {
+         "label": "Reset all settings",
+         "info": true,
+         "type": "button",
+         "caption": "Reset",
+         "id": "global/reset-all-settings"
+        }
+       ]
+      },
+      {
+       "title": "Developer Options",
+       "advanced": true,
+       "rows": [
+        {
+         "label": "Write to the system log",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "global/write-to-the-system-log"
+        },
+        {
+         "label": "Include debug messages in the system log",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "global/include-debug-messages-in-the-system-log"
+        },
+        {
+         "label": "System log identity",
+         "info": true,
+         "type": "text",
+         "value": "",
+         "id": "global/system-log-identity"
+        },
+        {
+         "label": "System log facility",
+         "info": true,
+         "type": "dropdown",
+         "value": "User",
+         "id": "global/system-log-facility",
+         "options": [
+          "User",
+          "Daemon",
+          "Local0",
+          "Local1",
+          "Local2",
+          "Local3"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "interface",
+     "label": "Interface",
+     "icon": "cursor",
+     "title": "Interface Settings",
+     "sections": [
+      {
+       "title": "Skin",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Use a custom skin",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "interface/use-a-custom-skin"
+        },
+        {
+         "label": "Skin file",
+         "info": true,
+         "type": "browse",
+         "value": "",
+         "id": "interface/skin-file"
+        }
+       ]
+      },
+      {
+       "title": "Window",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Play video inside main window",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "interface/play-video-inside-main-window"
+        },
+        {
+         "label": "Resize window to fit video",
+         "info": true,
+         "type": "dropdown",
+         "value": "Never",
+         "id": "interface/resize-window-to-fit-video",
+         "options": [
+          "Never",
+          "When a video opens",
+          "Always"
+         ]
+        },
+        {
+         "label": "Remember window size and position",
+         "info": false,
+         "type": "toggle",
+         "value": true,
+         "id": "interface/remember-window-size-and-position"
+        },
+        {
+         "label": "Keep window above other windows",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "interface/keep-window-above-other-windows"
+        },
+        {
+         "label": "Show window decorations",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "interface/show-window-decorations"
+        },
+        {
+         "label": "Show the file name in the title bar",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "interface/show-the-file-name-in-the-title-bar"
+        },
+        {
+         "label": "Open fullscreen on",
+         "info": true,
+         "type": "dropdown",
+         "value": "Current screen",
+         "id": "interface/open-fullscreen-on",
+         "options": [
+          "Current screen",
+          "Primary screen",
+          "Secondary screen"
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Playback Controls",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Start in compact mode",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "interface/start-in-compact-mode"
+        },
+        {
+         "label": "Auto-hide the controls",
+         "info": true,
+         "type": "dropdown",
+         "value": "In fullscreen only",
+         "id": "interface/auto-hide-the-controls",
+         "options": [
+          "In fullscreen only",
+          "Always",
+          "Never"
+         ]
+        },
+        {
+         "label": "Hide after",
+         "info": false,
+         "type": "slider",
+         "value": 0.051,
+         "ticks": [
+          "0 s",
+          "5 s",
+          "10s"
+         ],
+         "id": "interface/hide-after"
+        },
+        {
+         "label": "Show controls in fullscreen",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "interface/show-controls-in-fullscreen"
+        }
+       ]
+      },
+      {
+       "title": "Notifications and System Tray",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Show a system tray icon",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "interface/show-a-system-tray-icon"
+        },
+        {
+         "label": "Start minimized to the tray",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "interface/start-minimized-to-the-tray"
+        },
+        {
+         "label": "Show a popup when the track changew",
+         "info": true,
+         "type": "dropdown",
+         "value": "When minimized",
+         "id": "interface/show-a-popup-when-the-track-changew",
+         "options": [
+          "When minimized",
+          "Always",
+          "Never"
+         ]
+        },
+        {
+         "label": "Popup duration",
+         "info": false,
+         "type": "slider",
+         "value": 0.399,
+         "ticks": [
+          "0 s",
+          "5 s",
+          "10s"
+         ],
+         "id": "interface/popup-duration"
+        }
+       ]
+      },
+      {
+       "title": "Playlist",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Show the playlist as a tree",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "interface/show-the-playlist-as-a-tree"
+        }
+       ]
+      },
+      {
+       "title": "",
+       "advanced": true,
+       "rows": [
+        {
+         "label": "Window opacity",
+         "info": false,
+         "type": "slider",
+         "value": 0.984,
+         "ticks": [
+          "10%",
+          "100%"
+         ],
+         "id": "interface/window-opacity"
+        },
+        {
+         "label": "Pause video when window is minimized",
+         "info": false,
+         "type": "toggle",
+         "value": false,
+         "id": "interface/pause-video-when-window-is-minimized"
+        },
+        {
+         "label": "Bring VLC to the front when playback starts",
+         "info": true,
+         "type": "dropdown",
+         "value": "Video",
+         "id": "interface/bring-vlc-to-the-front-when-playback-starts",
+         "options": [
+          "Video",
+          "Video and audio",
+          "Never"
+         ]
+        },
+        {
+         "label": "Show cover art in the window when playing audio",
+         "info": false,
+         "type": "toggle",
+         "value": true,
+         "id": "interface/show-cover-art-in-the-window-when-playing-audio"
+        },
+        {
+         "label": "Show the file browser inside the open dialog",
+         "info": false,
+         "type": "toggle",
+         "value": true,
+         "id": "interface/show-the-file-browser-inside-the-open-dialog"
+        },
+        {
+         "label": "Allow the app icon to change",
+         "info": false,
+         "type": "toggle",
+         "value": true,
+         "id": "interface/allow-the-app-icon-to-change"
+        },
+        {
+         "label": "Fullscreen controls opacity",
+         "info": false,
+         "type": "slider",
+         "value": 0.984,
+         "ticks": [
+          "10%",
+          "100%"
+         ],
+         "id": "interface/fullscreen-controls-opacity"
+        },
+        {
+         "label": "Fullscreen controls sensitivity",
+         "info": false,
+         "type": "slider",
+         "value": 0.5,
+         "ticks": [
+          "Low",
+          "Medium",
+          "High"
+         ],
+         "id": "interface/fullscreen-controls-sensitivity"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "privacy",
+     "label": "Privacy",
+     "icon": "shield",
+     "title": "Privacy Settings",
+     "sections": [
+      {
+       "title": "History",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Save recently played items",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "privacy/save-recently-played-items"
+        },
+        {
+         "label": "Remember the playback position",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "privacy/remember-the-playback-position"
+        },
+        {
+         "label": "Never remember items matching",
+         "info": true,
+         "type": "text",
+         "value": "",
+         "id": "privacy/never-remember-items-matching"
+        },
+        {
+         "label": "Clear history now",
+         "info": true,
+         "type": "button",
+         "caption": "Clear",
+         "id": "privacy/clear-history-now"
+        }
+       ]
+      },
+      {
+       "title": "Network",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Fetch titles and cover art from the internet",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "privacy/fetch-titles-and-cover-art-from-the-internet"
+        },
+        {
+         "label": "Submit played tracks to last.fm",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "privacy/submit-played-tracks-to-last-fm"
+        },
+        {
+         "label": "Last.fm username",
+         "info": true,
+         "type": "text",
+         "value": "",
+         "id": "privacy/last-fm-username"
+        },
+        {
+         "label": "Last.fm submission URL",
+         "info": true,
+         "type": "text",
+         "value": "",
+         "id": "privacy/last-fm-submission-url"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "controls",
+     "label": "Controls",
+     "icon": "hotkeys",
+     "title": "Mouse, Keyboard & Remote Controls",
+     "sections": [
+      {
+       "title": "Keyboard Shortcuts",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Defaults",
+         "info": false,
+         "type": "button",
+         "caption": "Edit Keyboard Shortcuts",
+         "id": "controls/defaults"
+        },
+        {
+         "label": "Reset all shortcuts",
+         "info": false,
+         "type": "button",
+         "caption": "Reset",
+         "id": "controls/reset-all-shortcuts"
+        }
+       ]
+      },
+      {
+       "title": "Skip Amounts",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Very short skip",
+         "info": false,
+         "type": "text",
+         "value": "3 s",
+         "id": "controls/very-short-skip"
+        },
+        {
+         "label": "Short skip",
+         "info": false,
+         "type": "text",
+         "value": "10 s",
+         "id": "controls/short-skip"
+        },
+        {
+         "label": "Medium skip",
+         "info": false,
+         "type": "text",
+         "value": "60 s",
+         "id": "controls/medium-skip"
+        },
+        {
+         "label": "Long skip",
+         "info": false,
+         "type": "text",
+         "value": "300 s",
+         "id": "controls/long-skip"
+        }
+       ]
+      },
+      {
+       "title": "Mouse",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Single click on the video",
+         "info": false,
+         "type": "dropdown",
+         "value": "Play / Pause",
+         "id": "controls/single-click-on-the-video",
+         "options": [
+          "Play / Pause",
+          "Nothing"
+         ]
+        },
+        {
+         "label": "Double click on the video",
+         "info": false,
+         "type": "dropdown",
+         "value": "Toggle fullscreen",
+         "id": "controls/double-click-on-the-video",
+         "options": [
+          "Toggle fullscreen",
+          "Nothing"
+         ]
+        },
+        {
+         "label": "Scroll wheel",
+         "info": false,
+         "type": "dropdown",
+         "value": "Volume",
+         "id": "controls/scroll-wheel",
+         "options": [
+          "Volume",
+          "Seek",
+          "Nothing"
+         ]
+        },
+        {
+         "label": "Horizontal scroll",
+         "info": false,
+         "type": "dropdown",
+         "value": "Seek",
+         "id": "controls/horizontal-scroll",
+         "options": [
+          "Seek",
+          "Volume",
+          "Nothing"
+         ]
+        },
+        {
+         "label": "Reverse scroll direction",
+         "info": false,
+         "type": "toggle",
+         "value": false,
+         "id": "controls/reverse-scroll-direction"
+        }
+       ]
+      },
+      {
+       "title": "Remotes",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Web remote control",
+         "info": false,
+         "type": "toggle",
+         "value": false,
+         "id": "controls/web-remote-control"
+        },
+        {
+         "label": "Port",
+         "info": false,
+         "type": "text",
+         "value": "",
+         "id": "controls/port"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Media",
+   "categories": [
+    {
+     "id": "playback",
+     "label": "Playback",
+     "icon": "triangle",
+     "title": "Playback Preferences",
+     "sections": [
+      {
+       "title": "Startup",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Continue where you left off",
+         "info": true,
+         "type": "dropdown",
+         "value": "Always",
+         "id": "playback/continue-where-you-left-off",
+         "options": [
+          "Always",
+          "Ask",
+          "Never"
+         ]
+        },
+        {
+         "label": "Start playing as soon as a file opens",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "playback/start-playing-as-soon-as-a-file-opens"
+        },
+        {
+         "label": "Default playback speed",
+         "info": false,
+         "type": "slider",
+         "value": 0.427,
+         "ticks": [
+          "0.25",
+          "0.5",
+          "0.75",
+          "1",
+          "1.25",
+          "1.5",
+          "1.75",
+          "2"
+         ],
+         "id": "playback/default-playback-speed"
+        },
+        {
+         "label": "Pause when another app uses audio",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "playback/pause-when-another-app-uses-audio"
+        }
+       ]
+      },
+      {
+       "title": "Tracks",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Preferred video quality",
+         "info": true,
+         "type": "dropdown",
+         "value": "Best available",
+         "id": "playback/preferred-video-quality",
+         "options": [
+          "Best available",
+          "1080p",
+          "720p",
+          "480p",
+          "360p"
+         ]
+        },
+        {
+         "label": "Preferred menu language",
+         "info": true,
+         "type": "dropdown",
+         "value": "English",
+         "id": "playback/preferred-menu-language",
+         "options": [
+          "System language",
+          "English",
+          "العربية",
+          "Deutsch",
+          "Español",
+          "Français",
+          "Italiano",
+          "日本語",
+          "한국어",
+          "Nederlands",
+          "Polski",
+          "Português",
+          "Русский",
+          "Türkçe",
+          "中文"
+         ]
+        },
+        {
+         "label": "Default audio track",
+         "info": true,
+         "type": "text",
+         "value": "1",
+         "id": "playback/default-audio-track"
+        },
+        {
+         "label": "Default subtitle track",
+         "info": true,
+         "type": "text",
+         "value": "1",
+         "id": "playback/default-subtitle-track"
+        }
+       ]
+      },
+      {
+       "title": "Order",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Repeat",
+         "info": true,
+         "type": "dropdown",
+         "value": "Off",
+         "id": "playback/repeat",
+         "options": [
+          "Off",
+          "Current item",
+          "All"
+         ]
+        },
+        {
+         "label": "Shuffle",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "playback/shuffle"
+        },
+        {
+         "label": "Stop after each item",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "playback/stop-after-each-item"
+        },
+        {
+         "label": "When playback finishes",
+         "info": true,
+         "type": "dropdown",
+         "value": "Stop",
+         "id": "playback/when-playback-finishes",
+         "options": [
+          "Stop",
+          "Close the player",
+          "Quit"
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Seeking",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Seek precisely",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "playback/seek-precisely"
+        },
+        {
+         "label": "Show thumbnail while scrubbing",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "playback/show-thumbnail-while-scrubbing"
+        }
+       ]
+      },
+      {
+       "title": "Files & Discs",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Default optical drive",
+         "info": true,
+         "type": "dropdown",
+         "value": "-",
+         "id": "playback/default-optical-drive",
+         "options": [
+          "-"
+         ]
+        },
+        {
+         "label": "Repair damaged AVI files",
+         "info": true,
+         "type": "dropdown",
+         "value": "Ask",
+         "id": "playback/repair-damaged-avi-files",
+         "options": [
+          "Ask",
+          "Always",
+          "Never"
+         ]
+        },
+        {
+         "label": "Load matching .mkv files from the same folder",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "playback/load-matching-mkv-files-from-the-same-folder"
+        }
+       ]
+      },
+      {
+       "title": "",
+       "advanced": true,
+       "rows": [
+        {
+         "label": "Time-shift buffer folder",
+         "info": true,
+         "type": "browse",
+         "value": "",
+         "id": "playback/time-shift-buffer-folder"
+        },
+        {
+         "label": "Time-shift buffer size",
+         "info": true,
+         "type": "dropdown",
+         "value": "Medium",
+         "id": "playback/time-shift-buffer-size",
+         "options": [
+          "Small",
+          "Medium",
+          "Large"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "video",
+     "label": "Video",
+     "icon": "video",
+     "title": "Video Defaults",
+     "sections": [
+      {
+       "title": "Output",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Enable video",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "video/enable-video"
+        },
+        {
+         "label": "Start videos in fullscreen",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "video/start-videos-in-fullscreen"
+        },
+        {
+         "label": "Stop the screensaver during playback",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "video/stop-the-screensaver-during-playback"
+        },
+        {
+         "label": "Play video as desktop wallpaper",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "video/play-video-as-desktop-wallpaper"
+        }
+       ]
+      },
+      {
+       "title": "Picture",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Hue",
+         "info": false,
+         "type": "slider",
+         "value": 0.5,
+         "ticks": [],
+         "id": "video/hue"
+        },
+        {
+         "label": "Brightness",
+         "info": false,
+         "type": "slider",
+         "value": 0.5,
+         "ticks": [],
+         "id": "video/brightness"
+        },
+        {
+         "label": "Contrast",
+         "info": false,
+         "type": "slider",
+         "value": 0.5,
+         "ticks": [],
+         "id": "video/contrast"
+        },
+        {
+         "label": "Saturation",
+         "info": false,
+         "type": "slider",
+         "value": 0.5,
+         "ticks": [],
+         "id": "video/saturation"
+        },
+        {
+         "label": "Gamma",
+         "info": false,
+         "type": "slider",
+         "value": 0.5,
+         "ticks": [],
+         "id": "video/gamma"
+        },
+        {
+         "label": "Reset picture",
+         "info": false,
+         "type": "button",
+         "caption": "Reset",
+         "id": "video/reset-picture"
+        }
+       ]
+      },
+      {
+       "title": "Deinterlacing",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Deinterlacing",
+         "info": true,
+         "type": "dropdown",
+         "value": "Automatic",
+         "id": "video/deinterlacing",
+         "options": [
+          "Automatic",
+          "On",
+          "Off"
+         ]
+        },
+        {
+         "label": "Method",
+         "info": true,
+         "type": "dropdown",
+         "value": "Automatic",
+         "id": "video/method",
+         "options": [
+          "Automatic",
+          "Blend",
+          "Bob",
+          "Discard",
+          "Linear",
+          "Mean",
+          "X",
+          "Yadif",
+          "Yadif (2x)"
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Framing",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Aspect ratio",
+         "info": true,
+         "type": "dropdown",
+         "value": "Automatic",
+         "id": "video/aspect-ratio",
+         "options": [
+          "Automatic",
+          "1:1",
+          "4:3",
+          "5:4",
+          "16:9",
+          "16:10",
+          "2.21:1",
+          "2.35:1",
+          "2.39:1"
+         ]
+        },
+        {
+         "label": "Crop",
+         "info": true,
+         "type": "dropdown",
+         "value": "None",
+         "id": "video/crop",
+         "options": [
+          "None",
+          "16:10",
+          "16:9",
+          "4:3",
+          "1.85:1",
+          "2.21:1",
+          "2.35:1",
+          "2.39:1",
+          "5:3",
+          "5:4",
+          "1:1"
+         ]
+        },
+        {
+         "label": "Scale video to the window",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "video/scale-video-to-the-window"
+        },
+        {
+         "label": "Zoom",
+         "info": true,
+         "type": "dropdown",
+         "value": "Fit",
+         "id": "video/zoom",
+         "options": [
+          "Fit",
+          "1:4",
+          "1:2",
+          "Original size",
+          "2:1"
+         ]
+        },
+        {
+         "label": "Position in the window",
+         "info": true,
+         "type": "dropdown",
+         "value": "Center",
+         "id": "video/position-in-the-window",
+         "options": [
+          "Center",
+          "Top",
+          "Bottom",
+          "Left",
+          "Right"
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Snapshots",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Save to",
+         "info": true,
+         "type": "browse",
+         "value": "",
+         "id": "video/save-to"
+        },
+        {
+         "label": "File name prefix",
+         "info": true,
+         "type": "text",
+         "value": "1",
+         "id": "video/file-name-prefix"
+        },
+        {
+         "label": "Format",
+         "info": true,
+         "type": "dropdown",
+         "value": "PNG",
+         "id": "video/format",
+         "options": [
+          "PNG",
+          "JPG",
+          "TIFF"
+         ]
+        },
+        {
+         "label": "Size",
+         "info": true,
+         "type": "dropdown",
+         "value": "Same as video",
+         "id": "video/size",
+         "options": [
+          "Same as video",
+          "Window size"
+         ]
+        },
+        {
+         "label": "Number files sequentially",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "video/number-files-sequentially"
+        },
+        {
+         "label": "Show a preview after capture",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "video/show-a-preview-after-capture"
+        }
+       ]
+      },
+      {
+       "title": "",
+       "advanced": true,
+       "rows": [
+        {
+         "label": "Custom aspect ratios",
+         "info": true,
+         "type": "text",
+         "value": "",
+         "id": "video/custom-aspect-ratios"
+        },
+        {
+         "label": "Custom crop ratios",
+         "info": true,
+         "type": "text",
+         "value": "",
+         "id": "video/custom-crop-ratios"
+        },
+        {
+         "label": "Monitor pixel aspect ratio",
+         "info": true,
+         "type": "text",
+         "value": "1:1",
+         "id": "video/monitor-pixel-aspect-ratio"
+        },
+        {
+         "label": "Time-shift buffer size",
+         "info": true,
+         "type": "dropdown",
+         "value": "Medium",
+         "id": "video/time-shift-buffer-size",
+         "options": [
+          "Small",
+          "Medium",
+          "Large"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "audio",
+     "label": "Audio",
+     "icon": "waveform",
+     "title": "Audio Defaults",
+     "sections": [
+      {
+       "title": "Output",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Enable audio",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "audio/enable-audio"
+        },
+        {
+         "label": "Output device",
+         "info": true,
+         "type": "dropdown",
+         "value": "System default",
+         "id": "audio/output-device",
+         "options": [
+          "System default"
+         ]
+        },
+        {
+         "label": "Speaker setup",
+         "info": true,
+         "type": "dropdown",
+         "value": "Automatic",
+         "id": "audio/speaker-setup",
+         "options": [
+          "Automatic",
+          "Mono",
+          "Stereo",
+          "2.1",
+          "4.0",
+          "5.1",
+          "7.1"
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Volume",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Maximum volume",
+         "info": false,
+         "type": "slider",
+         "value": 0.5,
+         "ticks": [
+          "100%",
+          "200%",
+          "300%"
+         ],
+         "id": "audio/maximum-volume"
+        },
+        {
+         "label": "Startup volume",
+         "info": true,
+         "type": "startvolume",
+         "options": [
+          "Remember last volume",
+          "Always starts at:"
+         ],
+         "value": "Remember last volume",
+         "field": "200%",
+         "id": "audio/startup-volume"
+        },
+        {
+         "label": "Volume step",
+         "info": true,
+         "type": "text",
+         "value": "1",
+         "id": "audio/volume-step"
+        }
+       ]
+      },
+      {
+       "title": "Loudness",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Normalize loudness",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "audio/normalize-loudness"
+        },
+        {
+         "label": "Target level",
+         "info": true,
+         "type": "text",
+         "value": "1",
+         "id": "audio/target-level"
+        },
+        {
+         "label": "Night mode",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "audio/night-mode"
+        },
+        {
+         "label": "Replay gain",
+         "info": true,
+         "type": "dropdown",
+         "value": "Off",
+         "id": "audio/replay-gain",
+         "options": [
+          "Off",
+          "Track",
+          "Album"
+         ]
+        },
+        {
+         "label": "Replay gain preamp",
+         "info": true,
+         "type": "text",
+         "value": "0.0",
+         "id": "audio/replay-gain-preamp"
+        }
+       ]
+      },
+      {
+       "title": "Effects",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Equalizer",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "audio/equalizer"
+        },
+        {
+         "label": "Equalizer preset",
+         "info": true,
+         "type": "dropdown",
+         "value": "None",
+         "id": "audio/equalizer-preset",
+         "options": [
+          "None"
+         ]
+        },
+        {
+         "label": "Equalizer bands",
+         "info": false,
+         "type": "equalizer",
+         "id": "audio/equalizer-bands"
+        },
+        {
+         "label": "Two-pass",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "audio/two-pass"
+        },
+        {
+         "label": "Spatial audio",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "audio/spatial-audio"
+        },
+        {
+         "label": "Spatial audio mode",
+         "info": true,
+         "type": "dropdown",
+         "value": "Headphone virtualization",
+         "id": "audio/spatial-audio-mode",
+         "options": [
+          "Headphone virtualization",
+          "Speakers"
+         ]
+        },
+        {
+         "label": "Stereo widening",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "audio/stereo-widening"
+        },
+        {
+         "label": "Compressor",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "audio/compressor"
+        },
+        {
+         "label": "Pitch shift",
+         "info": true,
+         "type": "text",
+         "value": "0.00",
+         "id": "audio/pitch-shift"
+        },
+        {
+         "label": "Chorus/flanger",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "audio/chorus-flanger"
+        },
+        {
+         "label": "Karaoke",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "audio/karaoke"
+        }
+       ]
+      },
+      {
+       "title": "Tracks",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Preferred audio language",
+         "info": true,
+         "type": "dropdown",
+         "value": "System language",
+         "id": "audio/preferred-audio-language",
+         "options": [
+          "System language",
+          "English",
+          "العربية",
+          "Deutsch",
+          "Español",
+          "Français",
+          "Italiano",
+          "日本語",
+          "한국어",
+          "Nederlands",
+          "Polski",
+          "Português",
+          "Русский",
+          "Türkçe",
+          "中文"
+         ]
+        },
+        {
+         "label": "Audio delay",
+         "info": true,
+         "type": "text",
+         "value": "0.00",
+         "id": "audio/audio-delay"
+        }
+       ]
+      },
+      {
+       "title": "Visualization",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Visualizer",
+         "info": true,
+         "type": "dropdown",
+         "value": "Disabled",
+         "id": "audio/visualizer",
+         "options": [
+          "Disabled",
+          "Spectrometer",
+          "Scope",
+          "Spectrum",
+          "VU meter",
+          "Goom",
+          "projectM"
+         ]
+        }
+       ]
+      },
+      {
+       "title": "",
+       "advanced": true,
+       "rows": [
+        {
+         "label": "Pass compressed audio to the receiver",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "audio/pass-compressed-audio-to-the-receiver"
+        },
+        {
+         "label": "Detect Dolby Surround",
+         "info": true,
+         "type": "dropdown",
+         "value": "Automatic",
+         "id": "audio/detect-dolby-surround",
+         "options": [
+          "Automatic",
+          "On",
+          "Off"
+         ]
+        },
+        {
+         "label": "Resampling quality",
+         "info": true,
+         "type": "dropdown",
+         "value": "Balanced",
+         "id": "audio/resampling-quality",
+         "options": [
+          "Fast",
+          "Balanced",
+          "Best"
+         ]
+        },
+        {
+         "label": "Media role",
+         "info": true,
+         "type": "dropdown",
+         "value": "Video",
+         "id": "audio/media-role",
+         "options": [
+          "Video",
+          "Music",
+          "Communication",
+          "Game",
+          "Notification",
+          "Animation",
+          "Production",
+          "Accessibility",
+          "Test"
+         ]
+        },
+        {
+         "label": "Visualization size",
+         "info": true,
+         "type": "dropdown",
+         "value": "Match window",
+         "id": "audio/visualization-size",
+         "options": [
+          "Match window",
+          "Small",
+          "Medium",
+          "Large"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "subtitles",
+     "label": "Subtitles",
+     "icon": "captions",
+     "title": "Subtitle Defaults",
+     "sections": [
+      {
+       "title": "Tracks & Languages",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Enable subtitles",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "subtitles/enable-subtitles"
+        },
+        {
+         "label": "Preferred language",
+         "info": true,
+         "type": "dropdown",
+         "value": "System language",
+         "id": "subtitles/preferred-language",
+         "options": [
+          "System language",
+          "English",
+          "العربية",
+          "Deutsch",
+          "Español",
+          "Français",
+          "Italiano",
+          "日本語",
+          "한국어",
+          "Nederlands",
+          "Polski",
+          "Português",
+          "Русский",
+          "Türkçe",
+          "中文"
+         ]
+        },
+        {
+         "label": "Text encoding",
+         "info": true,
+         "type": "dropdown",
+         "value": "Automatic",
+         "id": "subtitles/text-encoding",
+         "options": [
+          "Automatic",
+          "UTF-8",
+          "UTF-16",
+          "Windows-1256 (Arabic)",
+          "ISO-8859-6 (Arabic)",
+          "Windows-1252 (Western)",
+          "ISO-8859-1 (Western)"
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Loading Subtitles",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Load subtitle files automatically",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "subtitles/load-subtitle-files-automatically"
+        },
+        {
+         "label": "File name matching",
+         "info": true,
+         "type": "dropdown",
+         "value": "Title with extra characters",
+         "id": "subtitles/file-name-matching",
+         "options": [
+          "Title with extra characters",
+          "Exact title",
+          "Any file in the folder"
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Appearance",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Font",
+         "info": true,
+         "type": "text",
+         "value": "System, sans-serif",
+         "id": "subtitles/font"
+        },
+        {
+         "label": "Size values",
+         "info": true,
+         "type": "segmented",
+         "options": [
+          "Relative",
+          "Pixels"
+         ],
+         "value": "Relative",
+         "id": "subtitles/size-values"
+        },
+        {
+         "label": "Font size",
+         "info": false,
+         "type": "dropdown",
+         "value": "Automatic",
+         "id": "subtitles/font-size",
+         "options": [
+          "Automatic",
+          "Smaller",
+          "Small",
+          "Normal",
+          "Large",
+          "Larger"
+         ]
+        },
+        {
+         "label": "Bold",
+         "info": false,
+         "type": "toggle",
+         "value": false,
+         "id": "subtitles/bold"
+        },
+        {
+         "label": "Text color",
+         "info": false,
+         "type": "color",
+         "value": "#FFFFFF",
+         "id": "subtitles/text-color"
+        },
+        {
+         "label": "Text opacity",
+         "info": false,
+         "type": "slider",
+         "value": 0.5,
+         "ticks": [
+          "0%",
+          "50%",
+          "100%"
+         ],
+         "id": "subtitles/text-opacity"
+        },
+        {
+         "label": "Outline thickness",
+         "info": false,
+         "type": "dropdown",
+         "value": "Normal",
+         "id": "subtitles/outline-thickness",
+         "options": [
+          "None",
+          "Thin",
+          "Normal",
+          "Thick"
+         ]
+        },
+        {
+         "label": "Outline color",
+         "info": false,
+         "type": "color",
+         "value": "#000000",
+         "id": "subtitles/outline-color"
+        },
+        {
+         "label": "Shadow",
+         "info": false,
+         "type": "toggle",
+         "value": true,
+         "id": "subtitles/shadow"
+        },
+        {
+         "label": "Shadow color",
+         "info": false,
+         "type": "color",
+         "value": "#000000",
+         "id": "subtitles/shadow-color"
+        },
+        {
+         "label": "Shadow distance",
+         "info": false,
+         "type": "dropdown",
+         "value": "Small",
+         "id": "subtitles/shadow-distance",
+         "options": [
+          "None",
+          "Small",
+          "Medium",
+          "Large"
+         ]
+        },
+        {
+         "label": "Background",
+         "info": false,
+         "type": "dropdown",
+         "value": "None",
+         "id": "subtitles/background",
+         "options": [
+          "None",
+          "Box",
+          "Line"
+         ]
+        },
+        {
+         "label": "Background color",
+         "info": false,
+         "type": "color",
+         "value": "#000000",
+         "id": "subtitles/background-color"
+        },
+        {
+         "label": "Background opacity",
+         "info": false,
+         "type": "slider",
+         "value": 0.5,
+         "ticks": [
+          "0%",
+          "50%",
+          "100%"
+         ],
+         "id": "subtitles/background-opacity"
+        },
+        {
+         "label": "Vertical position",
+         "info": false,
+         "type": "dropdown",
+         "value": "Bottom",
+         "id": "subtitles/vertical-position",
+         "options": [
+          "Bottom",
+          "Middle",
+          "Top"
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Timing",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Subtitle delay",
+         "info": false,
+         "type": "slider",
+         "value": 0.5,
+         "ticks": [
+          "-5 s",
+          "0 s",
+          "+5 s"
+         ],
+         "id": "subtitles/subtitle-delay"
+        }
+       ]
+      },
+      {
+       "title": "On-Screen Messages",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Show feedback for shortcuts",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "subtitles/show-feedback-for-shortcuts"
+        },
+        {
+         "label": "Show feedback for",
+         "info": false,
+         "type": "slider",
+         "value": 0.5,
+         "ticks": [
+          "0.5 s",
+          "5 s"
+         ],
+         "id": "subtitles/show-feedback-for"
+        },
+        {
+         "label": "Show filename when a video starts",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "subtitles/show-filename-when-a-video-starts"
+        },
+        {
+         "label": "Show filename for",
+         "info": false,
+         "type": "slider",
+         "value": 0.5,
+         "ticks": [
+          "1 s",
+          "10 s"
+         ],
+         "id": "subtitles/show-filename-for"
+        }
+       ]
+      },
+      {
+       "title": "",
+       "advanced": true,
+       "rows": [
+        {
+         "label": "Load subtitles from these folders",
+         "info": true,
+         "type": "text",
+         "value": "",
+         "id": "subtitles/load-subtitles-from-these-folders"
+        },
+        {
+         "label": "Ignore styling in ASS and SSA subtitles",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "subtitles/ignore-styling-in-ass-and-ssa-subtitles"
+        },
+        {
+         "label": "Shadow angle",
+         "info": true,
+         "type": "text",
+         "value": "0",
+         "id": "subtitles/shadow-angle"
+        },
+        {
+         "label": "Text direction",
+         "info": true,
+         "type": "dropdown",
+         "value": "Automatic",
+         "id": "subtitles/text-direction",
+         "options": [
+          "Automatic",
+          "Left to right",
+          "Right to left"
+         ]
+        },
+        {
+         "label": "Monospace font",
+         "info": true,
+         "type": "text",
+         "value": "System monospace",
+         "id": "subtitles/monospace-font"
+        },
+        {
+         "label": "Visualization size",
+         "info": true,
+         "type": "dropdown",
+         "value": "Match window",
+         "id": "subtitles/visualization-size",
+         "options": [
+          "Match window",
+          "Small",
+          "Medium",
+          "Large"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "library",
+     "label": "Library",
+     "icon": "folder",
+     "title": "Playlists, Folders & Files",
+     "sections": [
+      {
+       "title": "Opening Files",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Only allow one VLC window",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "library/only-allow-one-vlc-window"
+        },
+        {
+         "label": "Apply to files opened from the file manager",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "library/apply-to-files-opened-from-the-file-manager"
+        },
+        {
+         "label": "Add to the playlist instead of replacing it",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "library/add-to-the-playlist-instead-of-replacing-it"
+        },
+        {
+         "label": "When opening a folder",
+         "info": true,
+         "type": "dropdown",
+         "value": "Include subfolders",
+         "id": "library/when-opening-a-folder",
+         "options": [
+          "Include subfolders",
+          "This folder only"
+         ]
+        },
+        {
+         "label": "Show hidden files",
+         "info": true,
+         "type": "toggle",
+         "value": false,
+         "id": "library/show-hidden-files"
+        }
+       ]
+      },
+      {
+       "title": "Metadata & Artwork",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Fetch titles and artwork",
+         "info": true,
+         "type": "dropdown",
+         "value": "From the file only",
+         "id": "library/fetch-titles-and-artwork",
+         "options": [
+          "From the file only",
+          "From the file and the network",
+          "Never"
+         ]
+        },
+        {
+         "label": "Use the media library",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "library/use-the-media-library"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "System",
+   "categories": [
+    {
+     "id": "network",
+     "label": "Network",
+     "icon": "streaming",
+     "title": "Network Connections & Security",
+     "sections": [
+      {
+       "title": "Buffering",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Buffering",
+         "info": true,
+         "type": "dropdown",
+         "value": "Normal",
+         "id": "network/buffering",
+         "options": [
+          "Low",
+          "Normal",
+          "High"
+         ]
+        },
+        {
+         "label": "Local files",
+         "info": false,
+         "type": "text",
+         "value": "",
+         "id": "network/local-files"
+        },
+        {
+         "label": "Discs",
+         "info": false,
+         "type": "text",
+         "value": "",
+         "id": "network/discs"
+        },
+        {
+         "label": "Network streams",
+         "info": false,
+         "type": "text",
+         "value": "",
+         "id": "network/network-streams"
+        },
+        {
+         "label": "Live capture",
+         "info": false,
+         "type": "text",
+         "value": "",
+         "id": "network/live-capture"
+        }
+       ]
+      },
+      {
+       "title": "Proxy",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "HTTP proxy",
+         "info": true,
+         "type": "text",
+         "value": "System proxy",
+         "id": "network/http-proxy"
+        },
+        {
+         "label": "HTTP proxy password",
+         "info": true,
+         "type": "text",
+         "value": "",
+         "id": "network/http-proxy-password"
+        }
+       ]
+      },
+      {
+       "title": "Security",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Verify certificates against the system trust store",
+         "info": true,
+         "type": "toggle",
+         "value": true,
+         "id": "network/verify-certificates-against-the-system-trust-store"
+        },
+        {
+         "label": "Cipher preference",
+         "info": true,
+         "type": "dropdown",
+         "value": "Balanced",
+         "id": "network/cipher-preference",
+         "options": [
+          "Balanced",
+          "Most secure",
+          "Most compatible"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "performance",
+     "label": "Performance",
+     "icon": "preferences",
+     "title": "Performance Settings",
+     "sections": [
+      {
+       "title": "Decoding",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Hardware-accelerated decoding",
+         "info": true,
+         "type": "dropdown",
+         "value": "Automatic",
+         "id": "performance/hardware-accelerated-decoding",
+         "options": [
+          "Automatic",
+          "Direct3D 11",
+          "DXVA 2",
+          "Off"
+         ]
+        },
+        {
+         "label": "Video post-processing",
+         "info": true,
+         "type": "dropdown",
+         "value": "Off",
+         "id": "performance/video-post-processing",
+         "options": [
+          "Off",
+          "Low",
+          "Medium",
+          "High"
+         ]
+        },
+        {
+         "label": "Skip the H.264 loop filter",
+         "info": true,
+         "type": "dropdown",
+         "value": "Never",
+         "id": "performance/skip-the-h-264-loop-filter",
+         "options": [
+          "Never",
+          "Non-reference frames",
+          "Bidirectional frames",
+          "Non-key frames",
+          "Always"
+         ]
+        },
+        {
+         "label": "Decoding threads",
+         "info": true,
+         "type": "text",
+         "value": "0",
+         "id": "performance/decoding-threads"
+        }
+       ]
+      },
+      {
+       "title": "Smooth Playback",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Drop frames when the system can't keep up",
+         "info": false,
+         "type": "toggle",
+         "value": true,
+         "id": "performance/drop-frames-when-the-system-can-t-keep-up"
+        },
+        {
+         "label": "Give VLC real-time priority",
+         "info": false,
+         "type": "toggle",
+         "value": false,
+         "id": "performance/give-vlc-real-time-priority"
+        },
+        {
+         "label": "Process priority",
+         "info": true,
+         "type": "text",
+         "value": "0",
+         "id": "performance/process-priority"
+        },
+        {
+         "label": "Rescan plugins",
+         "info": false,
+         "type": "button",
+         "caption": "Rescan",
+         "id": "performance/rescan-plugins"
+        }
+       ]
+      },
+      {
+       "title": "Developer",
+       "advanced": true,
+       "rows": [
+        {
+         "label": "Encoder",
+         "info": true,
+         "type": "dropdown",
+         "value": "Automatic",
+         "id": "performance/encoder",
+         "options": [
+          "Automatic"
+         ]
+        },
+        {
+         "label": "Decoder",
+         "info": true,
+         "type": "dropdown",
+         "value": "Automatic",
+         "id": "performance/decoder",
+         "options": [
+          "Automatic"
+         ]
+        },
+        {
+         "label": "Clock synchronisation",
+         "info": true,
+         "type": "dropdown",
+         "value": "Default",
+         "id": "performance/clock-synchronisation",
+         "options": [
+          "Default",
+          "Off",
+          "On"
+         ]
+        },
+        {
+         "label": "Clock jitter",
+         "info": true,
+         "type": "text",
+         "value": "5000 ms",
+         "id": "performance/clock-jitter"
+        },
+        {
+         "label": "Clock reference averaging",
+         "info": true,
+         "type": "text",
+         "value": "40",
+         "id": "performance/clock-reference-averaging"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "recording",
+     "label": "Recording",
+     "icon": "record",
+     "title": "Recording, Casting & Streaming Out",
+     "sections": [
+      {
+       "title": "Recording",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Save recordings to",
+         "info": true,
+         "type": "browse",
+         "value": "",
+         "id": "recording/save-recordings-to"
+        },
+        {
+         "label": "Record without re-encoding when possible",
+         "info": false,
+         "type": "toggle",
+         "value": true,
+         "id": "recording/record-without-re-encoding-when-possible"
+        }
+       ]
+      },
+      {
+       "title": "Casting",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Discover cast devices",
+         "info": false,
+         "type": "toggle",
+         "value": true,
+         "id": "recording/discover-cast-devices"
+        },
+        {
+         "label": "Cast quality",
+         "info": true,
+         "type": "dropdown",
+         "value": "Automatic",
+         "id": "recording/cast-quality",
+         "options": [
+          "Automatic",
+          "Low",
+          "Medium",
+          "High"
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Streaming",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Play locally while streaming",
+         "info": false,
+         "type": "toggle",
+         "value": true,
+         "id": "recording/play-locally-while-streaming"
+        },
+        {
+         "label": "Include audio",
+         "info": false,
+         "type": "toggle",
+         "value": true,
+         "id": "recording/include-audio"
+        },
+        {
+         "label": "Include video",
+         "info": false,
+         "type": "toggle",
+         "value": true,
+         "id": "recording/include-video"
+        },
+        {
+         "label": "include subtitles",
+         "info": false,
+         "type": "toggle",
+         "value": true,
+         "id": "recording/include-subtitles"
+        },
+        {
+         "label": "Encoding preset",
+         "info": true,
+         "type": "dropdown",
+         "value": "Medium",
+         "id": "recording/encoding-preset",
+         "options": [
+          "Ultrafast",
+          "Superfast",
+          "Veryfast",
+          "Faster",
+          "Fast",
+          "Medium",
+          "Slow",
+          "Slower",
+          "Veryslow"
+         ]
+        },
+        {
+         "label": "Tuning",
+         "info": true,
+         "type": "dropdown",
+         "value": "None",
+         "id": "recording/tuning",
+         "options": [
+          "None",
+          "Film",
+          "Animation",
+          "Grain",
+          "Still image",
+          "Fast decode",
+          "Zero latency"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "extensions",
+     "label": "Extensions",
+     "icon": "extension",
+     "title": "Add-ons & Scripts",
+     "sections": [
+      {
+       "title": "Add-ons",
+       "advanced": false,
+       "rows": [
+        {
+         "label": "Load add-ons on startup",
+         "info": false,
+         "type": "toggle",
+         "value": true,
+         "id": "extensions/load-add-ons-on-startup"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

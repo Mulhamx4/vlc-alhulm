@@ -34,6 +34,18 @@ public sealed class RecentStore
         _items.RemoveAll(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
         _items.Insert(0, path);
         if (_items.Count > Limit) _items.RemoveRange(Limit, _items.Count - Limit);
+        Save();
+    }
+
+    /// <summary>Settings › Privacy › "Clear history now".</summary>
+    public void Clear()
+    {
+        _items.Clear();
+        Save();
+    }
+
+    private void Save()
+    {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_file)!);

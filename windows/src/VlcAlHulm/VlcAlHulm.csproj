@@ -30,6 +30,11 @@
     <PackageReference Include="LibVLCSharp.WinUI" Version="3.10.2" />
   </ItemGroup>
 
+  <ItemGroup Label="Settings model">
+    <!-- Written by tools/gen_settings.py from the Figma "Settings - *" frames. -->
+    <Content Include="Assets\settings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup Label="Windows UI">
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260921001" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />

@@ -1,9 +1,13 @@
 using LibVLCSharp.Shared;
+using LibVLCSharp.Shared.Structures;
 using Microsoft.UI.Dispatching;
 
 namespace VlcAlHulm.Engine;
 
 public enum PlaybackState { Idle, Opening, Playing, Paused, Ended, Error }
+
+/// <summary>An audio, video or subtitle track (or an audio device, whose Key is its device id).</summary>
+public sealed record MediaTrack(int Id, string Name, string? Key = null);
 
 /// <summary>
 /// The only place in the app that talks to VLC (libvlc via LibVLCSharp).
@@ -43,17 +47,37 @@ public sealed class PlayerEngine : IDisposable
     public void Initialize(string[] swapChainOptions)
     {
         Core.Initialize();
-        _libVlc = new LibVLC(enableDebugLogs: false, swapChainOptions);
+        _libVlc = new LibVLC(enableDebugLogs: false, [.. swapChainOptions, .. StartupOptions]);
         _player = new MediaPlayer(_libVlc);
 
         _player.Opening += (_, _) => Post(PlaybackState.Opening);
-        _player.Playing += (_, _) => Post(PlaybackState.Playing);
+        _player.Playing += (_, _) =>
+        {
+            // libvlc must not be called back from inside its own event callbacks (it can deadlock), so the
+            // per-media fix-ups run on the UI thread.
+            _ui.TryEnqueue(() =>
+            {
+                _player?.SetRate(_rate); // libvlc resets the rate for each new media
+                if (_resumeAt > 0 && _player is { } p)
+                {
+                    p.Time = _resumeAt; // after Reload()
+                    _resumeAt = 0;
+                }
+            });
+            Post(PlaybackState.Playing);
+        };
         _player.Paused += (_, _) => Post(PlaybackState.Paused);
         _player.Stopped += (_, _) => Post(PlaybackState.Idle);
         _player.EndReached += (_, _) => Post(PlaybackState.Ended);
         _player.EncounteredError += (_, _) => Post(PlaybackState.Error);
         _player.TimeChanged += (_, e) => PostTime(e.Time);
         _player.LengthChanged += (_, _) => PostTime(_player.Time);
+        _player.ESAdded += (_, _) => PostTracks();
+        _player.ESDeleted += (_, _) => PostTracks();
+        _player.ESSelected += (_, _) => PostTracks();
+        _player.Vout += (_, _) => _ui.TryEnqueue(ApplyAdjust); // adjustments need a video output
+
+        ApplyEqualizer();
 
         if (_pendingOpen is { } pending)
         {
@@ -78,7 +102,52 @@ public sealed class PlayerEngine : IDisposable
         using var media = isUrl
             ? new Media(_libVlc, uri!)
             : new Media(_libVlc, source, FromType.FromPath);
+        foreach (var option in MediaOptions()) media.AddOption(option);
         _player.Play(media);
+    }
+
+    /// <summary>
+    /// libvlc options given when the engine starts ("--freetype-font=…"); set before the video view is ready.
+    /// </summary>
+    public string[] StartupOptions { get; set; } = [];
+
+    private long _resumeAt;
+
+    /// <summary>Opens the current media again where it was, so per-media options (visualizer, transform) take effect.</summary>
+    public void Reload()
+    {
+        if (CurrentSource is not { } source || _player is null) return;
+        _resumeAt = _player.Time;
+        Open(source);
+    }
+
+    /// <summary>Audio visualizer: "Disabled", "Spectrometer", "Scope", "Spectrum", "VU meter", "Goom". Applies on Reload.</summary>
+    public string Visualizer { get; set; } = "Disabled";
+
+    /// <summary>Flip ("None", "Horizontal", "Vertical") and rotation (0, 90, 180, 270). Apply on Reload.</summary>
+    public string Flip { get; set; } = "None";
+    public int Rotation { get; set; }
+
+    private IEnumerable<string> MediaOptions()
+    {
+        switch (Visualizer)
+        {
+            case "Goom":
+                yield return ":audio-visual=goom";
+                break;
+            case "Spectrometer" or "Scope" or "Spectrum" or "VU meter":
+                yield return ":audio-visual=visual";
+                yield return ":effect-list=" + (Visualizer == "VU meter" ? "vuMeter" : Visualizer.ToLowerInvariant());
+                break;
+        }
+        var type = Rotation is 90 or 180 or 270 ? Rotation.ToString()
+            : Flip == "Horizontal" ? "hflip" : Flip == "Vertical" ? "vflip" : null;
+        if (type is not null)
+        {
+            yield return ":video-filter=transform";
+            yield return ":transform-type=" + type;
+            yield return ":avcodec-hw=none"; // the filter needs frames in memory, not on the GPU
+        }
     }
 
     public void PlayPause()
@@ -119,11 +188,208 @@ public sealed class PlayerEngine : IDisposable
         set { if (_player is not null) _player.Mute = value; }
     }
 
+    private float _rate = 1;
+
+    /// <summary>Playback speed (1 = normal). Kept across media, applied when each one starts.</summary>
+    public double Rate
+    {
+        get => _rate;
+        set
+        {
+            _rate = (float)Math.Clamp(value, 0.25, 4);
+            _player?.SetRate(_rate);
+        }
+    }
+
+    private float[]? _equalizer; // preamp, then the 10 bands, in dB
+
+    /// <summary>libvlc's equalizer presets ("Flat", "Classical", "Club" …).</summary>
+    public static IReadOnlyList<string> EqualizerPresets { get; } = ReadPresets();
+
+    /// <summary>The preamp and 10 band values (dB) of a libvlc preset, or null.</summary>
+    public static double[]? EqualizerPreset(string name)
+    {
+        var index = EqualizerPresets.ToList().IndexOf(name);
+        if (index < 0) return null;
+        using var eq = new Equalizer((uint)index);
+        return [eq.Preamp, .. Enumerable.Range(0, (int)eq.BandCount).Select(b => (double)eq.Amp((uint)b))];
+    }
+
+    private static IReadOnlyList<string> ReadPresets()
+    {
+        try
+        {
+            Core.Initialize();
+            using var eq = new Equalizer();
+            return Enumerable.Range(0, (int)eq.PresetCount).Select(i => eq.PresetName((uint)i) ?? $"Preset {i + 1}").ToList();
+        }
+        catch (Exception)
+        {
+            return []; // libvlc missing: the dropdown just offers "None"
+        }
+    }
+
+    /// <summary>Turns the equalizer on with these values (preamp, then the bands, in dB), or off with null.</summary>
+    public void SetEqualizer(double[]? values)
+    {
+        _equalizer = values?.Select(v => (float)Math.Clamp(v, -20, 20)).ToArray();
+        ApplyEqualizer();
+    }
+
+    private void ApplyEqualizer()
+    {
+        if (_player is null) return;
+        if (_equalizer is not { Length: > 0 } values)
+        {
+            _player.UnsetEqualizer();
+            return;
+        }
+        using var eq = new Equalizer();
+        eq.SetPreamp(values[0]);
+        for (uint band = 0; band < eq.BandCount && band + 1 < values.Length; band++) eq.SetAmp(values[band + 1], band);
+        _player.SetEqualizer(eq);
+    }
+
+    // ───────────────────────────── Tracks ─────────────────────────────
+
+    /// <summary>Raised (on the UI thread) when the media's tracks appear, go or change.</summary>
+    public event EventHandler? TracksChanged;
+
+    private static IReadOnlyList<MediaTrack> Tracks(TrackDescription[]? list) =>
+        list?.Select(t => new MediaTrack(t.Id, string.IsNullOrWhiteSpace(t.Name) ? $"Track {t.Id}" : t.Name)).ToList() ?? [];
+
+    /// <summary>libvlc lists "Disable" (id -1) first; the panels show it as "None".</summary>
+    public IReadOnlyList<MediaTrack> AudioTracks => Tracks(_player?.AudioTrackDescription);
+    public IReadOnlyList<MediaTrack> VideoTracks => Tracks(_player?.VideoTrackDescription);
+    public IReadOnlyList<MediaTrack> SubtitleTracks => Tracks(_player?.SpuDescription);
+
+    public int AudioTrack => _player?.AudioTrack ?? -1;
+    public int VideoTrack => _player?.VideoTrack ?? -1;
+    public int SubtitleTrack => _player?.Spu ?? -1;
+
+    public void SetAudioTrack(int id) => _player?.SetAudioTrack(id);
+    public void SetVideoTrack(int id) => _player?.SetVideoTrack(id);
+    public void SetSubtitleTrack(int id) => _player?.SetSpu(id);
+
+    /// <summary>Adds a subtitle file to the playing media and shows it.</summary>
+    public bool AddSubtitleFile(string path) =>
+        _player?.AddSlave(MediaSlaveType.Subtitle, new Uri(path).AbsoluteUri, true) ?? false;
+
+    /// <summary>Audio outputs of the default module: (id, name). The first entry is the system default.</summary>
+    public IReadOnlyList<MediaTrack> AudioDevices =>
+        _player?.AudioOutputDeviceEnum.Select((d, i) => new MediaTrack(i, d.Description ?? d.DeviceIdentifier ?? "", d.DeviceIdentifier)).ToList()
+        ?? [];
+
+    public string? AudioDevice => _player?.OutputDevice;
+
+    public void SetAudioDevice(string? id)
+    {
+        if (_player is not null && id is not null) _player.SetOutputDevice(id);
+    }
+
+    /// <summary>Audio delay in seconds (positive = later).</summary>
+    public double AudioDelay
+    {
+        get => (_player?.AudioDelay ?? 0) / 1_000_000.0;
+        set => _player?.SetAudioDelay((long)(value * 1_000_000));
+    }
+
+    /// <summary>Subtitle delay in seconds (positive = later).</summary>
+    public double SubtitleDelay
+    {
+        get => (_player?.SpuDelay ?? 0) / 1_000_000.0;
+        set => _player?.SetSpuDelay((long)(value * 1_000_000));
+    }
+
+    /// <summary>"Mono", "Stereo", "Reverse stereo", "Left", "Right", "Dolby Surround".</summary>
+    public void SetStereoMode(string mode)
+    {
+        if (_player is null) return;
+        _player.SetChannel(mode switch
+        {
+            "Mono" => AudioOutputChannel.Left, // libvlc 3 has no mono downmix: one channel to both ears
+            "Reverse stereo" => AudioOutputChannel.RStereo,
+            "Left" => AudioOutputChannel.Left,
+            "Right" => AudioOutputChannel.Right,
+            "Dolby Surround" => AudioOutputChannel.Dolbys,
+            _ => AudioOutputChannel.Stereo,
+        });
+    }
+
+    // ───────────────────────────── Picture ─────────────────────────────
+
+    /// <summary>"16:9", "4:3" … or null for the media's own.</summary>
+    public string? AspectRatio
+    {
+        get => _player?.AspectRatio;
+        set { if (_player is not null) _player.AspectRatio = value; }
+    }
+
+    /// <summary>Crop ratio "16:9" … or null for none.</summary>
+    public string? Crop
+    {
+        get => _player?.CropGeometry;
+        set { if (_player is not null) _player.CropGeometry = value; }
+    }
+
+    /// <summary>Zoom factor: 0 fits the window, 1 is the original size.</summary>
+    public float Zoom
+    {
+        get => _player?.Scale ?? 0;
+        set { if (_player is not null) _player.Scale = value; }
+    }
+
+    private float[]? _adjust; // hue (deg), brightness, contrast, saturation, gamma
+
+    /// <summary>
+    /// Picture adjustments, each 0..1 from the sliders (0.5 = unchanged), or null to turn them off.
+    /// Mapped to libvlc's ranges: hue −180..180, brightness/contrast/saturation 0..2, gamma 0.01..10 (log).
+    /// </summary>
+    public void SetAdjust(double hue, double brightness, double contrast, double saturation, double gamma)
+    {
+        _adjust =
+        [
+            (float)(hue * 360 - 180),
+            (float)(brightness * 2),
+            (float)(contrast * 2),
+            (float)(saturation * 2),
+            (float)Math.Pow(10, gamma * 2 - 1), // 0.5 → 1
+        ];
+        ApplyAdjust();
+    }
+
+    private void ApplyAdjust()
+    {
+        if (_player is null || _adjust is null) return;
+        var neutral = Math.Abs(_adjust[0]) < 0.5 && _adjust.Skip(1).All(v => Math.Abs(v - 1) < 0.01);
+        _player.SetAdjustInt(VideoAdjustOption.Enable, neutral ? 0 : 1);
+        if (neutral) return;
+        _player.SetAdjustFloat(VideoAdjustOption.Hue, _adjust[0]);
+        _player.SetAdjustFloat(VideoAdjustOption.Brightness, _adjust[1]);
+        _player.SetAdjustFloat(VideoAdjustOption.Contrast, _adjust[2]);
+        _player.SetAdjustFloat(VideoAdjustOption.Saturation, _adjust[3]);
+        _player.SetAdjustFloat(VideoAdjustOption.Gamma, _adjust[4]);
+    }
+
+    // ───────────────────────────── Chapters ─────────────────────────────
+
+    /// <summary>Chapters of the current title: name and start (ms).</summary>
+    public IReadOnlyList<(string Name, long Start)> Chapters =>
+        _player?.FullChapterDescriptions(-1).Select((c, i) => (string.IsNullOrWhiteSpace(c.Name) ? $"Chapter {i + 1}" : c.Name!, c.TimeOffset)).ToList()
+        ?? [];
+
+    public void SeekTo(long milliseconds)
+    {
+        if (_player is { IsSeekable: true }) _player.Time = Math.Max(0, milliseconds);
+    }
+
     private void Post(PlaybackState state) => _ui.TryEnqueue(() =>
     {
         State = state;
         StateChanged?.Invoke(this, state);
     });
+
+    private void PostTracks() => _ui.TryEnqueue(() => TracksChanged?.Invoke(this, EventArgs.Empty));
 
     private void PostTime(long time)
     {

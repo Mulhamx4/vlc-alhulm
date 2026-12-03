@@ -12,6 +12,7 @@ using Microsoft.UI.Xaml.Media;
 using VlcAlHulm.Controls;
 using VlcAlHulm.Engine;
 using VlcAlHulm.Library;
+using VlcAlHulm.Settings;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
 using Windows.Graphics;
@@ -43,7 +44,9 @@ public sealed partial class MainWindow : Window
 
     private readonly PlayerEngine _engine;
     private readonly RecentStore _recent = new();
+    private readonly SettingsStore _settings = new();
     private readonly DispatcherQueueTimer _hideControlsTimer;
+    private readonly DispatcherQueueTimer _singleClickTimer;
     private readonly Stack<string> _back = new();
     private readonly Stack<string> _forward = new();
     private readonly List<(NavItem Item, Button Full, Button Rail)> _navButtons = [];
@@ -57,6 +60,7 @@ public sealed partial class MainWindow : Window
     private bool _sortDescending;
     private bool _fullscreen;
     private bool _railShown = true;
+    private IReadOnlyList<(string Name, string Path)> _crumbs = [];
 
     /// <summary>
     /// Icon-only buttons have a tooltip but no text: give screen readers (and UI Automation)
@@ -97,7 +101,7 @@ public sealed partial class MainWindow : Window
         SetTitleBar(TitleBar);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Standard;
         SizeToScreen();
-        Root.ActualThemeChanged += (_, _) => StyleCaptionButtons();
+        Root.ActualThemeChanged += (_, _) => OnThemeChanged();
         Root.Loaded += (_, _) => { StyleCaptionButtons(); UpdateTitleBarRegions(); NameIconButtons(Root); };
         TitleBar.SizeChanged += (_, _) => UpdateTitleBarRegions();
         AppWindow.Changed += (_, e) => { if (e.DidSizeChange || e.DidPresenterChange) UpdateTitleBarRegions(); };
@@ -105,11 +109,21 @@ public sealed partial class MainWindow : Window
         _engine = new PlayerEngine(DispatcherQueue);
         _engine.StateChanged += Engine_StateChanged;
         _engine.TimeChanged += Engine_TimeChanged;
+        _engine.TracksChanged += Engine_TracksChanged;
+        _sleepTimer.Tick += SleepTimer_Tick;
         Closed += (_, _) => _engine.Dispose();
 
         _hideControlsTimer = DispatcherQueue.CreateTimer();
         _hideControlsTimer.Interval = TimeSpan.FromSeconds(2.5);
-        _hideControlsTimer.Tick += (_, _) => { if (_fullscreen) ControlsBar.Visibility = Visibility.Collapsed; };
+        _hideControlsTimer.Tick += (_, _) => { if (_fullscreen && _panelKind == PanelKind.None) ControlsBar.Visibility = Visibility.Collapsed; };
+        _singleClickTimer = DispatcherQueue.CreateTimer();
+        _singleClickTimer.Interval = TimeSpan.FromMilliseconds(280);
+        _singleClickTimer.IsRepeating = false;
+        _singleClickTimer.Tick += (_, _) => _engine.PlayPause();
+        VideoHost.PointerWheelChanged += Video_PointerWheelChanged;
+
+        _settings.Changed += (_, id) => ApplySetting(id);
+        ApplySetting("*");
 
         MediaGrid.ElementPrepared += (_, e) => StyleMediaItem((Button)e.Element);
         BuildNav();
@@ -130,7 +144,7 @@ public sealed partial class MainWindow : Window
         bar.ButtonForegroundColor = C("FG.A2.Brush");
         bar.ButtonInactiveForegroundColor = C("FG.A3.Brush");
         bar.ButtonHoverBackgroundColor = C("BG.A1.Brush");
-        bar.ButtonHoverForegroundColor = C("FG.1.Brush");
+        bar.ButtonHoverForegroundColor = C("Text.Strong.Brush");
         bar.ButtonPressedBackgroundColor = C("BG.A3.Brush");
         bar.ButtonPressedForegroundColor = C("Accent.Main.Brush");
     }
@@ -215,7 +229,7 @@ public sealed partial class MainWindow : Window
                 if (selected) icon.Foreground = accent; else icon.ClearValue(Control.ForegroundProperty);
             }
             var label = (TextBlock)((StackPanel)full.Content).Children[1];
-            if (selected) label.Foreground = Theme.Brush(Root, "FG.1.Brush"); else label.ClearValue(TextBlock.ForegroundProperty);
+            if (selected) label.Foreground = Theme.Brush(Root, "Text.Strong.Brush"); else label.ClearValue(TextBlock.ForegroundProperty);
         }
     }
 
@@ -274,6 +288,7 @@ public sealed partial class MainWindow : Window
 
     private void SetCrumbs(IReadOnlyList<(string Name, string Path)> crumbs)
     {
+        _crumbs = crumbs;
         Breadcrumb.Children.Clear();
         for (var i = 0; i < crumbs.Count; i++)
         {
@@ -302,7 +317,7 @@ public sealed partial class MainWindow : Window
                 },
                 IsHitTestVisible = !last && path.Length > 0,
             };
-            if (last) crumb.Foreground = Theme.Brush(Root, "FG.1.Brush");
+            if (last) crumb.Foreground = Theme.Brush(Root, "Text.Strong.Brush");
             crumb.Click += (_, _) => NavigateTo(path);
             Breadcrumb.Children.Add(crumb);
         }
@@ -378,6 +393,7 @@ public sealed partial class MainWindow : Window
     {
         _mode = mode;
         var player = mode == Mode.Player;
+        if (!player) HidePanel();
         var hasMedia = _engine.CurrentSource is not null;
 
         SidebarFull.Visibility = !player && !_fullscreen ? Visibility.Visible : Visibility.Collapsed;
@@ -425,26 +441,37 @@ public sealed partial class MainWindow : Window
 
     private void Video_Tapped(object sender, TappedRoutedEventArgs e)
     {
+        if (_panelKind != PanelKind.None)
+        {
+            HidePanel(); // a click on the video only closes the open panel
+            return;
+        }
         if (_mode == Mode.Library) SetMode(Mode.Player);
+        else if (_settings.String("controls/single-click-on-the-video") == "Play / Pause") _singleClickTimer.Start();
     }
 
     private void Video_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
-        if (_mode == Mode.Player) SetFullscreen(!_fullscreen);
+        _singleClickTimer.Stop(); // it was a double click, not a single one
+        if (_mode == Mode.Player && _settings.String("controls/double-click-on-the-video") != "Nothing") SetFullscreen(!_fullscreen);
     }
 
     // ───────────────────────────── Playback ─────────────────────────────
 
     private void Video_Initialized(object sender, InitializedEventArgs e)
     {
+        _engine.StartupOptions = SubtitleStartupOptions();
         _engine.Initialize(e.SwapChainOptions);
         Video.MediaPlayer = _engine.MediaPlayer;
         _engine.Volume = Volume.Value;
+        ApplyPlayerSettings();
     }
 
     private void Play(string source, List<string>? queue = null)
     {
+        if (!string.Equals(source, _engine.CurrentSource, StringComparison.OrdinalIgnoreCase)) _externalSubtitles.Clear();
         _queue = queue ?? [source];
+        _queueSelection = -1;
         _recent.Add(source);
         _engine.Open(source);
 
@@ -456,6 +483,7 @@ public sealed partial class MainWindow : Window
         LocationText.Text = MiniFolder.Text.Length > 0 ? MiniFolder.Text : _section.ToString();
         IdleLogo.Visibility = Visibility.Collapsed;
         SetMode(Mode.Player);
+        if (_panelKind == PanelKind.Queue) _panel?.Refresh();
     }
 
     private static List<string> QueueOf(string file)
@@ -478,7 +506,7 @@ public sealed partial class MainWindow : Window
     private void Engine_StateChanged(object? sender, PlaybackState state)
     {
         PlayIcon.Glyph = state == PlaybackState.Playing ? "pause" : "play";
-        if (state == PlaybackState.Ended) PlayNeighbour(+1);
+        if (state == PlaybackState.Ended) OnPlaybackEnded();
         if (state == PlaybackState.Error)
         {
             _ = ShowMessageAsync("Can't play this", $"VLC couldn't open:\n{_engine.CurrentSource}");
@@ -539,6 +567,7 @@ public sealed partial class MainWindow : Window
         ControlsBar.VerticalAlignment = on ? VerticalAlignment.Bottom : VerticalAlignment.Stretch;
         ControlsBar.Background = Theme.Brush(Root, on ? "BG.B1Transparent.Brush" : "BG.A3.Brush");
         SetMode(Mode.Player);
+        PlacePanel();
         if (on) _hideControlsTimer.Start(); else _hideControlsTimer.Stop();
     }
 
@@ -636,6 +665,14 @@ public sealed partial class MainWindow : Window
             {
                 // Let text boxes keep their keys (space, arrows).
                 if (FocusManager.GetFocusedElement(Root.XamlRoot) is TextBox) return;
+                // The settings panel keeps its keys (space on a toggle, arrows on a slider); Esc closes it.
+                if (SettingsOverlay.Visibility == Visibility.Visible)
+                {
+                    if (key != VirtualKey.Escape) return;
+                    HideSettings();
+                    args.Handled = true;
+                    return;
+                }
                 action();
                 args.Handled = true;
             };
@@ -644,14 +681,24 @@ public sealed partial class MainWindow : Window
 
         Root.KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
         Add(VirtualKey.Space, _engine.PlayPause);
-        Add(VirtualKey.Left, () => _engine.SkipBy(TimeSpan.FromSeconds(-10)));
-        Add(VirtualKey.Right, () => _engine.SkipBy(TimeSpan.FromSeconds(10)));
+        Add(VirtualKey.Left, () => _engine.SkipBy(-SkipAmount("controls/short-skip", 10)));
+        Add(VirtualKey.Right, () => _engine.SkipBy(SkipAmount("controls/short-skip", 10)));
+        Add(VirtualKey.Left, () => _engine.SkipBy(-SkipAmount("controls/very-short-skip", 3)), VirtualKeyModifiers.Shift);
+        Add(VirtualKey.Right, () => _engine.SkipBy(SkipAmount("controls/very-short-skip", 3)), VirtualKeyModifiers.Shift);
+        Add(VirtualKey.Left, () => _engine.SkipBy(-SkipAmount("controls/medium-skip", 60)), VirtualKeyModifiers.Menu);
+        Add(VirtualKey.Right, () => _engine.SkipBy(SkipAmount("controls/medium-skip", 60)), VirtualKeyModifiers.Menu);
+        Add(VirtualKey.Left, () => _engine.SkipBy(-SkipAmount("controls/long-skip", 300)), VirtualKeyModifiers.Control);
+        Add(VirtualKey.Right, () => _engine.SkipBy(SkipAmount("controls/long-skip", 300)), VirtualKeyModifiers.Control);
         Add(VirtualKey.Up, () => ChangeVolume(0.05));
         Add(VirtualKey.Down, () => ChangeVolume(-0.05));
         Add(VirtualKey.M, ToggleMute);
         Add(VirtualKey.F, () => SetFullscreen(!_fullscreen));
         Add(VirtualKey.F11, () => SetFullscreen(!_fullscreen));
-        Add(VirtualKey.Escape, () => { if (_fullscreen) SetFullscreen(false); });
+        Add(VirtualKey.Escape, () =>
+        {
+            if (_panelKind != PanelKind.None) HidePanel();
+            else if (_fullscreen) SetFullscreen(false);
+        });
         Add(VirtualKey.N, () => PlayNeighbour(+1));
         Add(VirtualKey.P, () => PlayNeighbour(-1));
     }

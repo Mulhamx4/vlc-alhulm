@@ -53,6 +53,10 @@
             <SolidColorBrush x:Key="Divider.Bright.Brush" Color="#373737" />
             <Color x:Key="Divider.Dim">#222222</Color>
             <SolidColorBrush x:Key="Divider.Dim.Brush" Color="#222222" />
+            <Color x:Key="Text.Strong">#EAEAEA</Color>
+            <SolidColorBrush x:Key="Text.Strong.Brush" Color="#EAEAEA" />
+            <Color x:Key="Text.Heading">#C6C6C6</Color>
+            <SolidColorBrush x:Key="Text.Heading.Brush" Color="#C6C6C6" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
             <Color x:Key="FG.1">#EAEAEA</Color>
@@ -105,6 +109,10 @@
             <SolidColorBrush x:Key="Divider.Bright.Brush" Color="#373737" />
             <Color x:Key="Divider.Dim">#222222</Color>
             <SolidColorBrush x:Key="Divider.Dim.Brush" Color="#222222" />
+            <Color x:Key="Text.Strong">#EAEAEA</Color>
+            <SolidColorBrush x:Key="Text.Strong.Brush" Color="#EAEAEA" />
+            <Color x:Key="Text.Heading">#C6C6C6</Color>
+            <SolidColorBrush x:Key="Text.Heading.Brush" Color="#C6C6C6" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
             <Color x:Key="FG.1">#EAEAEA</Color>
@@ -155,6 +163,12 @@
             <SolidColorBrush x:Key="Divider.Bright.Brush" Color="#9B9B9B" />
             <Color x:Key="Divider.Dim">#ACACAC</Color>
             <SolidColorBrush x:Key="Divider.Dim.Brush" Color="#ACACAC" />
+            <Color x:Key="BG.B2Transparent">#CCDEDEDE</Color>
+            <SolidColorBrush x:Key="BG.B2Transparent.Brush" Color="#CCDEDEDE" />
+            <Color x:Key="Text.Strong">#2E2E2E</Color>
+            <SolidColorBrush x:Key="Text.Strong.Brush" Color="#2E2E2E" />
+            <Color x:Key="Text.Heading">#3C3C3C</Color>
+            <SolidColorBrush x:Key="Text.Heading.Brush" Color="#3C3C3C" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
     <CornerRadius x:Key="Radius.xs">2</CornerRadius>

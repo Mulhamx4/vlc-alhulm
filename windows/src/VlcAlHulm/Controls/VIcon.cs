@@ -36,6 +36,8 @@ public sealed partial class VIcon : UserControl
         set => SetValue(SizeProperty, value);
     }
 
+    static VIcon() => ExtraIcons.Register();
+
     public VIcon()
     {
         IsTabStop = false;
