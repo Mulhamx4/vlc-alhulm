@@ -33,7 +33,7 @@ jobs:
         run: dotnet publish windows/src/VlcAlHulm/VlcAlHulm.csproj -c Release -p:Platform=${{ matrix.platform }} -o out/${{ matrix.platform }}
 
       - name: Upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: VlcAlHulm-windows-${{ matrix.platform }}
           path: out/${{ matrix.platform }}
