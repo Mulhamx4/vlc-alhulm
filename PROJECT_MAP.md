@@ -1,6 +1,6 @@
 # PROJECT_MAP — VLC الحلم
 
-Last updated: 2026-12-04 · Mode of last change: EXECUTE
+Last updated: 2026-12-04 · Mode of last change: PLAN (six plans in `docs/plans/`, awaiting approval)
 
 This file describes the project **as it actually is**, not as intended. If code exists but
 isn't connected, it belongs in [ORPHANS_AND_PENDING] until it is connected and verified.
@@ -91,7 +91,7 @@ Verify = run the app and drive it through UI Automation / real clicks, with scre
 |---|---|---|---|
 | GOAL-1 | Videos/Music show the user's folders; crumbs, back and forward move between them | manual: open Videos, enter a folder, back | verified |
 | GOAL-2 | Clicking a file plays it with working play/pause, seek, volume, full screen | manual: play a test clip | verified |
-| GOAL-3 | Settings: every tab renders, changes persist in settings.json and apply live | manual: change accent, reopen | verified |
+| GOAL-3 | Settings: every tab renders, changes persist in settings.json and apply live | manual: change accent, reopen; audit 2026-12-04: each schema id searched in the C# sources | **partial** — renders and persists for all 206 ids, but only 35 are read by any code; 171 change nothing (see ORPHANS) |
 | GOAL-4 | Player panels: playback speed, tracks, subtitles, queue, bookmarks work | manual: open each panel while playing | verified (Chapters tab not checked: no chaptered file) |
 | GOAL-5 | ··· menu and video right-click menu match Figma, nested submenus act | manual: Video › Aspect Ratio 16:9, Mute twice | verified |
 | GOAL-6 | Playlists: create, rename, add file, open, remove file | manual: "Road Trip" flow 2026-12-03 | verified (Delete, Export, Shuffle not exercised) |
@@ -115,6 +115,8 @@ Verify = run the app and drive it through UI Automation / real clicks, with scre
 
 | Item | Why it's here | Blocking? |
 |---|---|---|
+| 171 of 206 Settings rows (e.g. Video › Snapshots, Interface window options, Replay gain, hardware decoding) | shown, saved to settings.json, but read by no code — dead UI. Plan: `docs/plans/05-code-polish.md` C1 (hide unwired rows, wire them in batches, CI audit) | yes |
+| Six plans: feedback from the first trial, music, built-in remote, UI polish, code polish, Windows optimization | `docs/plans/` — written 2026-12-04, awaiting the user's approval; nothing in them is built | no — by plan |
 | Menu entries Record, Convert, Stream | shown disabled with a tooltip: libvlc 3 has no record API; convert/stream not built | no — deliberate |
 | "From OpenSubtitles" (Add Subtitles origin) | shown disabled with a tooltip: needs an OpenSubtitles account + API key | no — needs a key from the user |
 | Panel "Preset" dropdown (MainWindow.Panels.cs SettingsFooter) | one entry "Default Preset", choosing does nothing — dead UI | yes — needs presets design |
@@ -126,5 +128,9 @@ Verify = run the app and drive it through UI Automation / real clicks, with scre
 ## [INCIDENT_LOG]
 
 ```
-(none yet)
+2026-12-04  User trial of the Windows build (commit 93b4de8). Reported, not yet reproduced:
+            - Video panel › Flip has no visible effect (libvlc transform filter via media options + Reload).
+            - Bar / rail icons stay highlighted after use (focus ring or stuck pointer-over state suspected).
+            Both are RESCUE items in docs/plans/01-feedback.md (#8, #7). Ctrl+Q quitting is against Windows
+            convention (#20). The other 18 notes are feature requests, planned in the same file.
 ```
