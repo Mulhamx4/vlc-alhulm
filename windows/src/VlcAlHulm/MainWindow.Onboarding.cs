@@ -262,23 +262,26 @@ public sealed partial class MainWindow
 
     // ───────────────────────────── 3. Keyboard shortcuts (1902:6770) ─────────────────────────────
 
-    /// <summary>The design's list, less "Record" (VLC الحلم cannot record yet).</summary>
-    private static readonly (string Action, string[][] Keys)[][] OnboardingShortcuts =
+    /// <summary>
+    /// The design's list, less "Record" (VLC الحلم cannot record yet). Each row names its commands and
+    /// which of their keys to show (Previous / Next Item shows "<" and ">", the second keys).
+    /// </summary>
+    private static readonly (string Action, (string Command, int Key)[] Keys)[][] OnboardingShortcuts =
     [
         [
-            ("Play / Pause", [["Space"]]),
-            ("Seek Backward / Forward", [["←"], ["→"]]),
-            ("Previous / Next Item", [["<"], [">"]]),
-            ("Previous / Next Frame", [[","], ["."]]),
-            ("Cycle Subtitle Track", [["V"]]),
-            ("Cycle Audio Track", [["B"]]),
+            ("Play / Pause", [("play-pause", 0)]),
+            ("Seek Backward / Forward", [("skip.back.short", 0), ("skip.forward.short", 0)]),
+            ("Previous / Next Item", [("previous", 1), ("next", 1)]),
+            ("Previous / Next Frame", [("frame.previous", 0), ("frame.next", 0)]),
+            ("Cycle Subtitle Track", [("subtitle-track", 0)]),
+            ("Cycle Audio Track", [("audio-track", 0)]),
         ],
         [
-            ("Toggle Fullscreen", [["F"]]),
-            ("Increase / Decrease Volume", [["↑"], ["↓"]]),
-            ("Show / Hide Queue", [["Q"]]),
-            ("Show / Hide File Browser", [["L"]]),
-            ("Take a Snapshot", [["SHIFT", "S"]]),
+            ("Toggle Fullscreen", [("fullscreen", 0)]),
+            ("Increase / Decrease Volume", [("volume.up", 0), ("volume.down", 0)]),
+            ("Show / Hide Queue", [("queue", 0)]),
+            ("Show / Hide File Browser", [("sidebar", 0)]),
+            ("Take a Snapshot", [("snapshot", 0)]),
         ],
     ];
 
@@ -291,7 +294,8 @@ public sealed partial class MainWindow
             var rows = OnboardingShortcuts[column];
             for (var row = 0; row < rows.Length; row++)
             {
-                var (action, keys) = rows[row];
+                var (action, refs) = rows[row];
+                var keys = refs.Select(r => Command(r.Command).Keys[r.Key].Caps()).ToArray();
                 var y = 154 + 82 * row;
                 var label = Light(action, "FG.A1", 16);
                 label.Width = 220;

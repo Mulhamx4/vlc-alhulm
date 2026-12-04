@@ -767,51 +767,10 @@ public sealed partial class MainWindow : Window
         }
 
         Root.KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
-        Add(VirtualKey.Space, _engine.PlayPause);
-        Add(VirtualKey.Left, () => _engine.SkipBy(-SkipAmount("controls/short-skip", 10)));
-        Add(VirtualKey.Right, () => _engine.SkipBy(SkipAmount("controls/short-skip", 10)));
-        Add(VirtualKey.Left, () => _engine.SkipBy(-SkipAmount("controls/very-short-skip", 3)), VirtualKeyModifiers.Shift);
-        Add(VirtualKey.Right, () => _engine.SkipBy(SkipAmount("controls/very-short-skip", 3)), VirtualKeyModifiers.Shift);
-        Add(VirtualKey.Left, () => _engine.SkipBy(-SkipAmount("controls/medium-skip", 60)), VirtualKeyModifiers.Menu);
-        Add(VirtualKey.Right, () => _engine.SkipBy(SkipAmount("controls/medium-skip", 60)), VirtualKeyModifiers.Menu);
-        Add(VirtualKey.Left, () => _engine.SkipBy(-SkipAmount("controls/long-skip", 300)), VirtualKeyModifiers.Control);
-        Add(VirtualKey.Right, () => _engine.SkipBy(SkipAmount("controls/long-skip", 300)), VirtualKeyModifiers.Control);
-        Add(VirtualKey.Up, () => ChangeVolume(0.05));
-        Add(VirtualKey.Down, () => ChangeVolume(-0.05));
-        Add(VirtualKey.M, ToggleMute);
-        Add(VirtualKey.F, () => SetFullscreen(!_fullscreen));
-        Add(VirtualKey.F11, () => SetFullscreen(!_fullscreen));
-        Add(VirtualKey.Escape, () =>
+        // Every key of every command (MainWindow.Commands.cs), so the keys and the lists that show them agree.
+        foreach (var command in Commands)
         {
-            if (_panelKind != PanelKind.None) HidePanel();
-            else if (_fullscreen) SetFullscreen(false);
-            else if (_uiHidden) ToggleHideUi();
-        });
-        Add(VirtualKey.N, () => PlayNeighbour(+1));
-        Add(VirtualKey.P, () => PlayNeighbour(-1));
-
-        // The onboarding's "basic keyboard shortcuts" (Figma 1902:6770). 188 / 190 are the , and . keys.
-        Add((VirtualKey)188, () => PlayNeighbour(-1), VirtualKeyModifiers.Shift); // <
-        Add((VirtualKey)190, () => PlayNeighbour(+1), VirtualKeyModifiers.Shift); // >
-        Add((VirtualKey)188, () => _engine.StepFrame(-1));
-        Add((VirtualKey)190, () => _engine.StepFrame(+1));
-        Add(VirtualKey.V, () => CycleTrack(subtitles: true));
-        Add(VirtualKey.B, () => CycleTrack(subtitles: false));
-        Add(VirtualKey.Q, () => TogglePanel(PanelKind.Queue, "queue"));
-        Add(VirtualKey.L, () => SidebarToggle_Click(this, new RoutedEventArgs()));
-        Add(VirtualKey.S, () => _ = SnapshotAsync(), VirtualKeyModifiers.Shift);
-
-        // The shortcuts the ··· and right-click menus show.
-        var ctrl = VirtualKeyModifiers.Control;
-        Add(VirtualKey.O, () => _ = PickAndPlayAsync(), ctrl);
-        Add(VirtualKey.F, () => _ = OpenFolderAsync(), ctrl);
-        Add(VirtualKey.N, () => OpenNetwork_Click(this, new RoutedEventArgs()), ctrl);
-        Add(VirtualKey.D, () => _ = OpenDiscAsync(), ctrl);
-        Add(VirtualKey.C, () => Play("dshow://"), ctrl);
-        Add(VirtualKey.P, () => ShowSettings(), ctrl);
-        Add(VirtualKey.F1, () => About_Click(this, new RoutedEventArgs()), VirtualKeyModifiers.Shift);
-        Add(VirtualKey.S, _engine.Stop);
-        Add((VirtualKey)220, ToggleHideUi, ctrl); // Ctrl + backslash
-        Add(VirtualKey.Q, Close, ctrl);
+            foreach (var chord in command.Keys) Add(chord.Key, command.Run, chord.Modifiers);
+        }
     }
 }

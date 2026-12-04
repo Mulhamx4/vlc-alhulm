@@ -26,17 +26,17 @@ public sealed partial class MainWindow
         new("Profile (Default)", "profile", Submenu: () => [new("Default", Checked: true)]),
         new("Keyboard Shortcuts", "hotkeys", Invoke: () => _ = ShowShortcutsAsync()),
         new("Customize Player", "paint", Invoke: () => _ = CustomizePlayerAsync()),
-        new("Settings", "settings", "Ctrl + P", () => ShowSettings()),
-        new("About VLC", "info", "Shift + F1", () => About_Click(this, new RoutedEventArgs())),
+        CommandEntry("settings", "Settings", "settings"),
+        CommandEntry("about", "About VLC", "info"),
     ];
 
     private List<MenuEntry> OpenEntries() =>
     [
-        new("Open File(s)", "file", "Ctrl + O", () => _ = PickAndPlayAsync()),
-        new("Open Folder", "folder", "Ctrl + F", () => _ = OpenFolderAsync()),
-        new("Open Network Stream", "streaming", "Ctrl + N", () => OpenNetwork_Click(this, new RoutedEventArgs())),
-        new("Open Disc", "disc", "Ctrl + D", () => _ = OpenDiscAsync()),
-        new("Open Capture Device", "capture-device", "Ctrl + C", () => Play("dshow://")),
+        CommandEntry("open.file", "Open File(s)", "file"),
+        CommandEntry("open.folder", "Open Folder", "folder"),
+        CommandEntry("open.network", "Open Network Stream", "streaming"),
+        CommandEntry("open.disc", "Open Disc", "disc"),
+        CommandEntry("open.capture", "Open Capture Device", "capture-device"),
     ];
 
     private List<MenuEntry> RecentMenu()
@@ -72,13 +72,13 @@ public sealed partial class MainWindow
         var playing = _engine.State == PlaybackState.Playing;
         return
         [
-            new(playing ? "Pause" : "Play", playing ? "pause" : "playback", "Space", _engine.PlayPause),
-            new("Stop", "stop", "S", _engine.Stop),
-            new("Previous Item", "previous", "P", () => PlayNeighbour(-1)),
-            new("Next Item", "next", "N", () => PlayNeighbour(+1)),
+            CommandEntry("play-pause", playing ? "Pause" : "Play", playing ? "pause" : "playback"),
+            CommandEntry("stop", "Stop", "stop"),
+            CommandEntry("previous", "Previous Item", "previous"),
+            CommandEntry("next", "Next Item", "next"),
             new("Record", "record", "R", Enabled: false, Tooltip: NotInThisVlc),
             MenuEntry.Separator,
-            new(_uiHidden ? "Show UI" : "Hide UI", "ui", "Ctrl + \\", ToggleHideUi),
+            CommandEntry("hide-ui", _uiHidden ? "Show UI" : "Hide UI", "ui"),
             MenuEntry.Separator,
             new("Playback", "playback", Submenu: PlaybackMenu),
             new("Video", "video", Submenu: VideoMenu),
@@ -92,7 +92,7 @@ public sealed partial class MainWindow
                 new("Audio", Invoke: () => ShowPanel(PanelKind.Settings, "audio")),
                 new("Subtitles", Invoke: () => ShowPanel(PanelKind.Settings, "subtitles")),
                 MenuEntry.Separator,
-                new("Advanced Settings", Shortcut: "Ctrl + P", Invoke: () => ShowSettings()),
+                CommandEntry("settings", "Advanced Settings"),
             ]),
             new("Playlist", "playlist", Submenu: () =>
             [
@@ -103,7 +103,7 @@ public sealed partial class MainWindow
                 new("Shuffle", Checked: _shuffle, Invoke: ToggleShuffle),
             ]),
             new("Open Media", "file", Submenu: OpenEntries),
-            new("Quit VLC", "quit", "Ctrl + Q", Close),
+            CommandEntry("quit", "Quit VLC", "quit"),
         ];
     }
 
@@ -126,7 +126,7 @@ public sealed partial class MainWindow
 
     private List<MenuEntry> VideoMenu() =>
     [
-        new(_fullscreen ? "Leave Full Screen" : "Full Screen", Shortcut: "F", Invoke: () => SetFullscreen(!_fullscreen)),
+        CommandEntry("fullscreen", _fullscreen ? "Leave Full Screen" : "Full Screen"),
         MenuEntry.Separator,
         new("Video Track", Submenu: () => TrackEntries(_engine.VideoTracks, _engine.VideoTrack, _engine.SetVideoTrack)),
         new("Aspect Ratio", Submenu: () => OptionEntries("video/aspect-ratio")),
@@ -138,7 +138,7 @@ public sealed partial class MainWindow
     {
         var menu = TrackEntries(_engine.AudioTracks, _engine.AudioTrack, _engine.SetAudioTrack);
         menu.Add(MenuEntry.Separator);
-        menu.Add(new("Mute", Shortcut: "M", Checked: _engine.Mute, Invoke: ToggleMute));
+        menu.Add(CommandEntry("mute", "Mute") with { Checked = _engine.Mute });
         menu.Add(new("Audio Device", Submenu: () =>
         {
             var current = _engine.AudioDevice;

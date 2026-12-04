@@ -303,24 +303,13 @@ public sealed partial class MainWindow
             case "speed": MenuSheet.ShowAt(Root, button, PlaybackMenu().TakeWhile(e => !e.IsSeparator).ToList(), 265); break;
             case "repeat": MenuSheet.ShowAt(Root, button, PlaybackMenu().SkipWhile(e => !e.IsSeparator).Skip(1).ToList(), 265); break;
             case "zoom": MenuSheet.ShowAt(Root, button, OptionEntries("video/zoom"), 265); break;
-            case "forward10": _engine.SkipBy(TimeSpan.FromSeconds(10)); break;
-            case "backward10": _engine.SkipBy(TimeSpan.FromSeconds(-10)); break;
-            case "forward15": _engine.SkipBy(TimeSpan.FromSeconds(15)); break;
-            case "backward15": _engine.SkipBy(TimeSpan.FromSeconds(-15)); break;
-            case "stop": _engine.Stop(); break;
-            case "shuffle": ToggleShuffle(); break;
-            case "snapshot": _ = SnapshotAsync(); break;
-            case "pip": TogglePictureInPicture(); break;
-            case "quit": Close(); break;
-            case "vlcsettings": ShowSettings(); break;
-            case "home": ShowSection(Section.Home); SetMode(Mode.Library); break;
+            case "vlcsettings": Command("settings").Run(); break;
             case "properties" when source is not null: _ = ShowPropertiesAsync(source); break;
             case "chapters": ShowPanel(PanelKind.Queue, "chapters"); break;
             case "playlists" when source is not null: MenuSheet.ShowAt(Root, button, AddToPlaylistMenu([source]), 265); break;
-            case "replay":
-                if (_engine.State is PlaybackState.Ended or PlaybackState.Idle) { _engine.PlayPause(); break; }
-                _engine.SeekTo(0);
-                if (_engine.State == PlaybackState.Paused) _engine.PlayPause();
+            default:
+                // forward10 … backward15, stop, shuffle, snapshot, pip, quit, home, replay: commands of the same id.
+                Commands.FirstOrDefault(c => c.Id == id)?.Run();
                 break;
         }
     }

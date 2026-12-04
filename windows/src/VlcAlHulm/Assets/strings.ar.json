@@ -800,5 +800,24 @@
   "Library beside the player": "المكتبة بجانب المشغّل",
 
   "Incomplete": "غير مكتمل",
-  "This setting doesn't work yet.": "هذا الإعداد لا يعمل بعد."
+  "This setting doesn't work yet.": "هذا الإعداد لا يعمل بعد.",
+  "Exit fullscreen / close panel": "الخروج من ملء الشاشة / إغلاق اللوحة",
+  "Next item": "العنصر التالي",
+  "Previous item": "العنصر السابق",
+  "Next frame": "الإطار التالي",
+  "Previous frame": "الإطار السابق",
+  "Short skip back": "تخطٍّ قصير للخلف",
+  "Short skip forward": "تخطٍّ قصير للأمام",
+  "Very short skip back": "تخطٍّ قصير جدًا للخلف",
+  "Very short skip forward": "تخطٍّ قصير جدًا للأمام",
+  "Medium skip back": "تخطٍّ متوسط للخلف",
+  "Medium skip forward": "تخطٍّ متوسط للأمام",
+  "Long skip back": "تخطٍّ طويل للخلف",
+  "Long skip forward": "تخطٍّ طويل للأمام",
+  "Forward 10 seconds": "تقديم 10 ثوانٍ",
+  "Backward 10 seconds": "إرجاع 10 ثوانٍ",
+  "Forward 15 seconds": "تقديم 15 ثانية",
+  "Backward 15 seconds": "إرجاع 15 ثانية",
+  "Picture in picture": "صورة داخل صورة",
+  "Go home": "الذهاب إلى الرئيسية"
 }

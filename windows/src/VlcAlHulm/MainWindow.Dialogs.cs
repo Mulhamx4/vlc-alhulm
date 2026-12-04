@@ -64,57 +64,12 @@ public sealed partial class MainWindow
 
     // ───────────────────────────── Keyboard Shortcuts ─────────────────────────────
 
-    /// <summary>What the player answers to, by section, as registered in AddShortcuts.</summary>
-    private static readonly (string Section, (string Action, string Keys)[] Rows)[] ShortcutTable =
-    [
-        ("Basic",
-        [
-            ("Toggle fullscreen", "F"),
-            ("Exit fullscreen / close dialog", "esc"),
-            ("Hide / show interface", "Ctrl + \\"),
-        ]),
-        ("Playback",
-        [
-            ("Play / pause", "Space"),
-            ("Stop playback", "S"),
-            ("Next track", "N"),
-            ("Previous track", "P"),
-            ("Previous / next item", "<  /  >"),
-            ("Previous / next frame", ",  /  ."),
-            ("Short skip back / forward", "←  /  →"),
-            ("Very short skip", "Shift + ←  /  →"),
-            ("Medium skip", "Alt + ←  /  →"),
-            ("Long skip", "Ctrl + ←  /  →"),
-        ]),
-        ("Audio",
-        [
-            ("Volume up", "↑"),
-            ("Volume down", "↓"),
-            ("Mute", "M"),
-            ("Cycle audio track", "B"),
-        ]),
-        ("Subtitles",
-        [
-            ("Cycle subtitle track", "V"),
-        ]),
-        ("Open Media",
-        [
-            ("Open file(s)", "Ctrl + O"),
-            ("Open folder", "Ctrl + F"),
-            ("Open network stream", "Ctrl + N"),
-            ("Open disc", "Ctrl + D"),
-            ("Open capture device", "Ctrl + C"),
-        ]),
-        ("Interface",
-        [
-            ("Show / hide queue", "Q"),
-            ("Show / hide sidebar", "L"),
-            ("Take a snapshot", "Shift + S"),
-            ("Settings", "Ctrl + P"),
-            ("About VLC", "Shift + F1"),
-            ("Quit", "Ctrl + Q"),
-        ]),
-    ];
+    /// <summary>What the player answers to, by section: every command that has keys.</summary>
+    private List<(string Section, (string Action, string Keys)[] Rows)> ShortcutTable =>
+        Commands.Where(c => c.Keys.Length > 0)
+            .GroupBy(c => c.Section)
+            .Select(g => (g.Key, g.Select(c => (c.Name, c.AllKeys)).ToArray()))
+            .ToList();
 
     private async Task ShowShortcutsAsync()
     {
@@ -158,6 +113,7 @@ public sealed partial class MainWindow
         Grid.SetColumn(picker, 1);
         toolbar.Children.Add(picker);
 
+        var table = ShortcutTable;
         var list = new StackPanel();
         void Fill()
         {
@@ -165,7 +121,7 @@ public sealed partial class MainWindow
             var query = search.Text.Trim();
             list.Children.Add(ShortcutRow(Ui.Text(Root, "Action", "FG.A3"), Ui.Text(Root, "Hotkey", "FG.A3"), Ui.Text(Root, "Global Hotkey", "FG.A3"), header: true));
             var any = false;
-            foreach (var (name, rows) in ShortcutTable)
+            foreach (var (name, rows) in table)
             {
                 if (section != "All Fields" && section != name) continue;
                 var shown = rows.Where(r => query.Length == 0
@@ -193,7 +149,7 @@ public sealed partial class MainWindow
         }
         search.TextChanged += (_, _) => Fill();
         picker.Click += (_, _) => MenuSheet.ShowAt(Root, picker,
-            new[] { "All Fields" }.Concat(ShortcutTable.Select(s => s.Section))
+            new[] { "All Fields" }.Concat(table.Select(s => s.Section))
                 .Select(s => new MenuEntry(s, Checked: s == section, Invoke: () => { section = s; pickerText.Text = s; Fill(); }))
                 .ToList(), 200);
         Fill();
