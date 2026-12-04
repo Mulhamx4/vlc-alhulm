@@ -98,21 +98,6 @@ public sealed partial class MainWindow
         }
     }
 
-    private async Task<bool> ConfirmAsync(string title, string message, string action)
-    {
-        var dialog = new ContentDialog
-        {
-            XamlRoot = Root.XamlRoot,
-            Title = title,
-            Content = message,
-            PrimaryButtonText = action,
-            CloseButtonText = "Cancel",
-            DefaultButton = ContentDialogButton.Close,
-            RequestedTheme = Root.ActualTheme,
-        };
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
-    }
-
     // ───────────────────────────── Applying settings ─────────────────────────────
 
     /// <summary>Applies one setting (or all of them, for "*") to the window and the engine.</summary>

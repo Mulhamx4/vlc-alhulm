@@ -688,17 +688,27 @@ public sealed partial class MainWindow : Window
             "Not affiliated with or endorsed by VideoLAN. VLC is a trademark of VideoLAN.");
     }
 
+    /// <summary>A message (errors, Info, Properties, About) in the app's dialog frame, with "Close" (plan 1, F0.2).</summary>
     private async Task ShowMessageAsync(string title, string message)
     {
-        var dialog = new ContentDialog
-        {
-            XamlRoot = Root.XamlRoot,
-            Title = title,
-            Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true },
-            CloseButtonText = "OK",
-            RequestedTheme = Root.ActualTheme,
-        };
-        await dialog.ShowAsync();
+        var dialog = new DialogFrame(Root, title, MessageText(message), null, 480, cancel: "Close", scroll: true);
+        dialog.MaxHeight = Math.Max(240, Root.ActualHeight - 96);
+        await ShowDialogAsync(dialog);
+    }
+
+    /// <summary>A question with its action ("Delete", "Reset" …) on the accent button; true when it was chosen.</summary>
+    private Task<bool> ConfirmAsync(string title, string message, string action) =>
+        ShowDialogAsync(new DialogFrame(Root, title, MessageText(message), action, 480));
+
+    /// <summary>The body of a message: wrapped and selectable, so a path or an error can be copied.</summary>
+    private TextBlock MessageText(string message)
+    {
+        var text = Ui.Text(Root, message, "FG.A2");
+        text.TextWrapping = TextWrapping.Wrap;
+        text.TextTrimming = TextTrimming.None;
+        text.IsTextSelectionEnabled = true;
+        text.VerticalAlignment = VerticalAlignment.Top;
+        return text;
     }
 
     private void Root_DragOver(object sender, DragEventArgs e)

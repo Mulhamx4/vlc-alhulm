@@ -21,6 +21,9 @@ public sealed partial class MainWindow
     private readonly PlaylistStore _playlists = new();
     private TaskCompletionSource<bool>? _dialogResult;
 
+    /// <summary>Dialogs under the one on top (a message over the dialog that raised it); each comes back when the top one closes.</summary>
+    private readonly Stack<(UIElement Dialog, TaskCompletionSource<bool> Result)> _dialogsBelow = new();
+
     // ───────────────────────────── Section ─────────────────────────────
 
     /// <summary>
@@ -58,21 +61,37 @@ public sealed partial class MainWindow
 
     // ───────────────────────────── Dialog host ─────────────────────────────
 
-    /// <summary>Shows a dialog over the dimmed window; true when its action was chosen.</summary>
+    /// <summary>
+    /// Shows a dialog over the dimmed window; true when its action was chosen. A dialog opened while
+    /// another is up goes on top of it, and the one below returns when it closes.
+    /// </summary>
     private Task<bool> ShowDialogAsync(DialogFrame dialog)
     {
-        _dialogResult?.TrySetResult(false);
+        if (DialogHost.Child is UIElement open && _dialogResult is { } openResult) _dialogsBelow.Push((open, openResult));
         var result = _dialogResult = new TaskCompletionSource<bool>();
         dialog.Done += (_, ok) =>
         {
-            DialogOverlay.Visibility = Visibility.Collapsed;
-            DialogHost.Child = null;
-            Root.Focus(FocusState.Programmatic);
+            if (!ReferenceEquals(DialogHost.Child, dialog)) return;
+            CloseTopDialog();
             result.TrySetResult(ok);
         };
         DialogHost.Child = dialog;
         DialogOverlay.Visibility = Visibility.Visible;
         return result.Task;
+    }
+
+    private void CloseTopDialog()
+    {
+        if (_dialogsBelow.TryPop(out var below))
+        {
+            DialogHost.Child = below.Dialog;
+            _dialogResult = below.Result;
+            return;
+        }
+        DialogOverlay.Visibility = Visibility.Collapsed;
+        DialogHost.Child = null;
+        _dialogResult = null;
+        Root.Focus(FocusState.Programmatic);
     }
 
     private void DialogOverlay_Tapped(object sender, TappedRoutedEventArgs e)
@@ -82,9 +101,9 @@ public sealed partial class MainWindow
 
     private void CancelDialog()
     {
-        DialogOverlay.Visibility = Visibility.Collapsed;
-        DialogHost.Child = null;
-        _dialogResult?.TrySetResult(false);
+        var result = _dialogResult;
+        CloseTopDialog();
+        result?.TrySetResult(false);
     }
 
     // ───────────────────────────── New Playlist (Figma "new playlist") ─────────────────────────────
