@@ -65,59 +65,35 @@ internal static class Ui
     }
 }
 
-/// <summary>"Toggle": 68x32, #090909, radius 6. OFF = grey knob left; ON = accent knob right.</summary>
-internal sealed partial class SettingToggle : Button
+/// <summary>
+/// The Windows on/off switch (plan 1, note 5) in the app's accent colour, with its "On" / "Off"
+/// text in the app's language. Narrator reads the setting's name and the switch's state.
+/// </summary>
+internal sealed partial class SettingToggle : UserControl
 {
-    private bool _on;
+    private readonly ToggleSwitch _switch;
 
     public event EventHandler<bool>? Toggled;
 
     public SettingToggle(bool on, string name)
     {
-        _on = on;
-        Style = Ui.S("PlainButton");
-        Width = 68;
-        Height = 32;
-        CornerRadius = new CornerRadius(6);
+        // ToggleSwitch is sealed, so this wraps one.
+        _switch = new ToggleSwitch
+        {
+            IsOn = on,
+            OnContent = Loc.T("On"),
+            OffContent = Loc.T("Off"),
+            MinWidth = 0,
+        };
+        AutomationProperties.SetName(_switch, name);
+        foreach (var state in new[] { "", "PointerOver", "Pressed" })
+        {
+            _switch.Resources["ToggleSwitchFillOn" + state] = Ui.B(this, state == "Pressed" ? "Accent.DIm" : "Accent.Main");
+            _switch.Resources["ToggleSwitchStrokeOn" + state] = Ui.B(this, "Accent.Main");
+        }
+        _switch.Toggled += (_, _) => Toggled?.Invoke(this, _switch.IsOn);
         HorizontalAlignment = HorizontalAlignment.Right;
-        AutomationProperties.SetName(this, name);
-        Click += (_, _) =>
-        {
-            _on = !_on;
-            Build();
-            Toggled?.Invoke(this, _on);
-        };
-        Build();
-    }
-
-    private void Build()
-    {
-        AutomationProperties.SetItemStatus(this, _on ? "On" : "Off");
-        var label = Ui.Text(this, _on ? "ON" : "OFF", _on ? "Accent.Main" : "FG.A3", 12);
-        label.HorizontalAlignment = HorizontalAlignment.Center;
-        Content = new Grid
-        {
-            Background = Ui.B(this, "BG.B2"),
-            CornerRadius = new CornerRadius(6),
-            Children =
-            {
-                new Border
-                {
-                    Width = 33, Height = 26, CornerRadius = new CornerRadius(3),
-                    HorizontalAlignment = HorizontalAlignment.Left,
-                    Margin = new Thickness(_on ? 3 : 32, 0, 0, 0),
-                    Background = Ui.B(this, _on ? "BG.AccentBright" : "BG.A4"),
-                    Child = label,
-                },
-                new Border
-                {
-                    Width = 26, Height = 26, CornerRadius = new CornerRadius(3),
-                    HorizontalAlignment = HorizontalAlignment.Left,
-                    Margin = new Thickness(_on ? 39 : 3, 0, 0, 0),
-                    Background = Ui.B(this, _on ? "Accent.DIm" : "FG.A4"),
-                },
-            },
-        };
+        Content = _switch;
     }
 }
 
