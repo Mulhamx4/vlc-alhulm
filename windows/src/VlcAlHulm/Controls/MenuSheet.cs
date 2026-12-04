@@ -65,6 +65,15 @@ internal sealed class MenuSheet
         var options = point is { } p
             ? new FlyoutShowOptions { Position = p, Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft, ShowMode = FlyoutShowMode.Standard }
             : new FlyoutShowOptions { Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft, ShowMode = FlyoutShowMode.Standard };
+        // Opened with the mouse, the button gets its focus back without the keyboard ring when the menu
+        // closes, Esc included (plan 1, note 7: the ring stayed on and looked like a lit button).
+        if (target is Control { FocusState: FocusState.Pointer } button)
+        {
+            sheet._flyout.Closed += (_, _) => button.DispatcherQueue.TryEnqueue(() =>
+            {
+                if (button.FocusState == FocusState.Keyboard) button.Focus(FocusState.Pointer);
+            });
+        }
         sheet._flyout.ShowAt(target, options);
         return sheet;
     }

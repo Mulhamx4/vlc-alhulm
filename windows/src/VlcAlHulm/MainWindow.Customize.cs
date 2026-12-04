@@ -98,8 +98,10 @@ public sealed partial class MainWindow
             strip.DragOver += Strip_DragOver;
             strip.Drop += async (_, e) => await DropAsync(e, index, strip);
         }
+        TitleStrip.SizeChanged += (_, _) => FitTitleText();
         TitleStrip.LayoutUpdated += (_, _) =>
         {
+            FitTitleText();
             if (!_regionsDirty) return;
             _regionsDirty = false;
             UpdateTitleBarRegions();
@@ -122,7 +124,7 @@ public sealed partial class MainWindow
 
         _barSlots.Clear();
         _titleButtons.Clear();
-        RenderStrip(TitleStrip, title, player ? 0 : -1, editing && player, 7);
+        RenderStrip(TitleStrip, title, player ? 0 : -1, editing && player, 8);
         RenderStrip(TopStrip, bars[1], 1, editing, 20);
         RenderStrip(ControlsBar, bars[2], 2, editing, 20);
         TopStrip.Visibility = editing || bars[1].Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -155,8 +157,10 @@ public sealed partial class MainWindow
             for (var k = 0; k < indexes.Count; k++)
             {
                 var id = ids[indexes[k]];
-                var element = editing ? Slot(BarElement(id), strip, indexes[k], id) : Place(BarElement(id), strip);
-                if (k > 0) element.Margin = new Thickness(strip <= 0 ? spacing : Gap(ids[indexes[k - 1]], id), 0, 0, 0);
+                var item = BarElement(id);
+                FitTitle(item, strip <= 0);
+                var element = editing ? Slot(item, strip, indexes[k], id) : Place(item, strip);
+                if (k > 0) element.Margin = new Thickness(strip <= 0 ? (id == "filename" ? 16 : spacing) : Gap(ids[indexes[k - 1]], id), 0, 0, 0);
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = id == "seek" ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });
                 Grid.SetColumn(element, k);
                 Hold(grid, element);
@@ -197,9 +201,11 @@ public sealed partial class MainWindow
             Add(left, star);
             Add(Group(groups[1]), GridLength.Auto);
             Add(right, star);
+            if (host == TitleStrip) _titleSides = (left, right);
             return;
         }
 
+        if (host == TitleStrip) _titleSides = null;
         var hasStar = spacers.Count > 0 || ids.Contains("seek");
         for (var g = 0; g < groups.Count; g++)
         {
@@ -209,6 +215,46 @@ public sealed partial class MainWindow
             Add(Group(groups[g]), stretch ? star : GridLength.Auto);
         }
         if (!hasStar) Add(null, star);
+    }
+
+    // ───────────────────────────── Title bar grid (plan 1, note 2) ─────────────────────────────
+
+    private readonly Dictionary<Button, (Thickness Padding, double Width, double Height)> _lowerBarLook = [];
+    private readonly Dictionary<VIcon, double> _lowerBarIconSize = [];
+    private (Grid Left, Grid Right)? _titleSides;
+
+    /// <summary>
+    /// In the title bar every button is 32x32 with a 16px icon (line 1.25, the weight of Windows' caption
+    /// buttons), centred on their middle line; moved to a lower bar it gets its own look back.
+    /// </summary>
+    private void FitTitle(FrameworkElement element, bool title)
+    {
+        if (element is not Button button) return;
+        if (!_lowerBarLook.ContainsKey(button)) _lowerBarLook[button] = (button.Padding, button.Width, button.Height);
+        var icons = (button.Content as Panel)?.Children.OfType<VIcon>().ToList() ?? (button.Content is VIcon one ? [one] : []);
+        foreach (var icon in icons)
+        {
+            if (!_lowerBarIconSize.ContainsKey(icon)) _lowerBarIconSize[icon] = icon.Size;
+            icon.Size = title ? 16 : _lowerBarIconSize[icon];
+        }
+        var (padding, width, height) = _lowerBarLook[button];
+        var iconOnly = button.Content is VIcon;
+        button.Padding = title ? (iconOnly ? new Thickness(0) : new Thickness(8, 0, 8, 0)) : padding;
+        button.Width = title && iconOnly ? 32 : width;
+        button.Height = title ? 32 : height;
+        button.HorizontalContentAlignment = title && iconOnly ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        button.VerticalContentAlignment = VerticalAlignment.Center;
+    }
+
+    /// <summary>The file name shortens with "…" before it reaches the groups beside it (it sits centred between them).</summary>
+    private void FitTitleText()
+    {
+        if (_titleSides is not { } sides || TitleStrip.ActualWidth <= 0) { TitleText.MaxWidth = 600; return; }
+        double Used(Grid side) => side.Children.OfType<FrameworkElement>().Sum(c => c.ActualWidth) + side.Margin.Left + side.Margin.Right + 16;
+        var room = TitleStrip.ActualWidth - 2 * Math.Max(Used(sides.Left), Used(sides.Right));
+        var others = (TitleText.Parent as Panel)?.Children.OfType<FrameworkElement>().Where(c => c != TitleText).Sum(c => c.ActualWidth + c.Margin.Left) ?? 0;
+        var max = Math.Clamp(room - others - 16, 40, 600);
+        if (Math.Abs(TitleText.MaxWidth - max) > 1) TitleText.MaxWidth = max;
     }
 
     /// <summary>The design's spacing: 8 inside the transport group, 20 around the seek bar, volume and queue, else 12.</summary>

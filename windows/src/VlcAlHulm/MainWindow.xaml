@@ -1,4 +1,4 @@
-<!--
+﻿<!--
   Main window, built from the Figma frames "Player" (library + player views),
   "Miniplayer" and "Controls". Measurements are noted next to each part.
   The title bar is ours, but minimise / maximise / close are the real Windows
@@ -27,11 +27,12 @@
         <!-- ═══ Title bar (40px). Transparent so Mica shows through, like the design's blurred #191919.
              After the logo, TitleStrip holds the items "Customize Player" puts there (MainWindow.Customize.cs). -->
         <Grid x:Name="TitleBar" Grid.Row="0">
-            <Border Width="38" Height="28" Padding="7,2" Margin="6,6,0,6" HorizontalAlignment="Left">
+            <!-- Logo and strip are centred 15px down, on the middle line of Windows' caption buttons (plan 1, note 2). -->
+            <Border Width="38" Height="28" Padding="7,2" Margin="6,1,0,11" HorizontalAlignment="Left">
                 <c:VIcon Glyph="vlc" Foreground="{ThemeResource Accent.Logo.Brush}" />
             </Border>
             <!-- Spans the bar; its insets clear the logo and the system caption buttons (set from code). -->
-            <Grid x:Name="TitleStrip" Margin="0,6" ColumnSpacing="7" />
+            <Grid x:Name="TitleStrip" Margin="0,0,0,10" ColumnSpacing="8" />
         </Grid>
 
         <!-- ═══ Body -->
@@ -371,7 +372,7 @@
                     <TextBlock x:Name="LocationText" Style="{StaticResource Label}" Text="Videos" />
                 </StackPanel>
             </Button>
-            <TextBlock x:Name="TitleText" Style="{StaticResource Body}" MaxWidth="600" VerticalAlignment="Center"
+            <TextBlock x:Name="TitleText" Style="{StaticResource Body}" MaxWidth="600" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                        Text="VLC الحلم" />
             <Button x:Name="FullscreenButton" Style="{StaticResource IconButton}"
                     Click="Fullscreen_Click" ToolTipService.ToolTip="Full screen (F11)">
