@@ -155,10 +155,14 @@ public sealed partial class MainWindow
         ApplyView();
     }
 
-    /// <summary>List View: 406px rows with a 32px picture; Grid View: 272x189 cards with a 252x142 picture.</summary>
+    /// <summary>
+    /// List View: 406px rows with a 32px picture; Grid View: 272x189 cards with a 252x142 picture.
+    /// The view button shows the current view (plan 1, note 16).
+    /// </summary>
     private void ApplyView()
     {
         var grid = GridView;
+        ViewIcon.Glyph = grid ? "view.grid" : "view.list";
         MediaGrid.Layout = (Layout)MediaGrid.Resources[grid ? "GridLayout" : "ListLayout"];
         MediaGrid.ItemTemplate = (DataTemplate)MediaGrid.Resources[grid ? "GridItem" : "ListItem"];
     }

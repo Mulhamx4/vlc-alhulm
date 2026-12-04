@@ -203,10 +203,17 @@ public sealed class PlayerEngine : IDisposable
         set { if (_player is not null) _player.Volume = (int)Math.Round(Math.Clamp(value, 0, 1.25) * 100); }
     }
 
+    private bool _mute;
+
+    /// <summary>Kept here: libvlc reports the old state for a moment after a change, and the icon read it back.</summary>
     public bool Mute
     {
-        get => _player?.Mute ?? false;
-        set { if (_player is not null) _player.Mute = value; }
+        get => _mute;
+        set
+        {
+            _mute = value;
+            if (_player is not null) _player.Mute = value;
+        }
     }
 
     private float _rate = 1;

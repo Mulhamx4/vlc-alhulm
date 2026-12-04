@@ -107,6 +107,7 @@ public sealed partial class MainWindow
         if (all || id == "global/interface-language") ApplyLanguage();
         if (all || id == "global/theme") ApplyTheme();
         if (id == "controls/shortcut-style") AddShortcuts();
+        if (id == RailSetting) SetMode(_mode);
         if (all || id == "global/accent-color")
         {
             if (TryParseColor(_settings.String("global/accent-color"), out var accent)) Theme.SetAccent(accent);

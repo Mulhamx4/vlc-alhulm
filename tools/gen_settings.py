@@ -60,6 +60,10 @@ DEFAULTS = {
 # Rows the app adds to a Figma section, first in it: (category, section title) -> rows.
 EXTRA_ROWS = {
     # Plan 1, Y4 (Q6): YouTube's keys by default, VLC's on request.
+    # Plan 1, note 4: the player starts without the sidebar; the app remembers the last choice here.
+    ("interface", "Window"): [
+        {"label": "Show the sidebar in the player", "info": False, "type": "toggle", "value": False},
+    ],
     ("controls", "Keyboard Shortcuts"): [
         {"label": "Shortcut style", "info": False, "type": "dropdown", "value": "YouTube"},
     ],

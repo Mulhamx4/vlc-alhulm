@@ -263,6 +263,14 @@
        "advanced": false,
        "rows": [
         {
+         "label": "Show the sidebar in the player",
+         "info": false,
+         "type": "toggle",
+         "value": false,
+         "id": "interface/show-the-sidebar-in-the-player",
+         "wired": true
+        },
+        {
          "label": "Play video inside main window",
          "info": true,
          "type": "toggle",

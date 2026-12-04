@@ -58,7 +58,9 @@ public sealed partial class MainWindow : Window
     private IReadOnlyList<MediaEntry> _entries = [];
     private List<string> _queue = [];
     private bool _fullscreen;
-    private bool _railShown = true;
+    /// <summary>The player's sidebar (plan 1, note 4): off at first, then the last choice.</summary>
+    private const string RailSetting = "interface/show-the-sidebar-in-the-player";
+    private bool RailShown => _settings.Bool(RailSetting);
     private IReadOnlyList<(string Name, string Path)> _crumbs = [];
 
     /// <summary>
@@ -141,6 +143,7 @@ public sealed partial class MainWindow : Window
         ApplyView();
         LoadBars();
         AddShortcuts();
+        UpdateVolumeIcon();
         ShowSection(Section.Videos);
 
         if (fileToPlay is not null) Play(fileToPlay, QueueOf(fileToPlay));
@@ -463,7 +466,7 @@ public sealed partial class MainWindow : Window
         var hasMedia = _engine.CurrentSource is not null;
 
         SidebarFull.Visibility = !player && !_fullscreen ? Visibility.Visible : Visibility.Collapsed;
-        SidebarRail.Visibility = player && _railShown && !_fullscreen ? Visibility.Visible : Visibility.Collapsed;
+        SidebarRail.Visibility = player && RailShown && !_fullscreen ? Visibility.Visible : Visibility.Collapsed;
         LibraryPage.Visibility = player ? Visibility.Collapsed : Visibility.Visible;
         PlayerPage.Visibility = player ? Visibility.Visible : Visibility.Collapsed;
         BottomBars.Visibility = player ? Visibility.Visible : Visibility.Collapsed;
@@ -508,8 +511,7 @@ public sealed partial class MainWindow : Window
 
     private void SidebarToggle_Click(object sender, RoutedEventArgs e)
     {
-        _railShown = !_railShown;
-        SetMode(_mode);
+        _settings.Set(RailSetting, !RailShown); // ApplySetting shows or hides it
     }
 
     private void ShowLibrary_Click(object sender, RoutedEventArgs e) => SetMode(Mode.Library);
@@ -618,7 +620,17 @@ public sealed partial class MainWindow : Window
     {
         _engine.Volume = value;
         _engine.Mute = false;
-        VolumeIcon.Opacity = 1;
+        UpdateVolumeIcon();
+    }
+
+    /// <summary>
+    /// Plan 1, note 1: a cross when muted or silent, then one, two or three waves (under 34 %, under 67 %,
+    /// above). Unmuting returns to the level before, which mute never changed.
+    /// </summary>
+    private void UpdateVolumeIcon()
+    {
+        var level = Volume.Value;
+        VolumeIcon.Glyph = _engine.Mute || level <= 0 ? "volume.mute" : level < 0.34 ? "volume.low" : level < 0.67 ? "volume.medium" : "volume.high";
     }
 
     private void Mute_Click(object sender, RoutedEventArgs e) => ToggleMute();
@@ -626,7 +638,7 @@ public sealed partial class MainWindow : Window
     private void ToggleMute()
     {
         _engine.Mute = !_engine.Mute;
-        VolumeIcon.Opacity = _engine.Mute ? 0.4 : 1;
+        UpdateVolumeIcon();
     }
 
     private void ChangeVolume(double delta)

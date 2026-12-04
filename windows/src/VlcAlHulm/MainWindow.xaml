@@ -87,7 +87,7 @@
                                 <c:VIcon Glyph="sort" />
                             </Button>
                             <Button x:Name="ViewButton" Style="{StaticResource IconButton}" Padding="0" Click="View_Click" ToolTipService.ToolTip="View options">
-                                <c:VIcon Glyph="view" />
+                                <c:VIcon x:Name="ViewIcon" Glyph="view.grid" />
                             </Button>
                         </StackPanel>
                         <Grid Width="413">

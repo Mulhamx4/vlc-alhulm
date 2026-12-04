@@ -24,12 +24,19 @@ public sealed partial class VolumeBar : Grid
     private readonly RectangleGeometry _clip = new();
     private double _value = 1;
 
+    // Plan 1, note 11 (Figma "audio value" 2245:9805): the level above the wedge while the pointer is on it,
+    // while dragging and on the wheel; gone a second after the pointer leaves.
+    private readonly TextBlock _bubbleText = new() { FontSize = 12 };
+    private readonly Border _bubble;
+    private readonly TranslateTransform _bubbleAt = new();
+    private readonly DispatcherTimer _bubbleTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+
     public event EventHandler<double>? Changed;
 
     public double Value
     {
         get => _value;
-        set { _value = Math.Clamp(value, 0, Max); UpdateClip(); }
+        set { _value = Math.Clamp(value, 0, Max); UpdateClip(); UpdateBubble(); }
     }
 
     public VolumeBar()
@@ -53,7 +60,26 @@ public sealed partial class VolumeBar : Grid
         Children.Add(_track);
         Children.Add(_fill);
 
-        Loaded += (_, _) => { _track.Fill = Theme.Brush(this, "BG.B2.Brush"); Shape(); };
+        _bubble = new Border
+        {
+            Child = _bubbleText,
+            CornerRadius = new CornerRadius(6),
+            Padding = new Thickness(10, 6, 10, 6),
+            Background = new SolidColorBrush(Color.FromArgb(242, 0x0E, 0x0E, 0x0E)),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+            IsHitTestVisible = false,
+            Visibility = Visibility.Collapsed,
+            RenderTransform = _bubbleAt, // above the wedge, outside the bar's own 28px
+        };
+        _bubble.SizeChanged += (_, _) => UpdateBubble();
+        Children.Add(_bubble);
+        _bubbleTimer.Tick += (_, _) => { _bubbleTimer.Stop(); _bubble.Visibility = Visibility.Collapsed; };
+        PointerEntered += (_, _) => ShowBubble();
+        PointerExited += (_, e) => { if (!e.Pointer.IsInContact) _bubbleTimer.Start(); };
+        PointerCaptureLost += (_, _) => _bubbleTimer.Start();
+
+        Loaded += (_, _) => { _track.Fill = Theme.Brush(this, "BG.B2.Brush"); _bubbleText.Foreground = Theme.Brush(this, "FG.A1.Brush"); Shape(); };
         ActualThemeChanged += (_, _) => _track.Fill = Theme.Brush(this, "BG.B2.Brush");
 
         PointerPressed += (_, e) => { CapturePointer(e.Pointer); Set(e); };
@@ -64,6 +90,7 @@ public sealed partial class VolumeBar : Grid
             var step = e.GetCurrentPoint(this).Properties.MouseWheelDelta > 0 ? 0.05 : -0.05;
             Value += step;
             Changed?.Invoke(this, Value);
+            ShowBubble();
             e.Handled = true;
         };
     }
@@ -88,6 +115,23 @@ public sealed partial class VolumeBar : Grid
     }
 
     private void UpdateClip() => _clip.Rect = new Rect(0, 0, Width * (_value / Max), Height);
+
+    private void ShowBubble()
+    {
+        _bubbleTimer.Stop();
+        _bubble.Visibility = Visibility.Visible;
+        UpdateBubble();
+    }
+
+    /// <summary>"80 %", centred over the level's place on the wedge, 6px above it.</summary>
+    private void UpdateBubble()
+    {
+        if (_bubble is null) return;
+        _bubbleText.Text = $"{Math.Round(_value * 100)} %";
+        var x = Width * (_value / Max) - _bubble.ActualWidth / 2;
+        _bubbleAt.X = Math.Clamp(x, -_bubble.ActualWidth / 2, Width - _bubble.ActualWidth / 2);
+        _bubbleAt.Y = -_bubble.ActualHeight - 6;
+    }
 
     private void Set(PointerRoutedEventArgs e)
     {

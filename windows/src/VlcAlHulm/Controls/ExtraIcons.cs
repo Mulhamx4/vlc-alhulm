@@ -74,6 +74,11 @@ internal static class ExtraIcons
         all.TryAdd("watched", [Stroke("M3 12C5 7.75 8.25 5.75 12 5.75S19 7.75 21 12C19 16.25 15.75 18.25 12 18.25S5 16.25 3 12Z"),
                                Stroke("M9.5 12L11.25 13.75L14.75 10.25")]);
         // Grid / List inside the 2..22 safe area, like the Figma set (plan 1, note 13).
+        // Plan 1, note 1: the volume icon's levels, volume.high's speaker with fewer waves, and a cross for mute.
+        const string speaker = "M13 12V5.62954C13 4.88339 12.2124 4.40006 11.5471 4.73796L4.54713 8.29352C4.21146 8.46402 4 8.8086 4 9.1851V12V14.8149C4 15.1914 4.21146 15.536 4.54713 15.7065L11.5471 19.262C12.2124 19.5999 13 19.1166 13 18.3705V12Z";
+        all.TryAdd("volume.mute", [Stroke(speaker), Stroke("M16.5 9.5L21.5 14.5M21.5 9.5L16.5 14.5")]);
+        all.TryAdd("volume.low", [Stroke(speaker), Stroke("M16 11L16 13")]);
+        all.TryAdd("volume.medium", [Stroke(speaker), Stroke("M16 11L16 13"), Stroke("M19 10L19 14")]);
         all.TryAdd("view.grid", [Stroke("M5 3H8A2 2 0 0 1 10 5V8A2 2 0 0 1 8 10H5A2 2 0 0 1 3 8V5A2 2 0 0 1 5 3ZM16 3H19A2 2 0 0 1 21 5V8A2 2 0 0 1 19 10H16A2 2 0 0 1 14 8V5A2 2 0 0 1 16 3ZM5 14H8A2 2 0 0 1 10 16V19A2 2 0 0 1 8 21H5A2 2 0 0 1 3 19V16A2 2 0 0 1 5 14ZM16 14H19A2 2 0 0 1 21 16V19A2 2 0 0 1 19 21H16A2 2 0 0 1 14 19V16A2 2 0 0 1 16 14Z")]);
         all.TryAdd("view.list", [Stroke("M5 4H7A2 2 0 0 1 9 6V8A2 2 0 0 1 7 10H5A2 2 0 0 1 3 8V6A2 2 0 0 1 5 4ZM5 14H7A2 2 0 0 1 9 16V18A2 2 0 0 1 7 20H5A2 2 0 0 1 3 18V16A2 2 0 0 1 5 14ZM12 7H21M12 17H21")]);
         // The small triangle between breadcrumbs (a font glyph before: every icon is now drawn).
