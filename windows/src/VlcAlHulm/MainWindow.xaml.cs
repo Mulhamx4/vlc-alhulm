@@ -633,9 +633,11 @@ public sealed partial class MainWindow : Window
     /// </summary>
     private void UpdateVolumeIcon()
     {
-        var level = Volume.Value;
-        VolumeIcon.Glyph = _engine.Mute || level <= 0 ? "volume.mute" : level < 0.34 ? "volume.low" : level < 0.67 ? "volume.medium" : "volume.high";
+        VolumeIcon.Glyph = VolumeGlyph;
     }
+
+    private string VolumeGlyph => _engine.Mute || Volume.Value <= 0 ? "volume.mute"
+        : Volume.Value < 0.34 ? "volume.low" : Volume.Value < 0.67 ? "volume.medium" : "volume.high";
 
     private void Mute_Click(object sender, RoutedEventArgs e) => ToggleMute();
 
@@ -821,7 +823,15 @@ public sealed partial class MainWindow : Window
             {
                 var (chord, index) = (command.Keys[i], i);
                 if (chord.BySystem) continue;
-                Action run = command.RunKey is { } runKey ? () => runKey(index) : command.Run;
+                Action act = command.RunKey is { } runKey ? () => runKey(index) : command.Run;
+                var shows = command.Shows;
+                // Plan 1 note 12: the command's feedback over the video, from the state before it ran.
+                Action run = shows is null ? act : () =>
+                {
+                    var before = _engine.State;
+                    act();
+                    ShowFeedback(shows(before, index));
+                };
                 if (chord is { Key: VirtualKey.Space, Modifiers: VirtualKeyModifiers.None }) _spaceAction = run;
                 else Add(chord.Key, run, chord.Modifiers);
             }

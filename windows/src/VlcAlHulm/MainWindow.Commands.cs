@@ -43,6 +43,10 @@ public sealed partial class MainWindow
         KeyChord[] Vlc(params KeyChord[] keys) => yt ? [] : keys;
         KeyChord[] Yt(params KeyChord[] keys) => yt ? keys : [];
         KeyChord[] Both(params KeyChord[] keys) => keys;
+        // What the skips show: the arrow and the amount ("+10", "-1:00").
+        Func<PlaybackState, int, Feedback?> Skipped(string setting, double fallback, int sign) => (_, _) => SkipShown(sign * SkipAmount(setting, fallback));
+        Func<PlaybackState, int, Feedback?> SecondsShown(int seconds) => (_, _) => SkipShown(TimeSpan.FromSeconds(seconds));
+        Func<PlaybackState, int, Feedback?> Icon(string glyph) => (_, _) => new Feedback(glyph);
 
         return
         [
@@ -55,47 +59,50 @@ public sealed partial class MainWindow
             }, Both(K(VirtualKey.Escape))),
             new("hide-ui", "Hide / show interface", "Basic", ToggleHideUi, Both(K(Backslash, Ctrl))),
 
-            new("play-pause", "Play / pause", "Playback", () => _engine.PlayPause(), yt ? [K(VirtualKey.Space), K(VirtualKey.K)] : [K(VirtualKey.Space)]),
-            new("stop", "Stop playback", "Playback", () => _engine.Stop(), Both(K(VirtualKey.S))),
-            new("next", "Next item", "Playback", () => PlayNeighbour(+1), yt ? [K(VirtualKey.N, Shift)] : [K(VirtualKey.N), K(Period, Shift)]),
-            new("previous", "Previous item", "Playback", () => PlayNeighbour(-1), yt ? [K(VirtualKey.P, Shift)] : [K(VirtualKey.P), K(Comma, Shift)]),
+            new("play-pause", "Play / pause", "Playback", () => _engine.PlayPause(), yt ? [K(VirtualKey.Space), K(VirtualKey.K)] : [K(VirtualKey.Space)])
+            {
+                Shows = (before, _) => new Feedback(before == PlaybackState.Playing ? "pause" : "play"),
+            },
+            new("stop", "Stop playback", "Playback", () => _engine.Stop(), Both(K(VirtualKey.S))) { Shows = Icon("stop") },
+            new("next", "Next item", "Playback", () => PlayNeighbour(+1), yt ? [K(VirtualKey.N, Shift)] : [K(VirtualKey.N), K(Period, Shift)]) { Shows = Icon("next") },
+            new("previous", "Previous item", "Playback", () => PlayNeighbour(-1), yt ? [K(VirtualKey.P, Shift)] : [K(VirtualKey.P), K(Comma, Shift)]) { Shows = Icon("previous") },
             new("frame.next", "Next frame", "Playback", () => _engine.StepFrame(+1), Both(K(Period))),
             new("frame.previous", "Previous frame", "Playback", () => _engine.StepFrame(-1), Both(K(Comma))),
-            new("skip.back.short", "Short skip back", "Playback", Skip("controls/short-skip", 10, -1), Vlc(K(VirtualKey.Left))),
-            new("skip.forward.short", "Short skip forward", "Playback", Skip("controls/short-skip", 10, +1), Vlc(K(VirtualKey.Right))),
-            new("skip.back.very-short", "Very short skip back", "Playback", Skip("controls/very-short-skip", 3, -1), Both(K(VirtualKey.Left, Shift))),
-            new("skip.forward.very-short", "Very short skip forward", "Playback", Skip("controls/very-short-skip", 3, +1), Both(K(VirtualKey.Right, Shift))),
-            new("skip.back.medium", "Medium skip back", "Playback", Skip("controls/medium-skip", 60, -1), Both(K(VirtualKey.Left, Alt))),
-            new("skip.forward.medium", "Medium skip forward", "Playback", Skip("controls/medium-skip", 60, +1), Both(K(VirtualKey.Right, Alt))),
-            new("skip.back.long", "Long skip back", "Playback", Skip("controls/long-skip", 300, -1), Vlc(K(VirtualKey.Left, Ctrl))),
-            new("skip.forward.long", "Long skip forward", "Playback", Skip("controls/long-skip", 300, +1), Vlc(K(VirtualKey.Right, Ctrl))),
-            new("backward5", "Backward 5 seconds", "Playback", Seconds(-5), Yt(K(VirtualKey.Left))),
-            new("forward5", "Forward 5 seconds", "Playback", Seconds(5), Yt(K(VirtualKey.Right))),
-            new("backward10", "Backward 10 seconds", "Playback", Seconds(-10), Yt(K(VirtualKey.J))),
-            new("forward10", "Forward 10 seconds", "Playback", Seconds(10), Yt(K(VirtualKey.L))),
-            new("backward15", "Backward 15 seconds", "Playback", Seconds(-15)),
-            new("forward15", "Forward 15 seconds", "Playback", Seconds(15)),
-            new("chapter.previous", "Previous chapter", "Playback", () => JumpChapter(-1), Yt(K(VirtualKey.Left, Ctrl))),
-            new("chapter.next", "Next chapter", "Playback", () => JumpChapter(+1), Yt(K(VirtualKey.Right, Ctrl))),
-            new("speed.down", "Slower", "Playback", () => StepSpeed(-1), Yt(K(Comma, Shift))),
-            new("speed.up", "Faster", "Playback", () => StepSpeed(+1), Yt(K(Period, Shift))),
+            new("skip.back.short", "Short skip back", "Playback", Skip("controls/short-skip", 10, -1), Vlc(K(VirtualKey.Left))) { Shows = Skipped("controls/short-skip", 10, -1) },
+            new("skip.forward.short", "Short skip forward", "Playback", Skip("controls/short-skip", 10, +1), Vlc(K(VirtualKey.Right))) { Shows = Skipped("controls/short-skip", 10, +1) },
+            new("skip.back.very-short", "Very short skip back", "Playback", Skip("controls/very-short-skip", 3, -1), Both(K(VirtualKey.Left, Shift))) { Shows = Skipped("controls/very-short-skip", 3, -1) },
+            new("skip.forward.very-short", "Very short skip forward", "Playback", Skip("controls/very-short-skip", 3, +1), Both(K(VirtualKey.Right, Shift))) { Shows = Skipped("controls/very-short-skip", 3, +1) },
+            new("skip.back.medium", "Medium skip back", "Playback", Skip("controls/medium-skip", 60, -1), Both(K(VirtualKey.Left, Alt))) { Shows = Skipped("controls/medium-skip", 60, -1) },
+            new("skip.forward.medium", "Medium skip forward", "Playback", Skip("controls/medium-skip", 60, +1), Both(K(VirtualKey.Right, Alt))) { Shows = Skipped("controls/medium-skip", 60, +1) },
+            new("skip.back.long", "Long skip back", "Playback", Skip("controls/long-skip", 300, -1), Vlc(K(VirtualKey.Left, Ctrl))) { Shows = Skipped("controls/long-skip", 300, -1) },
+            new("skip.forward.long", "Long skip forward", "Playback", Skip("controls/long-skip", 300, +1), Vlc(K(VirtualKey.Right, Ctrl))) { Shows = Skipped("controls/long-skip", 300, +1) },
+            new("backward5", "Backward 5 seconds", "Playback", Seconds(-5), Yt(K(VirtualKey.Left))) { Shows = SecondsShown(-5) },
+            new("forward5", "Forward 5 seconds", "Playback", Seconds(5), Yt(K(VirtualKey.Right))) { Shows = SecondsShown(5) },
+            new("backward10", "Backward 10 seconds", "Playback", Seconds(-10), Yt(K(VirtualKey.J))) { Shows = SecondsShown(-10) },
+            new("forward10", "Forward 10 seconds", "Playback", Seconds(10), Yt(K(VirtualKey.L))) { Shows = SecondsShown(10) },
+            new("backward15", "Backward 15 seconds", "Playback", Seconds(-15)) { Shows = SecondsShown(-15) },
+            new("forward15", "Forward 15 seconds", "Playback", Seconds(15)) { Shows = SecondsShown(15) },
+            new("chapter.previous", "Previous chapter", "Playback", () => JumpChapter(-1), Yt(K(VirtualKey.Left, Ctrl))) { Shows = (_, _) => ChapterShown(-1) },
+            new("chapter.next", "Next chapter", "Playback", () => JumpChapter(+1), Yt(K(VirtualKey.Right, Ctrl))) { Shows = (_, _) => ChapterShown(+1) },
+            new("speed.down", "Slower", "Playback", () => StepSpeed(-1), Yt(K(Comma, Shift))) { Shows = (_, _) => SpeedShown() },
+            new("speed.up", "Faster", "Playback", () => StepSpeed(+1), Yt(K(Period, Shift))) { Shows = (_, _) => SpeedShown() },
             new("seek.percent", "Jump to 0% … 90%", "Playback", () => { },
-                Yt([.. Enumerable.Range(0, 10).Select(n => K(VirtualKey.Number0 + n))])) { RunKey = n => _engine.Seek(n / 10.0) },
+                Yt([.. Enumerable.Range(0, 10).Select(n => K(VirtualKey.Number0 + n))])) { RunKey = n => _engine.Seek(n / 10.0), Shows = (_, n) => new Feedback("seekbar", $"{n * 10}%") },
             new("replay", "Replay", "Playback", () =>
             {
                 if (_engine.State is PlaybackState.Ended or PlaybackState.Idle) { _engine.PlayPause(); return; }
                 _engine.SeekTo(0);
                 if (_engine.State == PlaybackState.Paused) _engine.PlayPause();
-            }),
-            new("shuffle", "Shuffle", "Playback", ToggleShuffle),
+            }) { Shows = Icon("replay") },
+            new("shuffle", "Shuffle", "Playback", ToggleShuffle) { Shows = (_, _) => new Feedback("shuffle.right", Loc.T(_shuffle ? "On" : "Off")) },
 
-            new("volume.up", "Volume up", "Audio", () => ChangeVolume(0.05), Both(K(VirtualKey.Up))),
-            new("volume.down", "Volume down", "Audio", () => ChangeVolume(-0.05), Both(K(VirtualKey.Down))),
-            new("mute", "Mute", "Audio", ToggleMute, Both(K(VirtualKey.M))),
-            new("audio-track", "Cycle audio track", "Audio", () => CycleTrack(subtitles: false), Both(K(VirtualKey.B))),
+            new("volume.up", "Volume up", "Audio", () => ChangeVolume(0.05), Both(K(VirtualKey.Up))) { Shows = (_, _) => VolumeShown() },
+            new("volume.down", "Volume down", "Audio", () => ChangeVolume(-0.05), Both(K(VirtualKey.Down))) { Shows = (_, _) => VolumeShown() },
+            new("mute", "Mute", "Audio", ToggleMute, Both(K(VirtualKey.M))) { Shows = (_, _) => _engine.Mute ? new Feedback("volume.mute") : VolumeShown() },
+            new("audio-track", "Cycle audio track", "Audio", () => CycleTrack(subtitles: false), Both(K(VirtualKey.B))) { Shows = (_, _) => _trackShown is { } name ? new Feedback("audio", name) : null },
 
-            new("subtitle-track", "Cycle subtitle track", "Subtitles", () => CycleTrack(subtitles: true), Both(K(VirtualKey.V))),
-            new("subtitles", "Subtitles on / off", "Subtitles", ToggleSubtitles, Yt(K(VirtualKey.C))),
+            new("subtitle-track", "Cycle subtitle track", "Subtitles", () => CycleTrack(subtitles: true), Both(K(VirtualKey.V))) { Shows = (_, _) => _trackShown is { } name ? new Feedback("captions", name) : null },
+            new("subtitles", "Subtitles on / off", "Subtitles", ToggleSubtitles, Yt(K(VirtualKey.C))) { Shows = (_, _) => _trackShown is { } name ? new Feedback("captions", name) : null },
 
             new("open.file", "Open file(s)", "Open Media", () => _ = PickAndPlayAsync(), Both(K(VirtualKey.O, Ctrl))),
             new("open.folder", "Open folder", "Open Media", () => _ = OpenFolderAsync(), Both(K(VirtualKey.F, Ctrl))),
@@ -106,7 +113,7 @@ public sealed partial class MainWindow
             new("queue", "Show / hide queue", "Interface", () => TogglePanel(PanelKind.Queue, "queue"), Both(K(VirtualKey.Q))),
             // YouTube's T is its theatre mode; here it gives the video the sidebar's room.
             new("sidebar", "Show / hide sidebar", "Interface", () => SidebarToggle_Click(this, new RoutedEventArgs()), yt ? [K(VirtualKey.T)] : [K(VirtualKey.L)]),
-            new("snapshot", "Take a snapshot", "Interface", () => _ = SnapshotAsync(), Both(K(VirtualKey.S, Shift))),
+            new("snapshot", "Take a snapshot", "Interface", () => _ = SnapshotAsync(), Both(K(VirtualKey.S, Shift))) { Shows = Icon("snapshot") },
             new("pip", "Picture in picture", "Interface", TogglePictureInPicture, Yt(K(VirtualKey.I))),
             new("home", "Go home", "Interface", () => { ShowSection(Section.Home); SetMode(Mode.Library); }),
             new("shortcuts", "Keyboard shortcuts", "Interface", () => _ = ShowShortcutsAsync(), Yt(K(Slash, Shift))),
@@ -121,6 +128,7 @@ public sealed partial class MainWindow
     private void JumpChapter(int direction)
     {
         var chapters = _engine.Chapters;
+        _chapterShown = null;
         if (chapters.Count < 2)
         {
             _engine.SkipBy(direction * SkipAmount("controls/long-skip", 300));
@@ -130,8 +138,30 @@ public sealed partial class MainWindow
         var target = direction > 0
             ? chapters.Select(c => c.Start).FirstOrDefault(start => start > now + 500, -1)
             : chapters.Select(c => c.Start).LastOrDefault(start => start < now - 3000, 0);
-        if (target >= 0) _engine.SeekTo(target);
+        if (target < 0) return;
+        _engine.SeekTo(target);
+        var index = chapters.ToList().FindIndex(c => c.Start == target);
+        _chapterShown = string.IsNullOrWhiteSpace(chapters[index].Name) ? $"{index + 1}" : chapters[index].Name;
     }
+
+    private string? _chapterShown; // the chapter JumpChapter went to, for its feedback
+
+    /// <summary>The chapter gone to, or the long skip it fell back to without chapters.</summary>
+    private Feedback ChapterShown(int direction) =>
+        _chapterShown is { } name ? new Feedback("chapters", name) : SkipShown(direction * SkipAmount("controls/long-skip", 300));
+
+    /// <summary>"+10", "-1:00", "+5:00" with the skip arrow.</summary>
+    private static Feedback SkipShown(TimeSpan amount)
+    {
+        var size = amount.Duration();
+        var text = size.TotalSeconds < 60 ? $"{size.TotalSeconds:0}" : size.ToString(size.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss");
+        return new Feedback(amount < TimeSpan.Zero ? "backward-10-sec" : "forward-10-sec", (amount < TimeSpan.Zero ? "-" : "+") + text);
+    }
+
+    private Feedback SpeedShown() => new("speed", $"{_engine.Rate:0.##}×");
+
+    /// <summary>The volume's icon, a bar for the level and "80%".</summary>
+    private Feedback VolumeShown() => new(VolumeGlyph, $"{Math.Round(Volume.Value * 100)}%", Volume.Value / VolumeBar.Max);
 
     private static readonly double[] Speeds = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
@@ -148,16 +178,20 @@ public sealed partial class MainWindow
     /// <summary>Subtitles off, or back to the track that was on (the first one if none was).</summary>
     private void ToggleSubtitles()
     {
+        _trackShown = null;
         if (_engine.SubtitleTrack >= 0)
         {
             _subtitlesOff = _engine.SubtitleTrack;
             _engine.SetSubtitleTrack(-1);
+            _trackShown = Loc.T("Off");
         }
         else
         {
             var tracks = _engine.SubtitleTracks.Where(t => t.Id >= 0).ToList();
             if (tracks.Count == 0) return;
-            _engine.SetSubtitleTrack(tracks.Any(t => t.Id == _subtitlesOff) ? _subtitlesOff : tracks[0].Id);
+            var track = tracks.FirstOrDefault(t => t.Id == _subtitlesOff) ?? tracks[0];
+            _engine.SetSubtitleTrack(track.Id);
+            _trackShown = track.Name;
         }
         if (_panelKind == PanelKind.Tracks) _panel?.Refresh();
     }

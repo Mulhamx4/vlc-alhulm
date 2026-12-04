@@ -1,3 +1,4 @@
+using VlcAlHulm.Engine;
 using Windows.System;
 
 namespace VlcAlHulm.Player;
@@ -41,6 +42,12 @@ public readonly record struct KeyChord(VirtualKey Key, VirtualKeyModifiers Modif
 }
 
 /// <summary>
+/// What a command shows over the video once it ran (plan 1 note 12, plan 4 U12): an icon, then a short
+/// value or name ("+10", "1.5×", "Arabic"), and a thin bar for a level (0..1, the volume).
+/// </summary>
+public readonly record struct Feedback(string Glyph, string? Text = null, double? Bar = null);
+
+/// <summary>
 /// One thing the player does (plan 1, F0.1). The key bindings, the Keyboard Shortcuts dialog, the
 /// onboarding's shortcut list, the menus' shortcut captions and the customizable bar items all read it
 /// from <c>MainWindow.Commands</c>, so a command and its keys are written once.
@@ -57,6 +64,12 @@ public sealed record PlayerCommand(string Id, string Name, string Section, Actio
     /// index instead of <see cref="Run"/>.
     /// </summary>
     public Action<int>? RunKey { get; init; }
+
+    /// <summary>
+    /// Its on-screen feedback, from the state before it ran (play / pause shows what it turned into)
+    /// and the index of the key pressed; none for commands that open a window or a panel.
+    /// </summary>
+    public Func<PlaybackState, int, Feedback?>? Shows { get; init; }
 
     /// <summary>The caption menus show: the main key.</summary>
     public string? MainKey => Keys.Length > 0 ? Keys[0].ToString() : null;

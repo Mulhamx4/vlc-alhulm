@@ -269,6 +269,12 @@
                 </Canvas>
             </Border>
 
+            <!-- Plan 1 note 12: what a key just did, over the video. Left to right in both languages,
+                 so the corner setting names the physical corner. -->
+            <Grid x:Name="OsdLayer" Grid.Column="1" FlowDirection="LeftToRight" IsHitTestVisible="False">
+                <c:Osd x:Name="OsdPill" Margin="16" HorizontalAlignment="Right" VerticalAlignment="Top" />
+            </Grid>
+
             <!-- The library beside the player (Figma 4778:25123 "Frame 20"): opened from the rail, 377 wide,
                  #0E0E0E at 95%, 20px padding; the same folder, order and search as the library page. -->
             <Grid x:Name="RailLibrary" Grid.Column="1" Width="377" HorizontalAlignment="Left" Padding="20,20,20,0"

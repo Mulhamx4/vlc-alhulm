@@ -833,5 +833,10 @@
   "Back / Forward 5 Seconds": "رجوع / تقديم 5 ثوانٍ",
   "Back / Forward 10 Seconds": "رجوع / تقديم 10 ثوانٍ",
   "Slower / Faster": "أبطأ / أسرع",
-  "Subtitles On / Off": "الترجمة تشغيل / إيقاف"
+  "Subtitles On / Off": "الترجمة تشغيل / إيقاف",
+  "Feedback position": "مكان رد الفعل",
+  "Top right": "أعلى اليمين",
+  "Top left": "أعلى اليسار",
+  "Bottom right": "أسفل اليمين",
+  "Bottom left": "أسفل اليسار"
 }

@@ -55,6 +55,8 @@ DEFAULTS = {
     "video/contrast": 0.5,
     "video/saturation": 0.5,
     "video/gamma": 0.5,
+    # Plan 1, note 12: the slider runs 0.5 s to 5 s; one second to start.
+    "subtitles/show-feedback-for": 1 / 9,
 }
 
 # Rows the app adds to a Figma section, first in it: (category, section title) -> rows.
@@ -68,6 +70,10 @@ EXTRA_ROWS = {
     ("interface", "Skin"): [
         {"label": "Arabic font", "info": False, "type": "dropdown", "value": "IBM Plex Sans Arabic"},
     ],
+    # Plan 1, note 12: which corner the pill over the video uses.
+    ("subtitles", "On-Screen Messages"): [
+        {"label": "Feedback position", "info": False, "type": "dropdown", "value": "Top right"},
+    ],
     ("controls", "Keyboard Shortcuts"): [
         {"label": "Shortcut style", "info": False, "type": "dropdown", "value": "YouTube"},
     ],
@@ -75,6 +81,7 @@ EXTRA_ROWS = {
 
 OPTIONS = {
     "controls/shortcut-style": ["YouTube", "VLC"],
+    "subtitles/feedback-position": ["Top right", "Top left", "Bottom right", "Bottom left"],
     "interface/arabic-font": ["IBM Plex Sans Arabic", "Noto Sans Arabic", "Readex Pro"],
     "global/interface-language": ["English", "العربية"],
     "global/log-details": ["Errors only", "Errors and warnings", "Everything (debug)"],

@@ -2056,24 +2056,38 @@
        "advanced": false,
        "rows": [
         {
+         "label": "Feedback position",
+         "info": false,
+         "type": "dropdown",
+         "value": "Top right",
+         "id": "subtitles/feedback-position",
+         "options": [
+          "Top right",
+          "Top left",
+          "Bottom right",
+          "Bottom left"
+         ],
+         "wired": true
+        },
+        {
          "label": "Show feedback for shortcuts",
          "info": true,
          "type": "toggle",
          "value": true,
          "id": "subtitles/show-feedback-for-shortcuts",
-         "wired": false
+         "wired": true
         },
         {
          "label": "Show feedback for",
          "info": false,
          "type": "slider",
-         "value": 0.5,
+         "value": 0.1111111111111111,
          "ticks": [
           "0.5 s",
           "5 s"
          ],
          "id": "subtitles/show-feedback-for",
-         "wired": false
+         "wired": true
         },
         {
          "label": "Show filename when a video starts",

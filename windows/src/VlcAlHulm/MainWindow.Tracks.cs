@@ -209,13 +209,17 @@ public sealed partial class MainWindow
     /// V / B: the next subtitle track (round through "None") or the next audio track. The setting is
     /// libvlc's; the open Tracks panel is redrawn to show it.
     /// </summary>
+    private string? _trackShown; // the track a key just chose, for its feedback
+
     private void CycleTrack(bool subtitles)
     {
         var tracks = (subtitles ? _engine.SubtitleTracks : _engine.AudioTracks)
             .Where(t => subtitles || t.Id >= 0).ToList();
+        _trackShown = null;
         if (tracks.Count < 2) return;
         var current = subtitles ? _engine.SubtitleTrack : _engine.AudioTrack;
         var next = tracks[(tracks.FindIndex(t => t.Id == current) + 1) % tracks.Count];
+        _trackShown = next.Id < 0 ? Loc.T("Off") : next.Name;
         if (subtitles) _engine.SetSubtitleTrack(next.Id);
         else _engine.SetAudioTrack(next.Id);
         if (_panelKind == PanelKind.Tracks) _panel?.Refresh();

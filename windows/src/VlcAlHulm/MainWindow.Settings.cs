@@ -309,8 +309,17 @@ public sealed partial class MainWindow
         if (point.MouseWheelDelta == 0) return;
         var action = _settings.String(point.IsHorizontalMouseWheel ? "controls/horizontal-scroll" : "controls/scroll-wheel");
         var up = point.MouseWheelDelta > 0;
-        if (action == "Volume") ChangeVolume(up ? 0.05 : -0.05);
-        else if (action == "Seek") _engine.SkipBy(up ? SkipAmount("controls/short-skip", 10) : -SkipAmount("controls/short-skip", 10));
+        if (action == "Volume")
+        {
+            ChangeVolume(up ? 0.05 : -0.05);
+            ShowFeedback(VolumeShown());
+        }
+        else if (action == "Seek")
+        {
+            var amount = up ? SkipAmount("controls/short-skip", 10) : -SkipAmount("controls/short-skip", 10);
+            _engine.SkipBy(amount);
+            ShowFeedback(SkipShown(amount));
+        }
         else return;
         e.Handled = true;
     }
