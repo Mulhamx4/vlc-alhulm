@@ -1,0 +1,7 @@
+QuranSurah1.ttf: "Quran Surah 1" 1.00 and QuranSurah2.ttf: "Quran Surah 2" 1.00
+Copyright (c) elharrak fonts (https://www.elharrakfonts.com/), 2021. All Rights Reserved.
+
+Included with the permission of the project owner, who confirmed on 2026-12-05 that their licence for these fonts allows publishing them in this repository and shipping them with the app.
+They are not under the SIL Open Font License; see ../OFL.txt for the other fonts.
+
+Each font draws a whole surah name for one character; the map is in docs/plans/07-quran.md.
