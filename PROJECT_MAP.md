@@ -1,6 +1,6 @@
 # PROJECT_MAP — VLC الحلم
 
-Last updated: 2026-12-04 · Mode of last change: PLAN (plans revision 3 in `docs/plans/`, seven plans, all questions answered, awaiting approval)
+Last updated: 2026-12-04 · Mode of last change: EXECUTE (plans approved; W0 baseline measured, see `docs/PERFORMANCE.md`)
 
 This file describes the project **as it actually is**, not as intended. If code exists but
 isn't connected, it belongs in [ORPHANS_AND_PENDING] until it is connected and verified.
@@ -20,13 +20,14 @@ small changes (all libvlc calls live in `Engine/PlayerEngine.cs`, see `docs/UPDA
 | LibVLCSharp.WinUI | 3.10.2 | VideoView + .NET binding of libvlc | ✅ plays 2026-12-03 |
 | VideoLAN.LibVLC.Windows | 3.0.24 | the VLC engine (libvlc 3) | ✅ plays 2026-12-03 |
 | Python 3 (tools only) | any 3.x | `tools/gen_*.py` regenerate icons, theme tokens, settings from `design/` | ✅ |
+| PowerShell 7.4+ and ffmpeg (tools only) | pwsh 7.4+, any ffmpeg with libx264 / libx265 | `tools/perf.ps1` measures the app; ffmpeg makes its test media once | ✅ ran 2026-12-04 |
 
 Runtime: Windows 10 19041+ / Windows 11, x64. Build: `dotnet build windows/src/VlcAlHulm`.
 
 ## [SYSTEM_FLOW]
 
 ```
-1. Launch                     → library page, Home section (recent media, or welcome text when empty)
+1. Launch                     → library page, Videos section (the library folder; a message when it is empty or missing)
 2. Sidebar section            → Videos / Music: folders of the user library, crumbs, back/forward
                                 Playlists: "Create playlist" row + saved playlists
                                 Recent: last 100 played; Network: hint + open-stream button
@@ -47,7 +48,7 @@ Errors: unreadable file or stream → message dialog; unsaved stores never stop 
 
 ```
 windows/src/VlcAlHulm/
-  App.xaml(.cs)             — starts the window, single instance
+  App.xaml(.cs)             — starts the window (a file on the command line plays at once); no single-instance check
   MainWindow.xaml(.cs)      — layout, library sections, navigation, playback wiring, shortcuts
   MainWindow.Menus.cs       — ··· menu, right-click menu of the video, open folder/disc
   MainWindow.Panels.cs      — player panels (tracks, playback, queue, bookmarks, chapters)
@@ -62,6 +63,7 @@ windows/src/VlcAlHulm/
   MainWindow.Onboarding.cs  — first run: welcome + media folder, theme + accent over a picture of the player, basic shortcuts
   Player/BarLayout.cs       — the bar layout: three ordered lists of item ids, parse / move / insert / remove
   Engine/PlayerEngine.cs    — the only file that calls libvlc
+  Perf.cs                   — timing marks for tools/perf.ps1, written only when VLCALHULM_PERF_LOG is set
   Library/                  — Library (folders), RecentStore, PlaylistStore, ProgressStore, ExternalTrackStore
   Settings/                 — SettingsStore, SettingsView, SettingControls (Ui helpers)
   Player/PlayerPanel.cs     — the 400px panels over the video
@@ -72,7 +74,7 @@ windows/src/VlcAlHulm/
   Generated/IconData.g.cs   — Figma icons as vector paths (tools/gen_icons.py)
   Assets/settings.json      — settings schema (tools/gen_settings.py)
 design/figma/               — exported Figma nodes (JSON) used as the source for layouts
-tools/                      — generators for icons, tokens, settings
+tools/                      — generators for icons, tokens, settings; perf.ps1 (performance baseline, docs/PERFORMANCE.md)
 ```
 
 **Data model** (all in `%LocalAppData%\VlcAlHulm\`):
@@ -110,6 +112,7 @@ Verify = run the app and drive it through UI Automation / real clicks, with scre
 | GOAL-19 | Inter is shipped with the app (Assets/Fonts/Inter.ttf, Inter 4.001 variable, OFL.txt beside it) and used for all UI text, stock menus/tooltips/dialogs included; Segoe UI fills in Arabic, which Inter lacks | manual 2026-12-04: the running app holds the bundled Inter.ttf open (file released when the app closes); Welcome screen renders in Inter | verified |
 | GOAL-20 | Settings › Playback › "Continue where you left off" acts when a file with saved progress opens: Ask shows the "You’ve watched till hh:mm:ss already · Continue Watching" pill (Figma 2107:5627, 52px, bottom of the video, leaves after 10 s / on click / on leaving the player) and the button jumps there; Always jumps there by itself; Never does neither | manual 2026-12-04 (UIA): Ask — pill, clicking it jumps to 0:56 (saved 0:54); Always — opens at 0:57, no pill; Never — 0:03, no pill; play 19 s, close normally, reopen — pill says 00:00:19; Arabic pill reads RTL | verified |
 | GOAL-21 | In the player, a rail section opens the library beside it (Figma 4778:25123 "Frame 20": 377px, #0E0E0E 95%): back/forward, the last two crumbs after "...", more, "Open in library", item count, sort, search, Add, and the folder's rows (thumbnail, watched bar, playing colour). It is the library page's own state; the same section again, a tap on the video, or leaving the player closes it | manual 2026-12-04 (UIA + screenshots): Videos opens it (2 items), NVIDIA → crumbs "Videos ▸ NVIDIA", Back returns, Videos again closes, Recent switches, Open in library goes to the page; two deep shows "... ▸ NVIDIA ▸ Call of D…"; search → "No results."; Arabic: panel on the right beside the rail, mirrored, separators point left | verified |
+| W-0 | `docs/PERFORMANCE.md` holds a baseline for start-up, open-to-video, memory, CPU / GPU decode, thumbnails, scrolling and size, produced by `tools/perf.ps1` on a Release build; the user's data folder is restored after every run | `pwsh tools\perf.ps1` 2026-12-04: full run, exit 0, 166 s; `%LocalAppData%\VlcAlHulm` back with its own files and no `perf-run` marker after each of 8 runs (3 of them failed midway) | verified — cold start not measured (needs a reboot); scrolling measured as the app's frame intervals after 20 scroll-bar jumps, not with PresentMon (not installed) |
 
 ## [ORPHANS_AND_PENDING]
 
@@ -133,4 +136,12 @@ Verify = run the app and drive it through UI Automation / real clicks, with scre
             - Bar / rail icons stay highlighted after use (focus ring or stuck pointer-over state suspected).
             Both are RESCUE items in docs/plans/01-feedback.md (#8, #7). Ctrl+Q quitting is against Windows
             convention (#20). The other 18 notes are feature requests, planned in the same file.
+2026-12-04  Found by the W0 baseline (docs/PERFORMANCE.md), reproduced, not fixed:
+            - Rows of videos Windows has no thumbnail for yet never get one: all rows on screen ask at once
+              (104), none of StorageFile.GetThumbnailAsync completes in 30 s, again in a new launch. Windows can
+              make them (IShellItemImageFactory gives a picture for the same files). Planned fix: W4.
+            - Clicking a library row reaches the first picture after 2.4 s; libvlc starts only at +2.1 s, when
+              VideoView.Initialized arrives. Planned fix: W3.
+            - Windows makes no thumbnails for files under AppData (WTS_E_FAILEDEXTRACTION): the perf media lives
+              in %USERPROFILE%\VlcAlHulm-perf.
 ```

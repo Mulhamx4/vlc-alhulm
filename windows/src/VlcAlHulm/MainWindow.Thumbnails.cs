@@ -53,6 +53,7 @@ public sealed partial class MainWindow
     private async Task LoadThumbnailAsync(Button button, Image thumb, MediaEntry entry, uint size)
     {
         ImageSource? source = null;
+        Perf.Mark("thumb-start");
         try
         {
             var file = await StorageFile.GetFileFromPathAsync(entry.Path);
@@ -70,6 +71,7 @@ public sealed partial class MainWindow
         {
             // No thumbnail: the row keeps its icon.
         }
+        Perf.Mark("thumb", source is null ? 0 : 1);
         _thumbnails[ThumbKey(entry.Path, size)] = source;
         // The row may have been recycled for another item while this loaded.
         if (ReferenceEquals(button.Tag, entry)) thumb.Source = source;

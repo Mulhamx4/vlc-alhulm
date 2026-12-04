@@ -102,6 +102,7 @@ public sealed partial class MainWindow : Window
         SizeToScreen();
         Root.ActualThemeChanged += (_, _) => OnThemeChanged();
         Root.Loaded += (_, _) => { StyleCaptionButtons(); UpdateTitleBarRegions(); NameIconButtons(Root); };
+        if (Perf.Enabled) WatchFrames();
         TitleBar.SizeChanged += (_, _) => UpdateTitleBarRegions();
         AppWindow.Changed += (_, e) => { if (e.DidSizeChange || e.DidPresenterChange) UpdateTitleBarRegions(); };
 
@@ -253,6 +254,21 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    /// <summary>tools/perf.ps1: the first frame drawn, and with VLCALHULM_PERF_FRAMES every frame interval.</summary>
+    private void WatchFrames()
+    {
+        var last = 0L;
+        void OnRendering(object? sender, object e)
+        {
+            var now = System.Diagnostics.Stopwatch.GetTimestamp();
+            if (last == 0) Perf.Mark("first-frame");
+            else Perf.Mark("frame", System.Diagnostics.Stopwatch.GetElapsedTime(last, now).TotalMilliseconds);
+            last = now;
+            if (!Perf.Frames) Microsoft.UI.Xaml.Media.CompositionTarget.Rendering -= OnRendering;
+        }
+        Root.Loaded += (_, _) => Microsoft.UI.Xaml.Media.CompositionTarget.Rendering += OnRendering;
+    }
+
     // ───────────────────────────── Library ─────────────────────────────
 
     private void ShowSection(Section section)
@@ -306,7 +322,9 @@ public sealed partial class MainWindow : Window
             return;
         }
         _folder = folder;
+        Perf.Mark("list-start");
         _entries = Library.Library.List(folder, _kind);
+        Perf.Mark("list", _entries.Count);
         var rootName = _kind == MediaKind.Music ? "Music" : "Videos";
         SetCrumbs(Library.Library.Crumbs(folder, _kind, rootName));
         ApplyFilter(Directory.Exists(folder) ? "This folder has no media yet." : "This library folder doesn't exist.");

@@ -1,0 +1,84 @@
+{
+  "MemoryEmpty": {
+    "WorkingMB": 161.3125,
+    "PrivateMB": 111.0390625
+  },
+  "StartupFirstMs": 829.4,
+  "StartupMedianMs": 829.4,
+  "StartupAllMs": [
+    829.4,
+    828.8,
+    832.4,
+    859.1,
+    819.9
+  ],
+  "StartupFolderMs": 1053.5,
+  "FolderListMs": 16.200000000000045,
+  "FolderItems": 1000.0,
+  "MemoryFolder": {
+    "WorkingMB": 226.56640625,
+    "PrivateMB": 164.5234375
+  },
+  "ClickToVideoMs": 2384.0741,
+  "ClickToEngineStartMs": 2092.6741,
+  "ClickToOpenMs": 2343.8741,
+  "LibvlcInitMs": 246.4,
+  "Play1080p": {
+    "LaunchToVideoMs": 945.3,
+    "OpenToVideoMs": 53.5,
+    "LibvlcInitMs": 213.6,
+    "Load": {
+      "CpuPct": 0.14243653347126356,
+      "DecodePct": 4.646774509189889
+    },
+    "Memory": {
+      "WorkingMB": 280.8359375,
+      "PrivateMB": 244.94140625
+    }
+  },
+  "Play4K": {
+    "LaunchToVideoMs": 912.2,
+    "OpenToVideoMs": 44.90000000000009,
+    "LibvlcInitMs": 209.5,
+    "Load": {
+      "CpuPct": 0.17778809027031167,
+      "DecodePct": 7.193058078769113
+    },
+    "Memory": {
+      "WorkingMB": 404.00390625,
+      "PrivateMB": 394.9453125
+    }
+  },
+  "ThumbnailsNew": {
+    "Requested": 104,
+    "Finished": 0,
+    "WithPicture": 0,
+    "AllFinishedMs": null,
+    "NotRespondingMs": 250
+  },
+  "ThumbnailsAgain": {
+    "Requested": 104,
+    "Finished": 0,
+    "WithPicture": 0,
+    "AllFinishedMs": null,
+    "NotRespondingMs": 250
+  },
+  "Scroll": {
+    "Jumps": 20,
+    "IdleFrameMs": 6.9,
+    "WorstFrameMedianMs": 8.0,
+    "WorstFrameMaxMs": 28.5,
+    "JumpsOver33Ms": 0
+  },
+  "PublishedMB": 248.0734634399414,
+  "PublishedFiles": 760,
+  "Machine": {
+    "Date": "2026-12-04 20:29",
+    "Commit": "33fa7ec + local changes",
+    "Windows": "Microsoft Windows 11 Pro 26200",
+    "Cpu": "12th Gen Intel(R) Core(TM) i7-12700K (20 threads)",
+    "Gpu": "NVIDIA GeForce RTX 3080, Intel(R) UHD Graphics 770",
+    "RamGB": 32.0
+  },
+  "Notes": []
+}

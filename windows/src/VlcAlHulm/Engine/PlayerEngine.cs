@@ -47,9 +47,11 @@ public sealed class PlayerEngine : IDisposable
     /// </summary>
     public void Initialize(string[] swapChainOptions)
     {
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
         Core.Initialize();
         _libVlc = new LibVLC(enableDebugLogs: false, [.. swapChainOptions, .. StartupOptions]);
         _player = new MediaPlayer(_libVlc);
+        Perf.Mark("libvlc-init", System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
 
         _player.Opening += (_, _) => Post(PlaybackState.Opening);
         _player.Playing += (_, _) =>
@@ -65,6 +67,7 @@ public sealed class PlayerEngine : IDisposable
                     _resumeAt = 0;
                 }
             });
+            Perf.Mark("playing");
             Post(PlaybackState.Playing);
         };
         _player.Paused += (_, _) => Post(PlaybackState.Paused);
@@ -76,7 +79,11 @@ public sealed class PlayerEngine : IDisposable
         _player.ESAdded += (_, _) => PostTracks();
         _player.ESDeleted += (_, _) => PostTracks();
         _player.ESSelected += (_, _) => PostTracks();
-        _player.Vout += (_, _) => _ui.TryEnqueue(ApplyAdjust); // adjustments need a video output
+        _player.Vout += (_, _) =>
+        {
+            Perf.Mark("video-out");
+            _ui.TryEnqueue(ApplyAdjust); // adjustments need a video output
+        };
 
         ApplyEqualizer();
 
@@ -110,6 +117,7 @@ public sealed class PlayerEngine : IDisposable
         foreach (var option in MediaOptions()) media.AddOption(option);
         foreach (var file in subtitles ?? []) media.AddSlave(MediaSlaveType.Subtitle, 4, new Uri(file).AbsoluteUri);
         foreach (var file in audio ?? []) media.AddSlave(MediaSlaveType.Audio, 4, new Uri(file).AbsoluteUri);
+        Perf.Mark("open");
         _player.Play(media);
     }
 
