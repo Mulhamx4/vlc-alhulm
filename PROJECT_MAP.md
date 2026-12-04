@@ -1,6 +1,6 @@
 # PROJECT_MAP — VLC الحلم
 
-Last updated: 2026-12-04 · Mode of last change: PLAN (six plans in `docs/plans/`, awaiting approval)
+Last updated: 2026-12-04 · Mode of last change: PLAN (plans revision 2 in `docs/plans/`, seven plans, awaiting approval)
 
 This file describes the project **as it actually is**, not as intended. If code exists but
 isn't connected, it belongs in [ORPHANS_AND_PENDING] until it is connected and verified.
@@ -116,7 +116,7 @@ Verify = run the app and drive it through UI Automation / real clicks, with scre
 | Item | Why it's here | Blocking? |
 |---|---|---|
 | 171 of 206 Settings rows (e.g. Video › Snapshots, Interface window options, Replay gain, hardware decoding) | shown, saved to settings.json, but read by no code — dead UI. Plan: `docs/plans/05-code-polish.md` C1 (hide unwired rows, wire them in batches, CI audit) | yes |
-| Six plans: feedback from the first trial, music, built-in remote, UI polish, code polish, Windows optimization | `docs/plans/` — written 2026-12-04, awaiting the user's approval; nothing in them is built | no — by plan |
+| Seven plans (revision 2): feedback from the first trial with a YouTube-like video experience, music with a Spotify-like experience, Quran section (new), built-in remote with chat, UI polish, code polish, Windows optimization | `docs/plans/` — revision 2 written 2026-12-04 from the user's notes on plans 1–4; awaiting approval and answers to Q2, Q3, Q6, Q7, Q8; nothing in them is built | no — by plan |
 | Menu entries Record, Convert, Stream | shown disabled with a tooltip: libvlc 3 has no record API; convert/stream not built | no — deliberate |
 | "From OpenSubtitles" (Add Subtitles origin) | shown disabled with a tooltip: needs an OpenSubtitles account + API key | no — needs a key from the user |
 | Panel "Preset" dropdown (MainWindow.Panels.cs SettingsFooter) | one entry "Default Preset", choosing does nothing — dead UI | yes — needs presets design |
