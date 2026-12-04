@@ -73,8 +73,11 @@ internal static class ExtraIcons
         all.TryAdd("heart", [Stroke("M12 19.25C12 19.25 4 14.75 4 9.25A4.25 4.25 0 0 1 12 7.25A4.25 4.25 0 0 1 20 9.25C20 14.75 12 19.25 12 19.25Z")]);
         all.TryAdd("watched", [Stroke("M3 12C5 7.75 8.25 5.75 12 5.75S19 7.75 21 12C19 16.25 15.75 18.25 12 18.25S5 16.25 3 12Z"),
                                Stroke("M9.5 12L11.25 13.75L14.75 10.25")]);
-        all.TryAdd("view.grid", [Stroke("M3 3H9A2 2 0 0 1 11 5V9A2 2 0 0 1 9 11H3A2 2 0 0 1 1 9V5A2 2 0 0 1 3 3ZM15 3H21A2 2 0 0 1 23 5V9A2 2 0 0 1 21 11H15A2 2 0 0 1 13 9V5A2 2 0 0 1 15 3ZM3 13H9A2 2 0 0 1 11 15V19A2 2 0 0 1 9 21H3A2 2 0 0 1 1 19V15A2 2 0 0 1 3 13ZM15 13H21A2 2 0 0 1 23 15V19A2 2 0 0 1 21 21H15A2 2 0 0 1 13 19V15A2 2 0 0 1 15 13Z")]);
-        all.TryAdd("view.list", [Stroke("M4 4H6A2 2 0 0 1 8 6V8A2 2 0 0 1 6 10H4A2 2 0 0 1 2 8V6A2 2 0 0 1 4 4ZM4 14H6A2 2 0 0 1 8 16V18A2 2 0 0 1 6 20H4A2 2 0 0 1 2 18V16A2 2 0 0 1 4 14ZM10 7H21M10 17H21")]);
+        // Grid / List inside the 2..22 safe area, like the Figma set (plan 1, note 13).
+        all.TryAdd("view.grid", [Stroke("M5 3H8A2 2 0 0 1 10 5V8A2 2 0 0 1 8 10H5A2 2 0 0 1 3 8V5A2 2 0 0 1 5 3ZM16 3H19A2 2 0 0 1 21 5V8A2 2 0 0 1 19 10H16A2 2 0 0 1 14 8V5A2 2 0 0 1 16 3ZM5 14H8A2 2 0 0 1 10 16V19A2 2 0 0 1 8 21H5A2 2 0 0 1 3 19V16A2 2 0 0 1 5 14ZM16 14H19A2 2 0 0 1 21 16V19A2 2 0 0 1 19 21H16A2 2 0 0 1 14 19V16A2 2 0 0 1 16 14Z")]);
+        all.TryAdd("view.list", [Stroke("M5 4H7A2 2 0 0 1 9 6V8A2 2 0 0 1 7 10H5A2 2 0 0 1 3 8V6A2 2 0 0 1 5 4ZM5 14H7A2 2 0 0 1 9 16V18A2 2 0 0 1 7 20H5A2 2 0 0 1 3 18V16A2 2 0 0 1 5 14ZM12 7H21M12 17H21")]);
+        // The small triangle between breadcrumbs (a font glyph before: every icon is now drawn).
+        all.TryAdd("crumb", [Fill("M7 4L19 12L7 20Z")]);
         // "Customize Player" palette (2107:5604): items the icon set has no component for.
         all.TryAdd("speed", [Stroke("M5.6 18.4A9 9 0 1 1 18.4 18.4"), Stroke("M12 13L15.5 8.5"), Fill("M12 11.5A1.5 1.5 0 1 1 11.99 11.5Z")]);
         all.TryAdd("snapshot", [Stroke("M4 8.5V6.5A2 2 0 0 1 6 4.5H8M16 4.5H18A2 2 0 0 1 20 6.5V8.5M20 15.5V17.5A2 2 0 0 1 18 19.5H16M8 19.5H6A2 2 0 0 1 4 17.5V15.5"),

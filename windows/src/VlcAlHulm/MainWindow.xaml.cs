@@ -103,6 +103,12 @@ public sealed partial class MainWindow : Window
         Root.ActualThemeChanged += (_, _) => OnThemeChanged();
         Root.Loaded += (_, _) => { StyleCaptionButtons(); UpdateTitleBarRegions(); NameIconButtons(Root); };
         if (Perf.Enabled) WatchFrames();
+        if (IconSheet.Requested)
+        {
+            var sheet = new IconSheet();
+            Grid.SetRowSpan(sheet, 3);
+            Root.Children.Add(sheet);
+        }
         TitleBar.SizeChanged += (_, _) => UpdateTitleBarRegions();
         AppWindow.Changed += (_, e) => { if (e.DidSizeChange || e.DidPresenterChange) UpdateTitleBarRegions(); };
 
@@ -347,11 +353,10 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>The small play triangle between crumbs, like the design's separators.</summary>
-    private FontIcon CrumbSeparator() => new()
+    private VIcon CrumbSeparator() => new()
     {
-        Glyph = "",
-        FontSize = 7,
-        MirroredWhenRightToLeft = true, // points the way the crumbs read
+        Glyph = "crumb", // mirrors in right-to-left: points the way the crumbs read
+        Size = 10,
         Foreground = Theme.Brush(Root, "FG.A3.Brush"),
         VerticalAlignment = VerticalAlignment.Center,
     };

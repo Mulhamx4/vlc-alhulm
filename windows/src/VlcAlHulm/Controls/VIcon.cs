@@ -49,17 +49,34 @@ public sealed partial class VIcon : UserControl
     {
         Width = Size;
         Height = Size;
+        Build();
     }
 
+    /// <summary>
+    /// One line weight for every UI icon (plan 1, F0.3 and note 13): 1.5, and 1.25 at 16px and below,
+    /// whatever the size and whatever the Figma file says per part. Only illustrations above 24px
+    /// (the idle logo, empty-state pictures) scale their line with them.
+    /// </summary>
+    private double StrokeFor(double scale) => Size switch
+    {
+        <= 16 => 1.25,
+        <= 24 => 1.5,
+        _ => 1.5 * scale,
+    };
+
     /// <summary>Icons that point along the reading direction; in right-to-left layouts they mirror.</summary>
-    private static readonly string[] Directional = ["arrow.left", "arrow.right", "chevron.left", "chevron.right", "sidebar.left"];
+    private static readonly string[] Directional = ["arrow.left", "arrow.right", "chevron.left", "chevron.right", "sidebar.left", "crumb"];
 
     private void Build()
     {
         // Everything else (play, next, volume, …) keeps its drawing in Arabic, like the media controls of RTL players.
         if (Glyph is { } g && Directional.Any(d => g.StartsWith(d, StringComparison.Ordinal))) ClearValue(FlowDirectionProperty);
         else FlowDirection = FlowDirection.LeftToRight;
-        var canvas = new Canvas { Width = 24, Height = 24 };
+        // The 24px drawing is scaled to Size and its line divided by the same factor, so the line keeps
+        // its weight. (Not a transform on the geometry: the parser hands identical markup the same
+        // Geometry object, and changing it changed every icon that shares it.)
+        var scale = Size / 24;
+        var canvas = new Canvas { Width = 24, Height = 24, RenderTransform = new ScaleTransform { ScaleX = scale, ScaleY = scale } };
         if (Glyph is { } key && (IconData.All.TryGetValue(key, out var parts) || IconData.All.TryGetValue(key.Split('.')[0], out parts)))
         {
             foreach (var part in parts)
@@ -68,7 +85,7 @@ public sealed partial class VIcon : UserControl
                 {
                     // Path markup: F1 = non-zero (the SVG default), F0 = even-odd.
                     Data = (Geometry)XamlBindingHelper.ConvertValue(typeof(Geometry), (part.EvenOdd ? "F0 " : "F1 ") + part.Data),
-                    StrokeThickness = part.StrokeWidth,
+                    StrokeThickness = part.StrokeWidth > 0 ? StrokeFor(scale) / scale : 0,
                     StrokeStartLineCap = PenLineCap.Round,
                     StrokeEndLineCap = PenLineCap.Round,
                     StrokeLineJoin = PenLineJoin.Round,
@@ -78,7 +95,8 @@ public sealed partial class VIcon : UserControl
                 canvas.Children.Add(path);
             }
         }
-        Content = new Viewbox { Child = canvas, Stretch = Stretch.Uniform };
+        // A Size x Size canvas holds it: a canvas does not clip its children, so the 24px one fits any size.
+        Content = new Canvas { Width = Size, Height = Size, Children = { canvas } };
     }
 
     private void Paint(Path path, DependencyProperty property, IconRole? role)

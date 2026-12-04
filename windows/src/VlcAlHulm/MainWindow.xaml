@@ -84,7 +84,7 @@
                         <TextBlock x:Name="ItemCount" Style="{StaticResource Dim}" />
                         <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                             <Button x:Name="SortButton" Style="{StaticResource IconButton}" Padding="0" Click="Sort_Click" ToolTipService.ToolTip="Sorting options">
-                                <FontIcon Glyph="&#xE8CB;" FontSize="18" Width="24" Height="24" />
+                                <c:VIcon Glyph="sort" />
                             </Button>
                             <Button x:Name="ViewButton" Style="{StaticResource IconButton}" Padding="0" Click="View_Click" ToolTipService.ToolTip="View options">
                                 <c:VIcon Glyph="view" />
@@ -93,7 +93,7 @@
                         <Grid Width="413">
                             <TextBox x:Name="SearchBox" Style="{StaticResource SearchBox}" PlaceholderText="Search"
                                      TextChanged="Search_TextChanged" />
-                            <FontIcon Glyph="&#xE721;" FontSize="16" Margin="12,0,0,0" HorizontalAlignment="Left"
+                            <c:VIcon Glyph="search" Size="16" Margin="12,0,0,0" HorizontalAlignment="Left"
                                       IsHitTestVisible="False" Foreground="{ThemeResource FG.A3.Brush}" />
                         </Grid>
                         <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
@@ -311,7 +311,7 @@
                         <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
                             <Button x:Name="RailSort" Style="{StaticResource IconButton}" Padding="0" Click="Sort_Click"
                                     ToolTipService.ToolTip="Sorting options" AutomationProperties.Name="Sorting options">
-                                <FontIcon Glyph="&#xE8CB;" FontSize="18" Width="24" Height="24" />
+                                <c:VIcon Glyph="sort" />
                             </Button>
                             <Button Style="{StaticResource IconButton}" Padding="0" Click="RailSearch_Click"
                                     ToolTipService.ToolTip="Search" AutomationProperties.Name="Search">
@@ -323,7 +323,7 @@
                 <Grid x:Name="RailSearchRow" Grid.Row="1" Margin="0,20,0,0" Visibility="Collapsed">
                     <TextBox x:Name="RailSearchBox" Style="{StaticResource SearchBox}" PlaceholderText="Search"
                              AutomationProperties.Name="Search" TextChanged="RailSearch_TextChanged" />
-                    <FontIcon Glyph="&#xE721;" FontSize="16" Margin="12,0,0,0" HorizontalAlignment="Left"
+                    <c:VIcon Glyph="search" Size="16" Margin="12,0,0,0" HorizontalAlignment="Left"
                               IsHitTestVisible="False" Foreground="{ThemeResource FG.A3.Brush}" />
                 </Grid>
                 <ScrollViewer Grid.Row="2" Padding="0,20,0,20">
