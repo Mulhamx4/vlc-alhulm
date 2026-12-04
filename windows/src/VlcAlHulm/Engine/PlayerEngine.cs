@@ -179,15 +179,21 @@ public sealed class PlayerEngine : IDisposable
     public void Stop() => _player?.Stop();
 
     /// <summary>Seek to a fraction (0..1) of the media.</summary>
+    // Each seek posts its new time: libvlc reports none while paused, and the time label and seek bar would stay put.
     public void Seek(double ratio)
     {
-        if (_player is { IsSeekable: true }) _player.Position = (float)Math.Clamp(ratio, 0, 1);
+        if (_player is not { IsSeekable: true } player) return;
+        ratio = Math.Clamp(ratio, 0, 1);
+        player.Position = (float)ratio;
+        PostTime((long)(ratio * player.Length));
     }
 
     public void SkipBy(TimeSpan delta)
     {
-        if (_player is { IsSeekable: true })
-            _player.Time = Math.Clamp(_player.Time + (long)delta.TotalMilliseconds, 0, Math.Max(0, _player.Length));
+        if (_player is not { IsSeekable: true } player) return;
+        var target = Math.Clamp(player.Time + (long)delta.TotalMilliseconds, 0, Math.Max(0, player.Length));
+        player.Time = target;
+        PostTime(target); // the target: Time may still read the old value
     }
 
     /// <summary>Volume 0..1.25 (VLC allows up to 125% in its UI).</summary>
@@ -399,7 +405,10 @@ public sealed class PlayerEngine : IDisposable
 
     public void SeekTo(long milliseconds)
     {
-        if (_player is { IsSeekable: true }) _player.Time = Math.Max(0, milliseconds);
+        if (_player is not { IsSeekable: true } player) return;
+        var target = Math.Max(0, milliseconds);
+        player.Time = target;
+        PostTime(target);
     }
 
     /// <summary>Saves the current video frame, at its own size, as a PNG. False when there is no video.</summary>

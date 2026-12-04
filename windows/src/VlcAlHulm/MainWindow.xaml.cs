@@ -734,8 +734,37 @@ public sealed partial class MainWindow : Window
 
     // ───────────────────────────── Keyboard ─────────────────────────────
 
+    private readonly List<KeyboardAccelerator> _shortcuts = [];
+    private Action? _spaceAction; // what plain Space does (play / pause); see SpaceToPlayer
+
+    /// <summary>
+    /// Plain Space reaches the player wherever the focus is: after a click on a player button that button
+    /// has the focus, and Space would press it again instead of pausing. Text boxes, dialogs, Settings and
+    /// the onboarding keep it. So it is taken here, before the focused control, and not as an accelerator.
+    /// </summary>
+    private void SpaceToPlayer(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != VirtualKey.Space || _spaceAction is not { } action) return;
+        foreach (var modifier in new[] { VirtualKey.Control, VirtualKey.Shift, VirtualKey.Menu, VirtualKey.LeftWindows })
+        {
+            if (InputKeyboardSource.GetKeyStateForCurrentThread(modifier).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down)) return;
+        }
+        if (DialogOverlay.Visibility == Visibility.Visible || OnboardingOverlay.Visibility == Visibility.Visible
+            || SettingsOverlay.Visibility == Visibility.Visible) return;
+        if (FocusManager.GetFocusedElement(Root.XamlRoot) is TextBox) return;
+        action();
+        e.Handled = true;
+    }
+
+    /// <summary>Binds the commands' keys; again when the shortcut style changes (the old keys go first).</summary>
     private void AddShortcuts()
     {
+        foreach (var old in _shortcuts) Root.KeyboardAccelerators.Remove(old);
+        _shortcuts.Clear();
+        _commands = null;
+        if (_spaceAction is null) Root.PreviewKeyDown += SpaceToPlayer;
+        _spaceAction = () => { };
+
         void Add(VirtualKey key, Action action, VirtualKeyModifiers modifiers = VirtualKeyModifiers.None)
         {
             var accelerator = new KeyboardAccelerator { Key = key, Modifiers = modifiers };
@@ -764,13 +793,21 @@ public sealed partial class MainWindow : Window
                 args.Handled = true;
             };
             Root.KeyboardAccelerators.Add(accelerator);
+            _shortcuts.Add(accelerator);
         }
 
         Root.KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
         // Every key of every command (MainWindow.Commands.cs), so the keys and the lists that show them agree.
         foreach (var command in Commands)
         {
-            foreach (var chord in command.Keys) Add(chord.Key, command.Run, chord.Modifiers);
+            for (var i = 0; i < command.Keys.Length; i++)
+            {
+                var (chord, index) = (command.Keys[i], i);
+                if (chord.BySystem) continue;
+                Action run = command.RunKey is { } runKey ? () => runKey(index) : command.Run;
+                if (chord is { Key: VirtualKey.Space, Modifiers: VirtualKeyModifiers.None }) _spaceAction = run;
+                else Add(chord.Key, run, chord.Modifiers);
+            }
         }
     }
 }

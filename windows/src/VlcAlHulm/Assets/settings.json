@@ -625,6 +625,18 @@
        "advanced": false,
        "rows": [
         {
+         "label": "Shortcut style",
+         "info": false,
+         "type": "dropdown",
+         "value": "YouTube",
+         "id": "controls/shortcut-style",
+         "options": [
+          "YouTube",
+          "VLC"
+         ],
+         "wired": true
+        },
+        {
          "label": "Defaults",
          "info": false,
          "type": "button",

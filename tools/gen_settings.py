@@ -57,7 +57,16 @@ DEFAULTS = {
     "video/gamma": 0.5,
 }
 
+# Rows the app adds to a Figma section, first in it: (category, section title) -> rows.
+EXTRA_ROWS = {
+    # Plan 1, Y4 (Q6): YouTube's keys by default, VLC's on request.
+    ("controls", "Keyboard Shortcuts"): [
+        {"label": "Shortcut style", "info": False, "type": "dropdown", "value": "YouTube"},
+    ],
+}
+
 OPTIONS = {
+    "controls/shortcut-style": ["YouTube", "VLC"],
     "global/interface-language": ["English", "العربية"],
     "global/log-details": ["Errors only", "Errors and warnings", "Everything (debug)"],
     "global/log-format": ["Plain text", "HTML"],
@@ -344,6 +353,15 @@ def main():
             for sec in c["sections"]:
                 sec["rows"] = [r for r in sec["rows"] if not (r["label"] in seen or seen.add(r["label"]))]
             c["sections"] = [sec for sec in c["sections"] if sec["rows"]]
+
+    for g in out["groups"]:
+        for c in g["categories"]:
+            for sec in c["sections"]:
+                extra = EXTRA_ROWS.get((c["id"], sec["title"]))
+                if extra:
+                    sec["rows"] = [dict(r) for r in extra] + sec["rows"]
+    missing = set(EXTRA_ROWS) - {(c["id"], sec["title"]) for g in out["groups"] for c in g["categories"] for sec in c["sections"]}
+    assert not missing, f"no section for extra rows: {missing}"
 
     # Stable ids for persistence: category/label
     for g in out["groups"]:

@@ -2,10 +2,13 @@ using Windows.System;
 
 namespace VlcAlHulm.Player;
 
-/// <summary>A key with its modifiers, written the way menus, dialogs and the onboarding show it.</summary>
-public readonly record struct KeyChord(VirtualKey Key, VirtualKeyModifiers Modifiers = VirtualKeyModifiers.None)
+/// <summary>
+/// A key with its modifiers, written the way menus, dialogs and the onboarding show it.
+/// <paramref name="BySystem"/>: the system already does it (Alt + F4 closes the window), so it is listed, not bound.
+/// </summary>
+public readonly record struct KeyChord(VirtualKey Key, VirtualKeyModifiers Modifiers = VirtualKeyModifiers.None, bool BySystem = false)
 {
-    private const VirtualKey Comma = (VirtualKey)188, Period = (VirtualKey)190, Backslash = (VirtualKey)220;
+    private const VirtualKey Comma = (VirtualKey)188, Period = (VirtualKey)190, Slash = (VirtualKey)191, Backslash = (VirtualKey)220;
 
     /// <summary>"Ctrl + O", "Shift + ←", "&lt;" (Shift + comma reads as the character it types).</summary>
     public override string ToString() => string.Join(" + ", Caps(upper: false));
@@ -13,7 +16,8 @@ public readonly record struct KeyChord(VirtualKey Key, VirtualKeyModifiers Modif
     /// <summary>The keycaps one by one: ["SHIFT", "S"] for the onboarding, ["Shift", "S"] otherwise.</summary>
     public string[] Caps(bool upper = true)
     {
-        if (Modifiers == VirtualKeyModifiers.Shift && Key is Comma or Period) return [Key == Comma ? "<" : ">"];
+        // Shift + , . / read as the characters they type.
+        if (Modifiers == VirtualKeyModifiers.Shift && Key is Comma or Period or Slash) return [Key == Comma ? "<" : Key == Period ? ">" : "?"];
         var caps = new List<string>();
         if (Modifiers.HasFlag(VirtualKeyModifiers.Control)) caps.Add(upper ? "CTRL" : "Ctrl");
         if (Modifiers.HasFlag(VirtualKeyModifiers.Menu)) caps.Add(upper ? "ALT" : "Alt");
@@ -29,6 +33,7 @@ public readonly record struct KeyChord(VirtualKey Key, VirtualKeyModifiers Modif
             Comma => ",",
             Period => ".",
             Backslash => "\\",
+            >= VirtualKey.Number0 and <= VirtualKey.Number9 => ((int)(Key - VirtualKey.Number0)).ToString(),
             _ => Key.ToString(),
         });
         return [.. caps];
@@ -47,9 +52,17 @@ public readonly record struct KeyChord(VirtualKey Key, VirtualKeyModifiers Modif
 /// <param name="Keys">Its keys, the main one first; none for commands only a button or menu runs.</param>
 public sealed record PlayerCommand(string Id, string Name, string Section, Action Run, params KeyChord[] Keys)
 {
+    /// <summary>
+    /// For a command whose keys each do one step of it (0 … 9 jump to 0% … 90%): run with the key's
+    /// index instead of <see cref="Run"/>.
+    /// </summary>
+    public Action<int>? RunKey { get; init; }
+
     /// <summary>The caption menus show: the main key.</summary>
     public string? MainKey => Keys.Length > 0 ? Keys[0].ToString() : null;
 
     /// <summary>Every key, as the Keyboard Shortcuts dialog lists them ("F  /  F11").</summary>
-    public string AllKeys => string.Join("  /  ", Keys.Select(k => k.ToString()));
+    public string AllKeys => RunKey is not null && Keys.Length > 2
+        ? $"{Keys[0]} … {Keys[^1]}"
+        : string.Join("  /  ", Keys.Select(k => k.ToString()));
 }

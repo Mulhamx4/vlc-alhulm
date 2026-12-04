@@ -263,10 +263,10 @@ public sealed partial class MainWindow
     // ───────────────────────────── 3. Keyboard shortcuts (1902:6770) ─────────────────────────────
 
     /// <summary>
-    /// The design's list, less "Record" (VLC الحلم cannot record yet). Each row names its commands and
-    /// which of their keys to show (Previous / Next Item shows "<" and ">", the second keys).
+    /// The design's list, less "Record" (VLC الحلم cannot record yet), in the VLC key style. Each row names
+    /// its commands and which of their keys to show (Previous / Next Item shows "<" and ">", the second keys).
     /// </summary>
-    private static readonly (string Action, (string Command, int Key)[] Keys)[][] OnboardingShortcuts =
+    private static readonly (string Action, (string Command, int Key)[] Keys)[][] VlcOnboardingShortcuts =
     [
         [
             ("Play / Pause", [("play-pause", 0)]),
@@ -285,13 +285,37 @@ public sealed partial class MainWindow
         ],
     ];
 
+    /// <summary>The same rows in the YouTube key style (plan 1, Y4), the default.</summary>
+    private static readonly (string Action, (string Command, int Key)[] Keys)[][] YouTubeOnboardingShortcuts =
+    [
+        [
+            ("Play / Pause", [("play-pause", 0), ("play-pause", 1)]),
+            ("Back / Forward 5 Seconds", [("backward5", 0), ("forward5", 0)]),
+            ("Back / Forward 10 Seconds", [("backward10", 0), ("forward10", 0)]),
+            ("Previous / Next Item", [("previous", 0), ("next", 0)]),
+            ("Slower / Faster", [("speed.down", 0), ("speed.up", 0)]),
+            ("Subtitles On / Off", [("subtitles", 0)]),
+        ],
+        [
+            ("Toggle Fullscreen", [("fullscreen", 0)]),
+            ("Increase / Decrease Volume", [("volume.up", 0), ("volume.down", 0)]),
+            ("Show / Hide Queue", [("queue", 0)]),
+            ("Show / Hide File Browser", [("sidebar", 0)]),
+            ("Take a Snapshot", [("snapshot", 0)]),
+        ],
+    ];
+
+    private (string Action, (string Command, int Key)[] Keys)[][] OnboardingShortcuts =>
+        YouTubeKeys ? YouTubeOnboardingShortcuts : VlcOnboardingShortcuts;
+
     private void ShortcutsStep(Canvas canvas)
     {
         Place(canvas, Centred(Ui.Text(Root, "Learn the basic keyboard shortcuts.", "FG.A1", 24), OnboardingWidth), 0, 60);
-        for (var column = 0; column < OnboardingShortcuts.Length; column++)
+        var table = OnboardingShortcuts;
+        for (var column = 0; column < table.Length; column++)
         {
             var x = 62 + 543 * column;
-            var rows = OnboardingShortcuts[column];
+            var rows = table[column];
             for (var row = 0; row < rows.Length; row++)
             {
                 var (action, refs) = rows[row];
