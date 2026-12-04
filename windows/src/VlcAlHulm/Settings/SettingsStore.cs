@@ -47,6 +47,12 @@ public sealed class SettingRow
     public List<string>? Ticks { get; set; }
     public string? Caption { get; set; }
     public string? Field { get; set; }
+
+    /// <summary>
+    /// The app applies this setting (stamped by tools/audit_settings.py, checked in CI). A row that is
+    /// not wired yet is shown shaded as incomplete, with its control disabled.
+    /// </summary>
+    public bool Wired { get; set; }
 }
 
 /// <summary>

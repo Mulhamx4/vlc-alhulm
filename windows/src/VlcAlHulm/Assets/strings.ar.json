@@ -797,5 +797,8 @@
   "You’ve watched till {n} already.": "لقد شاهدت حتى {n} من قبل.",
 
   "Open in library": "فتح في المكتبة",
-  "Library beside the player": "المكتبة بجانب المشغّل"
+  "Library beside the player": "المكتبة بجانب المشغّل",
+
+  "Incomplete": "غير مكتمل",
+  "This setting doesn't work yet.": "هذا الإعداد لا يعمل بعد."
 }

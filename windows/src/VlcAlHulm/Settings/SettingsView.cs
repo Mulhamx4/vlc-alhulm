@@ -298,7 +298,10 @@ public sealed partial class SettingsView : UserControl
                 Margin = new Thickness(0, 10, 0, 10),
             };
             eq.Committed += (_, values) => Write(row.Id, values);
-            return eq;
+            if (row.Wired) return eq;
+            var shaded = new Grid { Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), Children = { Disabled(eq) } };
+            ToolTipService.SetToolTip(shaded, IncompleteTip);
+            return shaded;
         }
 
         var grid = new Grid { Padding = new Thickness(0, 5, 0, 5), MinHeight = 42, ColumnSpacing = 10 };
@@ -307,16 +310,62 @@ public sealed partial class SettingsView : UserControl
 
         var label = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center };
         var text = Text(row.Label);
-        ToolTipService.SetToolTip(text, row.Label);
+        ToolTipService.SetToolTip(text, row.Wired ? row.Label : $"{row.Label}\n{IncompleteTip}");
         label.Children.Add(text);
-        if (row.Info) label.Children.Add(new VIcon { Glyph = "info", Size = 18, Foreground = B("FG.A4") });
+        var info = row.Info ? new VIcon { Glyph = "info", Size = 18, Foreground = B("FG.A4") } : null;
+        if (info is not null) label.Children.Add(info);
         grid.Children.Add(label);
 
-        var control = Control(row);
+        FrameworkElement control = Control(row);
         control.VerticalAlignment = row.Type == "slider" ? VerticalAlignment.Top : VerticalAlignment.Center;
+        if (!row.Wired)
+        {
+            // Kept on the page so the design stays whole, but plainly not working yet (plan 5, C1):
+            // faded, its control disabled, an "Incomplete" badge, and a tooltip over the whole row.
+            text.Opacity = DimOpacity;
+            if (info is not null) info.Opacity = DimOpacity;
+            label.Children.Add(IncompleteBadge());
+            grid.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+            ToolTipService.SetToolTip(grid, IncompleteTip);
+            control = Disabled(control);
+        }
         Grid.SetColumn(control, 1);
         grid.Children.Add(control);
         return grid;
+    }
+
+    private const string IncompleteTip = "This setting doesn't work yet.";
+    private const double DimOpacity = 0.4;
+
+    /// <summary>
+    /// A control that cannot be used: disabled (with every control inside it, so Tab skips them),
+    /// faded, and letting the pointer through to the row so the row's tooltip shows over it.
+    /// </summary>
+    private static ContentControl Disabled(FrameworkElement control) => new()
+    {
+        Content = control,
+        IsEnabled = false,
+        IsTabStop = false,
+        IsHitTestVisible = false,
+        Opacity = DimOpacity,
+        HorizontalContentAlignment = HorizontalAlignment.Stretch,
+        VerticalContentAlignment = VerticalAlignment.Stretch,
+        VerticalAlignment = control.VerticalAlignment,
+    };
+
+    /// <summary>"Incomplete": a small #191919 r4 tag beside the label of a setting the app does not apply yet.</summary>
+    private Border IncompleteBadge()
+    {
+        var badge = new Border
+        {
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(6, 1, 6, 2),
+            VerticalAlignment = VerticalAlignment.Center,
+            Background = B("BG.A4"),
+            Child = Text("Incomplete", "FG.A3", 12),
+        };
+        AutomationProperties.SetName(badge, "Incomplete");
+        return badge;
     }
 
     private FrameworkElement Control(SettingRow row) => row.Type switch

@@ -3,9 +3,9 @@ name: Windows
 on:
   push:
     branches: [main]
-    paths: ["windows/**", ".github/workflows/windows.yml"]
+    paths: ["windows/**", "tools/audit_settings.py", ".github/workflows/windows.yml"]
   pull_request:
-    paths: ["windows/**", ".github/workflows/windows.yml"]
+    paths: ["windows/**", "tools/audit_settings.py", ".github/workflows/windows.yml"]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+
+      # Every setting the app does not apply yet is shaded as incomplete; this fails when a stamp is stale.
+      - name: Settings wired stamps match the code
+        run: python tools/audit_settings.py --check
 
       - name: Build
         run: dotnet publish windows/src/VlcAlHulm/VlcAlHulm.csproj -c Release -p:Platform=${{ matrix.platform }} -o out/${{ matrix.platform }}

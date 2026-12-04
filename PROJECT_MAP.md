@@ -1,6 +1,6 @@
 # PROJECT_MAP — VLC الحلم
 
-Last updated: 2026-12-04 · Mode of last change: EXECUTE (plans approved; W0 baseline measured, see `docs/PERFORMANCE.md`)
+Last updated: 2026-12-04 · Mode of last change: EXECUTE (plans approved; W0 baseline measured, see `docs/PERFORMANCE.md`; C1: settings the app does not apply are shaded as incomplete)
 
 This file describes the project **as it actually is**, not as intended. If code exists but
 isn't connected, it belongs in [ORPHANS_AND_PENDING] until it is connected and verified.
@@ -38,7 +38,8 @@ Runtime: Windows 10 19041+ / Windows 11, x64. Build: `dotnet build windows/src/V
                                 right-click menu on the video, ··· menu in the title bar
    Esc                        → closes a dialog / panel, then leaves full screen, then shows hidden UI
 5. Back to library            → mini player in the corner keeps playing
-6. Settings (Ctrl+P)          → 14 tabs, every change saved to settings.json and applied live
+6. Settings (Ctrl+P)          → 14 tabs, every change saved to settings.json and applied live;
+                                rows the app does not apply yet are shaded "Incomplete" with the control disabled
 7. Close the window           → how far the current file got is stored (progress bar in the library)
 Empty states: empty folder / library missing / empty playlist / no search results each show a message.
 Errors: unreadable file or stream → message dialog; unsaved stores never stop playback.
@@ -72,9 +73,10 @@ windows/src/VlcAlHulm/
   Assets/strings.ar.json    — English → Arabic UI strings; {0}…{3} any text, {n} a number
   Themes/                   — Tokens.g.xaml (generated from design/tokens.json), Styles.xaml
   Generated/IconData.g.cs   — Figma icons as vector paths (tools/gen_icons.py)
-  Assets/settings.json      — settings schema (tools/gen_settings.py)
+  Assets/settings.json      — settings schema (tools/gen_settings.py); each row's "wired" is stamped by tools/audit_settings.py
 design/figma/               — exported Figma nodes (JSON) used as the source for layouts
-tools/                      — generators for icons, tokens, settings; perf.ps1 (performance baseline, docs/PERFORMANCE.md)
+tools/                      — generators for icons, tokens, settings; audit_settings.py (which settings the app applies, CI check);
+                              perf.ps1 (performance baseline, docs/PERFORMANCE.md)
 ```
 
 **Data model** (all in `%LocalAppData%\VlcAlHulm\`):
@@ -93,7 +95,7 @@ Verify = run the app and drive it through UI Automation / real clicks, with scre
 |---|---|---|---|
 | GOAL-1 | Videos/Music show the user's folders; crumbs, back and forward move between them | manual: open Videos, enter a folder, back | verified |
 | GOAL-2 | Clicking a file plays it with working play/pause, seek, volume, full screen | manual: play a test clip | verified |
-| GOAL-3 | Settings: every tab renders, changes persist in settings.json and apply live | manual: change accent, reopen; audit 2026-12-04: each schema id searched in the C# sources | **partial** — renders and persists for all 206 ids, but only 35 are read by any code; 171 change nothing (see ORPHANS) |
+| GOAL-3 | Settings: every tab renders, changes persist in settings.json and apply live | manual: change accent, reopen; `python tools/audit_settings.py` lists the rows no code applies | **partial** — renders and persists all 213 rows; 38 are applied, the other 175 change nothing and are shown shaded as incomplete (C-1, see ORPHANS) |
 | GOAL-4 | Player panels: playback speed, tracks, subtitles, queue, bookmarks work | manual: open each panel while playing | verified (Chapters tab not checked: no chaptered file) |
 | GOAL-5 | ··· menu and video right-click menu match Figma, nested submenus act | manual: Video › Aspect Ratio 16:9, Mute twice | verified |
 | GOAL-6 | Playlists: create, rename, add file, open, remove file | manual: "Road Trip" flow 2026-12-03 | verified (Delete, Export, Shuffle not exercised) |
@@ -113,13 +115,14 @@ Verify = run the app and drive it through UI Automation / real clicks, with scre
 | GOAL-20 | Settings › Playback › "Continue where you left off" acts when a file with saved progress opens: Ask shows the "You’ve watched till hh:mm:ss already · Continue Watching" pill (Figma 2107:5627, 52px, bottom of the video, leaves after 10 s / on click / on leaving the player) and the button jumps there; Always jumps there by itself; Never does neither | manual 2026-12-04 (UIA): Ask — pill, clicking it jumps to 0:56 (saved 0:54); Always — opens at 0:57, no pill; Never — 0:03, no pill; play 19 s, close normally, reopen — pill says 00:00:19; Arabic pill reads RTL | verified |
 | GOAL-21 | In the player, a rail section opens the library beside it (Figma 4778:25123 "Frame 20": 377px, #0E0E0E 95%): back/forward, the last two crumbs after "...", more, "Open in library", item count, sort, search, Add, and the folder's rows (thumbnail, watched bar, playing colour). It is the library page's own state; the same section again, a tap on the video, or leaving the player closes it | manual 2026-12-04 (UIA + screenshots): Videos opens it (2 items), NVIDIA → crumbs "Videos ▸ NVIDIA", Back returns, Videos again closes, Recent switches, Open in library goes to the page; two deep shows "... ▸ NVIDIA ▸ Call of D…"; search → "No results."; Arabic: panel on the right beside the rail, mirrored, separators point left | verified |
 | W-0 | `docs/PERFORMANCE.md` holds a baseline for start-up, open-to-video, memory, CPU / GPU decode, thumbnails, scrolling and size, produced by `tools/perf.ps1` on a Release build; the user's data folder is restored after every run | `pwsh tools\perf.ps1` 2026-12-04: full run, exit 0, 166 s; `%LocalAppData%\VlcAlHulm` back with its own files and no `perf-run` marker after each of 8 runs (3 of them failed midway) | verified — cold start not measured (needs a reboot); scrolling measured as the app's frame intervals after 20 scroll-bar jumps, not with PresentMon (not installed) |
+| C-1 | Every Settings row the app does not apply yet stays on its page but shaded: label and control faded, an "Incomplete" badge ("غير مكتمل"), the control disabled and skipped by Tab, the tooltip "This setting doesn't work yet." ("هذا الإعداد لا يعمل بعد."); applied rows look as before. Each row of `Assets/settings.json` carries `wired`, stamped by `tools/audit_settings.py` (an id counts when code outside the settings screen reads it; comments, writes and the player panels' editor rows don't count); `gen_settings.py` keeps the stamps and CI fails on a stale one | `python tools/audit_settings.py --check` (CI step); manual via UIA 2026-12-04, English and Arabic: Interface page has 17 badges for its 17 unwired rows, the "Keep window above other windows" toggle is disabled and not focusable, the wired "Hide after" slider is enabled; regenerating settings.json gives the same file | verified — the faded look and the hover tooltip were NOT seen: the screen was locked (window captures show the lock screen) |
 
 ## [ORPHANS_AND_PENDING]
 
 | Item | Why it's here | Blocking? |
 |---|---|---|
-| 171 of 206 Settings rows (e.g. Video › Snapshots, Interface window options, Replay gain, hardware decoding) | shown, saved to settings.json, but read by no code — dead UI. Plan: `docs/plans/05-code-polish.md` C1 (unwired rows stay visible but shaded with an "incomplete" badge and a disabled control, wire them in batches, CI audit) | yes |
-| Seven plans (revision 3): feedback from the first trial with a YouTube-like video experience, music with a Spotify-like experience, Quran section, built-in remote with chat, UI polish, code polish, Windows optimization | `docs/plans/` — revision 3 written 2026-12-04: OSD is a small corner pill, Q2–Q8 answered (remote controls this player only; unwired settings shaded; YouTube shortcuts default with an onboarding choice; ayah text after a licence check; taskbar/tray features off by default plus an experimental in-taskbar option). Awaiting approval; nothing in them is built. TrafficMonitor/Windhawk plugin route left as an idea only | no — by plan |
+| 175 of 213 Settings rows (e.g. Video › Snapshots, Interface window options, Replay gain, hardware decoding; also the default audio / subtitle track and preferred languages, which the player panels edit but nothing applies) | shown shaded as incomplete with the control disabled (C-1), read by no code. `python tools/audit_settings.py` lists them. Next: wire them in batches (`docs/plans/05-code-polish.md` C1); a row loses its shading as soon as code reads it and the stamp is rewritten | no — honest now, wired in batches |
+| Seven plans (revision 3): feedback from the first trial with a YouTube-like video experience, music with a Spotify-like experience, Quran section, built-in remote with chat, UI polish, code polish, Windows optimization | `docs/plans/` — revision 3 written 2026-12-04: OSD is a small corner pill, Q2–Q8 answered (remote controls this player only; unwired settings shaded; YouTube shortcuts default with an onboarding choice; ayah text after a licence check; taskbar/tray features off by default plus an experimental in-taskbar option). Approved 2026-12-04 and being built in the order of `docs/plans/README.md`: done W0 (baseline), C1 (settings honesty). TrafficMonitor/Windhawk plugin route left as an idea only | no — by plan |
 | Menu entries Record, Convert, Stream | shown disabled with a tooltip: libvlc 3 has no record API; convert/stream not built | no — deliberate |
 | "From OpenSubtitles" (Add Subtitles origin) | shown disabled with a tooltip: needs an OpenSubtitles account + API key | no — needs a key from the user |
 | Panel "Preset" dropdown (MainWindow.Panels.cs SettingsFooter) | one entry "Default Preset", choosing does nothing — dead UI | yes — needs presets design |

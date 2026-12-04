@@ -22,7 +22,8 @@
          "options": [
           "English",
           "العربية"
-         ]
+         ],
+         "wired": true
         },
         {
          "label": "Theme",
@@ -34,7 +35,8 @@
           "System"
          ],
          "value": "Dark",
-         "id": "global/theme"
+         "id": "global/theme",
+         "wired": true
         },
         {
          "label": "Accent color",
@@ -52,7 +54,8 @@
           "#AFAFAF"
          ],
          "value": "#D37918",
-         "id": "global/accent-color"
+         "id": "global/accent-color",
+         "wired": true
         }
        ]
       },
@@ -65,14 +68,16 @@
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "global/show-confirmation-and-error-dialogs"
+         "id": "global/show-confirmation-and-error-dialogs",
+         "wired": false
         },
         {
          "label": "Check for updates automatically",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "global/check-for-updates-automatically"
+         "id": "global/check-for-updates-automatically",
+         "wired": false
         }
        ]
       },
@@ -85,21 +90,24 @@
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "global/developer-mode"
+         "id": "global/developer-mode",
+         "wired": false
         },
         {
          "label": "Save a log",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "global/save-a-log"
+         "id": "global/save-a-log",
+         "wired": false
         },
         {
          "label": "Log file",
          "info": true,
          "type": "browse",
          "value": "",
-         "id": "global/log-file"
+         "id": "global/log-file",
+         "wired": false
         },
         {
          "label": "Log details",
@@ -111,7 +119,8 @@
           "Errors only",
           "Errors and warnings",
           "Everything (debug)"
-         ]
+         ],
+         "wired": false
         }
        ]
       },
@@ -124,14 +133,16 @@
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "global/show-minor-warnings"
+         "id": "global/show-minor-warnings",
+         "wired": false
         },
         {
          "label": "Additional command line options",
          "info": true,
          "type": "text",
          "value": "",
-         "id": "global/additional-command-line-options"
+         "id": "global/additional-command-line-options",
+         "wired": false
         },
         {
          "label": "Log format",
@@ -142,28 +153,32 @@
          "options": [
           "Plain text",
           "HTML"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Collect playback statistics",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "global/collect-playback-statistics"
+         "id": "global/collect-playback-statistics",
+         "wired": false
         },
         {
          "label": "Open configurations folder",
          "info": true,
          "type": "button",
          "caption": "Open",
-         "id": "global/open-configurations-folder"
+         "id": "global/open-configurations-folder",
+         "wired": true
         },
         {
          "label": "Reset all settings",
          "info": true,
          "type": "button",
          "caption": "Reset",
-         "id": "global/reset-all-settings"
+         "id": "global/reset-all-settings",
+         "wired": true
         }
        ]
       },
@@ -176,21 +191,24 @@
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "global/write-to-the-system-log"
+         "id": "global/write-to-the-system-log",
+         "wired": false
         },
         {
          "label": "Include debug messages in the system log",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "global/include-debug-messages-in-the-system-log"
+         "id": "global/include-debug-messages-in-the-system-log",
+         "wired": false
         },
         {
          "label": "System log identity",
          "info": true,
          "type": "text",
          "value": "",
-         "id": "global/system-log-identity"
+         "id": "global/system-log-identity",
+         "wired": false
         },
         {
          "label": "System log facility",
@@ -205,7 +223,8 @@
           "Local1",
           "Local2",
           "Local3"
-         ]
+         ],
+         "wired": false
         }
        ]
       }
@@ -226,14 +245,16 @@
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "interface/use-a-custom-skin"
+         "id": "interface/use-a-custom-skin",
+         "wired": false
         },
         {
          "label": "Skin file",
          "info": true,
          "type": "browse",
          "value": "",
-         "id": "interface/skin-file"
+         "id": "interface/skin-file",
+         "wired": false
         }
        ]
       },
@@ -246,7 +267,8 @@
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "interface/play-video-inside-main-window"
+         "id": "interface/play-video-inside-main-window",
+         "wired": false
         },
         {
          "label": "Resize window to fit video",
@@ -258,35 +280,40 @@
           "Never",
           "When a video opens",
           "Always"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Remember window size and position",
          "info": false,
          "type": "toggle",
          "value": true,
-         "id": "interface/remember-window-size-and-position"
+         "id": "interface/remember-window-size-and-position",
+         "wired": false
         },
         {
          "label": "Keep window above other windows",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "interface/keep-window-above-other-windows"
+         "id": "interface/keep-window-above-other-windows",
+         "wired": false
         },
         {
          "label": "Show window decorations",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "interface/show-window-decorations"
+         "id": "interface/show-window-decorations",
+         "wired": false
         },
         {
          "label": "Show the file name in the title bar",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "interface/show-the-file-name-in-the-title-bar"
+         "id": "interface/show-the-file-name-in-the-title-bar",
+         "wired": false
         },
         {
          "label": "Open fullscreen on",
@@ -298,7 +325,8 @@
           "Current screen",
           "Primary screen",
           "Secondary screen"
-         ]
+         ],
+         "wired": false
         }
        ]
       },
@@ -311,7 +339,8 @@
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "interface/start-in-compact-mode"
+         "id": "interface/start-in-compact-mode",
+         "wired": false
         },
         {
          "label": "Auto-hide the controls",
@@ -323,7 +352,8 @@
           "In fullscreen only",
           "Always",
           "Never"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Hide after",
@@ -335,14 +365,16 @@
           "5 s",
           "10s"
          ],
-         "id": "interface/hide-after"
+         "id": "interface/hide-after",
+         "wired": true
         },
         {
          "label": "Show controls in fullscreen",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "interface/show-controls-in-fullscreen"
+         "id": "interface/show-controls-in-fullscreen",
+         "wired": false
         }
        ]
       },
@@ -355,14 +387,16 @@
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "interface/show-a-system-tray-icon"
+         "id": "interface/show-a-system-tray-icon",
+         "wired": false
         },
         {
          "label": "Start minimized to the tray",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "interface/start-minimized-to-the-tray"
+         "id": "interface/start-minimized-to-the-tray",
+         "wired": false
         },
         {
          "label": "Show a popup when the track changew",
@@ -374,7 +408,8 @@
           "When minimized",
           "Always",
           "Never"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Popup duration",
@@ -386,7 +421,8 @@
           "5 s",
           "10s"
          ],
-         "id": "interface/popup-duration"
+         "id": "interface/popup-duration",
+         "wired": false
         }
        ]
       },
@@ -399,7 +435,8 @@
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "interface/show-the-playlist-as-a-tree"
+         "id": "interface/show-the-playlist-as-a-tree",
+         "wired": false
         }
        ]
       },
@@ -416,14 +453,16 @@
           "10%",
           "100%"
          ],
-         "id": "interface/window-opacity"
+         "id": "interface/window-opacity",
+         "wired": false
         },
         {
          "label": "Pause video when window is minimized",
          "info": false,
          "type": "toggle",
          "value": false,
-         "id": "interface/pause-video-when-window-is-minimized"
+         "id": "interface/pause-video-when-window-is-minimized",
+         "wired": false
         },
         {
          "label": "Bring VLC to the front when playback starts",
@@ -435,28 +474,32 @@
           "Video",
           "Video and audio",
           "Never"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Show cover art in the window when playing audio",
          "info": false,
          "type": "toggle",
          "value": true,
-         "id": "interface/show-cover-art-in-the-window-when-playing-audio"
+         "id": "interface/show-cover-art-in-the-window-when-playing-audio",
+         "wired": false
         },
         {
          "label": "Show the file browser inside the open dialog",
          "info": false,
          "type": "toggle",
          "value": true,
-         "id": "interface/show-the-file-browser-inside-the-open-dialog"
+         "id": "interface/show-the-file-browser-inside-the-open-dialog",
+         "wired": false
         },
         {
          "label": "Allow the app icon to change",
          "info": false,
          "type": "toggle",
          "value": true,
-         "id": "interface/allow-the-app-icon-to-change"
+         "id": "interface/allow-the-app-icon-to-change",
+         "wired": false
         },
         {
          "label": "Fullscreen controls opacity",
@@ -467,7 +510,8 @@
           "10%",
           "100%"
          ],
-         "id": "interface/fullscreen-controls-opacity"
+         "id": "interface/fullscreen-controls-opacity",
+         "wired": false
         },
         {
          "label": "Fullscreen controls sensitivity",
@@ -479,7 +523,8 @@
           "Medium",
           "High"
          ],
-         "id": "interface/fullscreen-controls-sensitivity"
+         "id": "interface/fullscreen-controls-sensitivity",
+         "wired": false
         }
        ]
       }
@@ -500,28 +545,32 @@
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "privacy/save-recently-played-items"
+         "id": "privacy/save-recently-played-items",
+         "wired": false
         },
         {
          "label": "Remember the playback position",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "privacy/remember-the-playback-position"
+         "id": "privacy/remember-the-playback-position",
+         "wired": false
         },
         {
          "label": "Never remember items matching",
          "info": true,
          "type": "text",
          "value": "",
-         "id": "privacy/never-remember-items-matching"
+         "id": "privacy/never-remember-items-matching",
+         "wired": false
         },
         {
          "label": "Clear history now",
          "info": true,
          "type": "button",
          "caption": "Clear",
-         "id": "privacy/clear-history-now"
+         "id": "privacy/clear-history-now",
+         "wired": true
         }
        ]
       },
@@ -534,28 +583,32 @@
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "privacy/fetch-titles-and-cover-art-from-the-internet"
+         "id": "privacy/fetch-titles-and-cover-art-from-the-internet",
+         "wired": false
         },
         {
          "label": "Submit played tracks to last.fm",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "privacy/submit-played-tracks-to-last-fm"
+         "id": "privacy/submit-played-tracks-to-last-fm",
+         "wired": false
         },
         {
          "label": "Last.fm username",
          "info": true,
          "type": "text",
          "value": "",
-         "id": "privacy/last-fm-username"
+         "id": "privacy/last-fm-username",
+         "wired": false
         },
         {
          "label": "Last.fm submission URL",
          "info": true,
          "type": "text",
          "value": "",
-         "id": "privacy/last-fm-submission-url"
+         "id": "privacy/last-fm-submission-url",
+         "wired": false
         }
        ]
       }
@@ -576,14 +629,16 @@
          "info": false,
          "type": "button",
          "caption": "Edit Keyboard Shortcuts",
-         "id": "controls/defaults"
+         "id": "controls/defaults",
+         "wired": true
         },
         {
          "label": "Reset all shortcuts",
          "info": false,
          "type": "button",
          "caption": "Reset",
-         "id": "controls/reset-all-shortcuts"
+         "id": "controls/reset-all-shortcuts",
+         "wired": true
         }
        ]
       },
@@ -596,28 +651,32 @@
          "info": false,
          "type": "text",
          "value": "3 s",
-         "id": "controls/very-short-skip"
+         "id": "controls/very-short-skip",
+         "wired": true
         },
         {
          "label": "Short skip",
          "info": false,
          "type": "text",
          "value": "10 s",
-         "id": "controls/short-skip"
+         "id": "controls/short-skip",
+         "wired": true
         },
         {
          "label": "Medium skip",
          "info": false,
          "type": "text",
          "value": "60 s",
-         "id": "controls/medium-skip"
+         "id": "controls/medium-skip",
+         "wired": true
         },
         {
          "label": "Long skip",
          "info": false,
          "type": "text",
          "value": "300 s",
-         "id": "controls/long-skip"
+         "id": "controls/long-skip",
+         "wired": true
         }
        ]
       },
@@ -634,7 +693,8 @@
          "options": [
           "Play / Pause",
           "Nothing"
-         ]
+         ],
+         "wired": true
         },
         {
          "label": "Double click on the video",
@@ -645,7 +705,8 @@
          "options": [
           "Toggle fullscreen",
           "Nothing"
-         ]
+         ],
+         "wired": true
         },
         {
          "label": "Scroll wheel",
@@ -657,7 +718,8 @@
           "Volume",
           "Seek",
           "Nothing"
-         ]
+         ],
+         "wired": true
         },
         {
          "label": "Horizontal scroll",
@@ -669,14 +731,16 @@
           "Seek",
           "Volume",
           "Nothing"
-         ]
+         ],
+         "wired": true
         },
         {
          "label": "Reverse scroll direction",
          "info": false,
          "type": "toggle",
          "value": false,
-         "id": "controls/reverse-scroll-direction"
+         "id": "controls/reverse-scroll-direction",
+         "wired": false
         }
        ]
       },
@@ -689,14 +753,16 @@
          "info": false,
          "type": "toggle",
          "value": false,
-         "id": "controls/web-remote-control"
+         "id": "controls/web-remote-control",
+         "wired": false
         },
         {
          "label": "Port",
          "info": false,
          "type": "text",
          "value": "",
-         "id": "controls/port"
+         "id": "controls/port",
+         "wired": false
         }
        ]
       }
@@ -727,14 +793,16 @@
           "Always",
           "Ask",
           "Never"
-         ]
+         ],
+         "wired": true
         },
         {
          "label": "Start playing as soon as a file opens",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "playback/start-playing-as-soon-as-a-file-opens"
+         "id": "playback/start-playing-as-soon-as-a-file-opens",
+         "wired": false
         },
         {
          "label": "Default playback speed",
@@ -751,14 +819,16 @@
           "1.75",
           "2"
          ],
-         "id": "playback/default-playback-speed"
+         "id": "playback/default-playback-speed",
+         "wired": true
         },
         {
          "label": "Pause when another app uses audio",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "playback/pause-when-another-app-uses-audio"
+         "id": "playback/pause-when-another-app-uses-audio",
+         "wired": false
         }
        ]
       },
@@ -778,7 +848,8 @@
           "720p",
           "480p",
           "360p"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Preferred menu language",
@@ -802,21 +873,24 @@
           "Русский",
           "Türkçe",
           "中文"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Default audio track",
          "info": true,
          "type": "text",
          "value": "1",
-         "id": "playback/default-audio-track"
+         "id": "playback/default-audio-track",
+         "wired": false
         },
         {
          "label": "Default subtitle track",
          "info": true,
          "type": "text",
          "value": "1",
-         "id": "playback/default-subtitle-track"
+         "id": "playback/default-subtitle-track",
+         "wired": false
         }
        ]
       },
@@ -834,21 +908,24 @@
           "Off",
           "Current item",
           "All"
-         ]
+         ],
+         "wired": true
         },
         {
          "label": "Shuffle",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "playback/shuffle"
+         "id": "playback/shuffle",
+         "wired": false
         },
         {
          "label": "Stop after each item",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "playback/stop-after-each-item"
+         "id": "playback/stop-after-each-item",
+         "wired": false
         },
         {
          "label": "When playback finishes",
@@ -860,7 +937,8 @@
           "Stop",
           "Close the player",
           "Quit"
-         ]
+         ],
+         "wired": true
         }
        ]
       },
@@ -873,14 +951,16 @@
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "playback/seek-precisely"
+         "id": "playback/seek-precisely",
+         "wired": false
         },
         {
          "label": "Show thumbnail while scrubbing",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "playback/show-thumbnail-while-scrubbing"
+         "id": "playback/show-thumbnail-while-scrubbing",
+         "wired": false
         }
        ]
       },
@@ -896,7 +976,8 @@
          "id": "playback/default-optical-drive",
          "options": [
           "-"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Repair damaged AVI files",
@@ -908,14 +989,16 @@
           "Ask",
           "Always",
           "Never"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Load matching .mkv files from the same folder",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "playback/load-matching-mkv-files-from-the-same-folder"
+         "id": "playback/load-matching-mkv-files-from-the-same-folder",
+         "wired": false
         }
        ]
       },
@@ -928,7 +1011,8 @@
          "info": true,
          "type": "browse",
          "value": "",
-         "id": "playback/time-shift-buffer-folder"
+         "id": "playback/time-shift-buffer-folder",
+         "wired": false
         },
         {
          "label": "Time-shift buffer size",
@@ -940,7 +1024,8 @@
           "Small",
           "Medium",
           "Large"
-         ]
+         ],
+         "wired": false
         }
        ]
       }
@@ -961,28 +1046,32 @@
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "video/enable-video"
+         "id": "video/enable-video",
+         "wired": false
         },
         {
          "label": "Start videos in fullscreen",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "video/start-videos-in-fullscreen"
+         "id": "video/start-videos-in-fullscreen",
+         "wired": false
         },
         {
          "label": "Stop the screensaver during playback",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "video/stop-the-screensaver-during-playback"
+         "id": "video/stop-the-screensaver-during-playback",
+         "wired": false
         },
         {
          "label": "Play video as desktop wallpaper",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "video/play-video-as-desktop-wallpaper"
+         "id": "video/play-video-as-desktop-wallpaper",
+         "wired": false
         }
        ]
       },
@@ -996,7 +1085,8 @@
          "type": "slider",
          "value": 0.5,
          "ticks": [],
-         "id": "video/hue"
+         "id": "video/hue",
+         "wired": true
         },
         {
          "label": "Brightness",
@@ -1004,7 +1094,8 @@
          "type": "slider",
          "value": 0.5,
          "ticks": [],
-         "id": "video/brightness"
+         "id": "video/brightness",
+         "wired": true
         },
         {
          "label": "Contrast",
@@ -1012,7 +1103,8 @@
          "type": "slider",
          "value": 0.5,
          "ticks": [],
-         "id": "video/contrast"
+         "id": "video/contrast",
+         "wired": true
         },
         {
          "label": "Saturation",
@@ -1020,7 +1112,8 @@
          "type": "slider",
          "value": 0.5,
          "ticks": [],
-         "id": "video/saturation"
+         "id": "video/saturation",
+         "wired": true
         },
         {
          "label": "Gamma",
@@ -1028,14 +1121,16 @@
          "type": "slider",
          "value": 0.5,
          "ticks": [],
-         "id": "video/gamma"
+         "id": "video/gamma",
+         "wired": true
         },
         {
          "label": "Reset picture",
          "info": false,
          "type": "button",
          "caption": "Reset",
-         "id": "video/reset-picture"
+         "id": "video/reset-picture",
+         "wired": true
         }
        ]
       },
@@ -1053,7 +1148,8 @@
           "Automatic",
           "On",
           "Off"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Method",
@@ -1071,7 +1167,8 @@
           "X",
           "Yadif",
           "Yadif (2x)"
-         ]
+         ],
+         "wired": false
         }
        ]
       },
@@ -1095,7 +1192,8 @@
           "2.21:1",
           "2.35:1",
           "2.39:1"
-         ]
+         ],
+         "wired": true
         },
         {
          "label": "Crop",
@@ -1115,14 +1213,16 @@
           "5:3",
           "5:4",
           "1:1"
-         ]
+         ],
+         "wired": true
         },
         {
          "label": "Scale video to the window",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "video/scale-video-to-the-window"
+         "id": "video/scale-video-to-the-window",
+         "wired": false
         },
         {
          "label": "Zoom",
@@ -1136,7 +1236,8 @@
           "1:2",
           "Original size",
           "2:1"
-         ]
+         ],
+         "wired": true
         },
         {
          "label": "Position in the window",
@@ -1150,7 +1251,8 @@
           "Bottom",
           "Left",
           "Right"
-         ]
+         ],
+         "wired": false
         }
        ]
       },
@@ -1163,14 +1265,16 @@
          "info": true,
          "type": "browse",
          "value": "",
-         "id": "video/save-to"
+         "id": "video/save-to",
+         "wired": false
         },
         {
          "label": "File name prefix",
          "info": true,
          "type": "text",
          "value": "1",
-         "id": "video/file-name-prefix"
+         "id": "video/file-name-prefix",
+         "wired": false
         },
         {
          "label": "Format",
@@ -1182,7 +1286,8 @@
           "PNG",
           "JPG",
           "TIFF"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Size",
@@ -1193,21 +1298,24 @@
          "options": [
           "Same as video",
           "Window size"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Number files sequentially",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "video/number-files-sequentially"
+         "id": "video/number-files-sequentially",
+         "wired": false
         },
         {
          "label": "Show a preview after capture",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "video/show-a-preview-after-capture"
+         "id": "video/show-a-preview-after-capture",
+         "wired": false
         }
        ]
       },
@@ -1220,21 +1328,24 @@
          "info": true,
          "type": "text",
          "value": "",
-         "id": "video/custom-aspect-ratios"
+         "id": "video/custom-aspect-ratios",
+         "wired": false
         },
         {
          "label": "Custom crop ratios",
          "info": true,
          "type": "text",
          "value": "",
-         "id": "video/custom-crop-ratios"
+         "id": "video/custom-crop-ratios",
+         "wired": false
         },
         {
          "label": "Monitor pixel aspect ratio",
          "info": true,
          "type": "text",
          "value": "1:1",
-         "id": "video/monitor-pixel-aspect-ratio"
+         "id": "video/monitor-pixel-aspect-ratio",
+         "wired": false
         },
         {
          "label": "Time-shift buffer size",
@@ -1246,7 +1357,8 @@
           "Small",
           "Medium",
           "Large"
-         ]
+         ],
+         "wired": false
         }
        ]
       }
@@ -1267,7 +1379,8 @@
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "audio/enable-audio"
+         "id": "audio/enable-audio",
+         "wired": false
         },
         {
          "label": "Output device",
@@ -1277,7 +1390,8 @@
          "id": "audio/output-device",
          "options": [
           "System default"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Speaker setup",
@@ -1293,7 +1407,8 @@
           "4.0",
           "5.1",
           "7.1"
-         ]
+         ],
+         "wired": false
         }
        ]
       },
@@ -1311,7 +1426,8 @@
           "200%",
           "300%"
          ],
-         "id": "audio/maximum-volume"
+         "id": "audio/maximum-volume",
+         "wired": false
         },
         {
          "label": "Startup volume",
@@ -1323,14 +1439,16 @@
          ],
          "value": "Remember last volume",
          "field": "200%",
-         "id": "audio/startup-volume"
+         "id": "audio/startup-volume",
+         "wired": false
         },
         {
          "label": "Volume step",
          "info": true,
          "type": "text",
          "value": "1",
-         "id": "audio/volume-step"
+         "id": "audio/volume-step",
+         "wired": false
         }
        ]
       },
@@ -1343,21 +1461,24 @@
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "audio/normalize-loudness"
+         "id": "audio/normalize-loudness",
+         "wired": false
         },
         {
          "label": "Target level",
          "info": true,
          "type": "text",
          "value": "1",
-         "id": "audio/target-level"
+         "id": "audio/target-level",
+         "wired": false
         },
         {
          "label": "Night mode",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "audio/night-mode"
+         "id": "audio/night-mode",
+         "wired": false
         },
         {
          "label": "Replay gain",
@@ -1369,14 +1490,16 @@
           "Off",
           "Track",
           "Album"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Replay gain preamp",
          "info": true,
          "type": "text",
          "value": "0.0",
-         "id": "audio/replay-gain-preamp"
+         "id": "audio/replay-gain-preamp",
+         "wired": false
         }
        ]
       },
@@ -1389,7 +1512,8 @@
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "audio/equalizer"
+         "id": "audio/equalizer",
+         "wired": true
         },
         {
          "label": "Equalizer preset",
@@ -1399,27 +1523,31 @@
          "id": "audio/equalizer-preset",
          "options": [
           "None"
-         ]
+         ],
+         "wired": true
         },
         {
          "label": "Equalizer bands",
          "info": false,
          "type": "equalizer",
-         "id": "audio/equalizer-bands"
+         "id": "audio/equalizer-bands",
+         "wired": true
         },
         {
          "label": "Two-pass",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "audio/two-pass"
+         "id": "audio/two-pass",
+         "wired": false
         },
         {
          "label": "Spatial audio",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "audio/spatial-audio"
+         "id": "audio/spatial-audio",
+         "wired": false
         },
         {
          "label": "Spatial audio mode",
@@ -1430,42 +1558,48 @@
          "options": [
           "Headphone virtualization",
           "Speakers"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Stereo widening",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "audio/stereo-widening"
+         "id": "audio/stereo-widening",
+         "wired": false
         },
         {
          "label": "Compressor",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "audio/compressor"
+         "id": "audio/compressor",
+         "wired": false
         },
         {
          "label": "Pitch shift",
          "info": true,
          "type": "text",
          "value": "0.00",
-         "id": "audio/pitch-shift"
+         "id": "audio/pitch-shift",
+         "wired": false
         },
         {
          "label": "Chorus/flanger",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "audio/chorus-flanger"
+         "id": "audio/chorus-flanger",
+         "wired": false
         },
         {
          "label": "Karaoke",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "audio/karaoke"
+         "id": "audio/karaoke",
+         "wired": false
         }
        ]
       },
@@ -1495,14 +1629,16 @@
           "Русский",
           "Türkçe",
           "中文"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Audio delay",
          "info": true,
          "type": "text",
          "value": "0.00",
-         "id": "audio/audio-delay"
+         "id": "audio/audio-delay",
+         "wired": false
         }
        ]
       },
@@ -1524,7 +1660,8 @@
           "VU meter",
           "Goom",
           "projectM"
-         ]
+         ],
+         "wired": true
         }
        ]
       },
@@ -1537,7 +1674,8 @@
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "audio/pass-compressed-audio-to-the-receiver"
+         "id": "audio/pass-compressed-audio-to-the-receiver",
+         "wired": false
         },
         {
          "label": "Detect Dolby Surround",
@@ -1549,7 +1687,8 @@
           "Automatic",
           "On",
           "Off"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Resampling quality",
@@ -1561,7 +1700,8 @@
           "Fast",
           "Balanced",
           "Best"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Media role",
@@ -1579,7 +1719,8 @@
           "Production",
           "Accessibility",
           "Test"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Visualization size",
@@ -1592,7 +1733,8 @@
           "Small",
           "Medium",
           "Large"
-         ]
+         ],
+         "wired": false
         }
        ]
       }
@@ -1613,7 +1755,8 @@
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "subtitles/enable-subtitles"
+         "id": "subtitles/enable-subtitles",
+         "wired": false
         },
         {
          "label": "Preferred language",
@@ -1637,7 +1780,8 @@
           "Русский",
           "Türkçe",
           "中文"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Text encoding",
@@ -1653,7 +1797,8 @@
           "ISO-8859-6 (Arabic)",
           "Windows-1252 (Western)",
           "ISO-8859-1 (Western)"
-         ]
+         ],
+         "wired": false
         }
        ]
       },
@@ -1666,7 +1811,8 @@
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "subtitles/load-subtitle-files-automatically"
+         "id": "subtitles/load-subtitle-files-automatically",
+         "wired": false
         },
         {
          "label": "File name matching",
@@ -1678,7 +1824,8 @@
           "Title with extra characters",
           "Exact title",
           "Any file in the folder"
-         ]
+         ],
+         "wired": false
         }
        ]
       },
@@ -1691,7 +1838,8 @@
          "info": true,
          "type": "text",
          "value": "System, sans-serif",
-         "id": "subtitles/font"
+         "id": "subtitles/font",
+         "wired": true
         },
         {
          "label": "Size values",
@@ -1702,7 +1850,8 @@
           "Pixels"
          ],
          "value": "Relative",
-         "id": "subtitles/size-values"
+         "id": "subtitles/size-values",
+         "wired": false
         },
         {
          "label": "Font size",
@@ -1717,21 +1866,24 @@
           "Normal",
           "Large",
           "Larger"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Bold",
          "info": false,
          "type": "toggle",
          "value": false,
-         "id": "subtitles/bold"
+         "id": "subtitles/bold",
+         "wired": false
         },
         {
          "label": "Text color",
          "info": false,
          "type": "color",
          "value": "#FFFFFF",
-         "id": "subtitles/text-color"
+         "id": "subtitles/text-color",
+         "wired": true
         },
         {
          "label": "Text opacity",
@@ -1743,7 +1895,8 @@
           "50%",
           "100%"
          ],
-         "id": "subtitles/text-opacity"
+         "id": "subtitles/text-opacity",
+         "wired": false
         },
         {
          "label": "Outline thickness",
@@ -1756,28 +1909,32 @@
           "Thin",
           "Normal",
           "Thick"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Outline color",
          "info": false,
          "type": "color",
          "value": "#000000",
-         "id": "subtitles/outline-color"
+         "id": "subtitles/outline-color",
+         "wired": true
         },
         {
          "label": "Shadow",
          "info": false,
          "type": "toggle",
          "value": true,
-         "id": "subtitles/shadow"
+         "id": "subtitles/shadow",
+         "wired": false
         },
         {
          "label": "Shadow color",
          "info": false,
          "type": "color",
          "value": "#000000",
-         "id": "subtitles/shadow-color"
+         "id": "subtitles/shadow-color",
+         "wired": false
         },
         {
          "label": "Shadow distance",
@@ -1790,7 +1947,8 @@
           "Small",
           "Medium",
           "Large"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Background",
@@ -1802,14 +1960,16 @@
           "None",
           "Box",
           "Line"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Background color",
          "info": false,
          "type": "color",
          "value": "#000000",
-         "id": "subtitles/background-color"
+         "id": "subtitles/background-color",
+         "wired": false
         },
         {
          "label": "Background opacity",
@@ -1821,7 +1981,8 @@
           "50%",
           "100%"
          ],
-         "id": "subtitles/background-opacity"
+         "id": "subtitles/background-opacity",
+         "wired": false
         },
         {
          "label": "Vertical position",
@@ -1833,7 +1994,8 @@
           "Bottom",
           "Middle",
           "Top"
-         ]
+         ],
+         "wired": false
         }
        ]
       },
@@ -1851,7 +2013,8 @@
           "0 s",
           "+5 s"
          ],
-         "id": "subtitles/subtitle-delay"
+         "id": "subtitles/subtitle-delay",
+         "wired": false
         }
        ]
       },
@@ -1864,7 +2027,8 @@
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "subtitles/show-feedback-for-shortcuts"
+         "id": "subtitles/show-feedback-for-shortcuts",
+         "wired": false
         },
         {
          "label": "Show feedback for",
@@ -1875,14 +2039,16 @@
           "0.5 s",
           "5 s"
          ],
-         "id": "subtitles/show-feedback-for"
+         "id": "subtitles/show-feedback-for",
+         "wired": false
         },
         {
          "label": "Show filename when a video starts",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "subtitles/show-filename-when-a-video-starts"
+         "id": "subtitles/show-filename-when-a-video-starts",
+         "wired": false
         },
         {
          "label": "Show filename for",
@@ -1893,7 +2059,8 @@
           "1 s",
           "10 s"
          ],
-         "id": "subtitles/show-filename-for"
+         "id": "subtitles/show-filename-for",
+         "wired": false
         }
        ]
       },
@@ -1906,21 +2073,24 @@
          "info": true,
          "type": "text",
          "value": "",
-         "id": "subtitles/load-subtitles-from-these-folders"
+         "id": "subtitles/load-subtitles-from-these-folders",
+         "wired": false
         },
         {
          "label": "Ignore styling in ASS and SSA subtitles",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "subtitles/ignore-styling-in-ass-and-ssa-subtitles"
+         "id": "subtitles/ignore-styling-in-ass-and-ssa-subtitles",
+         "wired": false
         },
         {
          "label": "Shadow angle",
          "info": true,
          "type": "text",
          "value": "0",
-         "id": "subtitles/shadow-angle"
+         "id": "subtitles/shadow-angle",
+         "wired": false
         },
         {
          "label": "Text direction",
@@ -1932,14 +2102,16 @@
           "Automatic",
           "Left to right",
           "Right to left"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Monospace font",
          "info": true,
          "type": "text",
          "value": "System monospace",
-         "id": "subtitles/monospace-font"
+         "id": "subtitles/monospace-font",
+         "wired": false
         },
         {
          "label": "Visualization size",
@@ -1952,7 +2124,8 @@
           "Small",
           "Medium",
           "Large"
-         ]
+         ],
+         "wired": false
         }
        ]
       }
@@ -1973,21 +2146,24 @@
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "library/only-allow-one-vlc-window"
+         "id": "library/only-allow-one-vlc-window",
+         "wired": false
         },
         {
          "label": "Apply to files opened from the file manager",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "library/apply-to-files-opened-from-the-file-manager"
+         "id": "library/apply-to-files-opened-from-the-file-manager",
+         "wired": false
         },
         {
          "label": "Add to the playlist instead of replacing it",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "library/add-to-the-playlist-instead-of-replacing-it"
+         "id": "library/add-to-the-playlist-instead-of-replacing-it",
+         "wired": false
         },
         {
          "label": "When opening a folder",
@@ -1998,14 +2174,16 @@
          "options": [
           "Include subfolders",
           "This folder only"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Show hidden files",
          "info": true,
          "type": "toggle",
          "value": false,
-         "id": "library/show-hidden-files"
+         "id": "library/show-hidden-files",
+         "wired": false
         }
        ]
       },
@@ -2023,14 +2201,16 @@
           "From the file only",
           "From the file and the network",
           "Never"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Use the media library",
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "library/use-the-media-library"
+         "id": "library/use-the-media-library",
+         "wired": false
         }
        ]
       }
@@ -2061,35 +2241,40 @@
           "Low",
           "Normal",
           "High"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Local files",
          "info": false,
          "type": "text",
          "value": "",
-         "id": "network/local-files"
+         "id": "network/local-files",
+         "wired": false
         },
         {
          "label": "Discs",
          "info": false,
          "type": "text",
          "value": "",
-         "id": "network/discs"
+         "id": "network/discs",
+         "wired": false
         },
         {
          "label": "Network streams",
          "info": false,
          "type": "text",
          "value": "",
-         "id": "network/network-streams"
+         "id": "network/network-streams",
+         "wired": false
         },
         {
          "label": "Live capture",
          "info": false,
          "type": "text",
          "value": "",
-         "id": "network/live-capture"
+         "id": "network/live-capture",
+         "wired": false
         }
        ]
       },
@@ -2102,14 +2287,16 @@
          "info": true,
          "type": "text",
          "value": "System proxy",
-         "id": "network/http-proxy"
+         "id": "network/http-proxy",
+         "wired": false
         },
         {
          "label": "HTTP proxy password",
          "info": true,
          "type": "text",
          "value": "",
-         "id": "network/http-proxy-password"
+         "id": "network/http-proxy-password",
+         "wired": false
         }
        ]
       },
@@ -2122,7 +2309,8 @@
          "info": true,
          "type": "toggle",
          "value": true,
-         "id": "network/verify-certificates-against-the-system-trust-store"
+         "id": "network/verify-certificates-against-the-system-trust-store",
+         "wired": false
         },
         {
          "label": "Cipher preference",
@@ -2134,7 +2322,8 @@
           "Balanced",
           "Most secure",
           "Most compatible"
-         ]
+         ],
+         "wired": false
         }
        ]
       }
@@ -2161,7 +2350,8 @@
           "Direct3D 11",
           "DXVA 2",
           "Off"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Video post-processing",
@@ -2174,7 +2364,8 @@
           "Low",
           "Medium",
           "High"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Skip the H.264 loop filter",
@@ -2188,14 +2379,16 @@
           "Bidirectional frames",
           "Non-key frames",
           "Always"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Decoding threads",
          "info": true,
          "type": "text",
          "value": "0",
-         "id": "performance/decoding-threads"
+         "id": "performance/decoding-threads",
+         "wired": false
         }
        ]
       },
@@ -2208,28 +2401,32 @@
          "info": false,
          "type": "toggle",
          "value": true,
-         "id": "performance/drop-frames-when-the-system-can-t-keep-up"
+         "id": "performance/drop-frames-when-the-system-can-t-keep-up",
+         "wired": false
         },
         {
          "label": "Give VLC real-time priority",
          "info": false,
          "type": "toggle",
          "value": false,
-         "id": "performance/give-vlc-real-time-priority"
+         "id": "performance/give-vlc-real-time-priority",
+         "wired": false
         },
         {
          "label": "Process priority",
          "info": true,
          "type": "text",
          "value": "0",
-         "id": "performance/process-priority"
+         "id": "performance/process-priority",
+         "wired": false
         },
         {
          "label": "Rescan plugins",
          "info": false,
          "type": "button",
          "caption": "Rescan",
-         "id": "performance/rescan-plugins"
+         "id": "performance/rescan-plugins",
+         "wired": true
         }
        ]
       },
@@ -2245,7 +2442,8 @@
          "id": "performance/encoder",
          "options": [
           "Automatic"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Decoder",
@@ -2255,7 +2453,8 @@
          "id": "performance/decoder",
          "options": [
           "Automatic"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Clock synchronisation",
@@ -2267,21 +2466,24 @@
           "Default",
           "Off",
           "On"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Clock jitter",
          "info": true,
          "type": "text",
          "value": "5000 ms",
-         "id": "performance/clock-jitter"
+         "id": "performance/clock-jitter",
+         "wired": false
         },
         {
          "label": "Clock reference averaging",
          "info": true,
          "type": "text",
          "value": "40",
-         "id": "performance/clock-reference-averaging"
+         "id": "performance/clock-reference-averaging",
+         "wired": false
         }
        ]
       }
@@ -2302,14 +2504,16 @@
          "info": true,
          "type": "browse",
          "value": "",
-         "id": "recording/save-recordings-to"
+         "id": "recording/save-recordings-to",
+         "wired": false
         },
         {
          "label": "Record without re-encoding when possible",
          "info": false,
          "type": "toggle",
          "value": true,
-         "id": "recording/record-without-re-encoding-when-possible"
+         "id": "recording/record-without-re-encoding-when-possible",
+         "wired": false
         }
        ]
       },
@@ -2322,7 +2526,8 @@
          "info": false,
          "type": "toggle",
          "value": true,
-         "id": "recording/discover-cast-devices"
+         "id": "recording/discover-cast-devices",
+         "wired": false
         },
         {
          "label": "Cast quality",
@@ -2335,7 +2540,8 @@
           "Low",
           "Medium",
           "High"
-         ]
+         ],
+         "wired": false
         }
        ]
       },
@@ -2348,28 +2554,32 @@
          "info": false,
          "type": "toggle",
          "value": true,
-         "id": "recording/play-locally-while-streaming"
+         "id": "recording/play-locally-while-streaming",
+         "wired": false
         },
         {
          "label": "Include audio",
          "info": false,
          "type": "toggle",
          "value": true,
-         "id": "recording/include-audio"
+         "id": "recording/include-audio",
+         "wired": false
         },
         {
          "label": "Include video",
          "info": false,
          "type": "toggle",
          "value": true,
-         "id": "recording/include-video"
+         "id": "recording/include-video",
+         "wired": false
         },
         {
          "label": "include subtitles",
          "info": false,
          "type": "toggle",
          "value": true,
-         "id": "recording/include-subtitles"
+         "id": "recording/include-subtitles",
+         "wired": false
         },
         {
          "label": "Encoding preset",
@@ -2387,7 +2597,8 @@
           "Slow",
           "Slower",
           "Veryslow"
-         ]
+         ],
+         "wired": false
         },
         {
          "label": "Tuning",
@@ -2403,7 +2614,8 @@
           "Still image",
           "Fast decode",
           "Zero latency"
-         ]
+         ],
+         "wired": false
         }
        ]
       }
@@ -2424,7 +2636,8 @@
          "info": false,
          "type": "toggle",
          "value": true,
-         "id": "extensions/load-add-ons-on-startup"
+         "id": "extensions/load-add-ons-on-startup",
+         "wired": false
         }
        ]
       }

@@ -20,6 +20,8 @@ Run:  python tools/gen_settings.py
 """
 import json, glob, os, re, sys
 
+import audit_settings  # tools/audit_settings.py: which rows the app applies
+
 sys.stdout.reconfigure(encoding="utf-8")
 HERE = os.path.dirname(os.path.abspath(__file__))
 NODES = os.path.join(HERE, "..", "design", "figma", "nodes")
@@ -360,6 +362,8 @@ def main():
                             opts = [r["value"]] + opts
                         r["options"] = opts
 
+    # Keep each row's "wired" stamp (the settings screen shades the rows that are not).
+    audit_settings.stamp(out)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
