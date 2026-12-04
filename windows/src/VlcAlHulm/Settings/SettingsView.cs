@@ -312,7 +312,7 @@ public sealed partial class SettingsView : UserControl
         var text = Text(row.Label);
         ToolTipService.SetToolTip(text, row.Wired ? row.Label : $"{row.Label}\n{IncompleteTip}");
         label.Children.Add(text);
-        var info = row.Info ? new VIcon { Glyph = "info", Size = 18, Foreground = B("FG.A4") } : null;
+        var info = row.Info ? new VIcon { Glyph = "info", Size = 16, Foreground = B("FG.A4") } : null;
         if (info is not null) label.Children.Add(info);
         grid.Children.Add(label);
 

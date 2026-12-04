@@ -64,6 +64,12 @@ public sealed partial class VIcon : UserControl
         _ => 1.5 * scale,
     };
 
+    /// <summary>
+    /// Optical centring (plan 4, U1), in 24px units: the play triangle's box is centred, but its weight
+    /// (centroid, x 10.8) sits left of the middle, so it moves right by half that gap.
+    /// </summary>
+    private static readonly Dictionary<string, double> Optical = new() { ["play"] = 0.7 };
+
     /// <summary>Icons that point along the reading direction; in right-to-left layouts they mirror.</summary>
     private static readonly string[] Directional = ["arrow.left", "arrow.right", "chevron.left", "chevron.right", "sidebar.left", "crumb"];
 
@@ -76,7 +82,8 @@ public sealed partial class VIcon : UserControl
         // its weight. (Not a transform on the geometry: the parser hands identical markup the same
         // Geometry object, and changing it changed every icon that shares it.)
         var scale = Size / 24;
-        var canvas = new Canvas { Width = 24, Height = 24, RenderTransform = new ScaleTransform { ScaleX = scale, ScaleY = scale } };
+        var nudge = Glyph is { } name && Optical.TryGetValue(name.Split('.')[0], out var dx) ? dx * scale : 0;
+        var canvas = new Canvas { Width = 24, Height = 24, RenderTransform = new CompositeTransform { ScaleX = scale, ScaleY = scale, TranslateX = nudge } };
         if (Glyph is { } key && (IconData.All.TryGetValue(key, out var parts) || IconData.All.TryGetValue(key.Split('.')[0], out parts)))
         {
             foreach (var part in parts)

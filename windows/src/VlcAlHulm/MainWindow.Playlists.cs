@@ -2,10 +2,12 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Shapes;
 using VlcAlHulm.Controls;
 using VlcAlHulm.Library;
+using VlcAlHulm.Motion;
 using VlcAlHulm.Settings;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage;
@@ -75,10 +77,26 @@ public sealed partial class MainWindow
             CloseTopDialog();
             result.TrySetResult(ok);
         };
+        _dialogExit?.Stop();
+        _dialogExit = null;
+        var first = DialogOverlay.Visibility != Visibility.Visible;
         DialogHost.Child = dialog;
         DialogOverlay.Visibility = Visibility.Visible;
+        DialogOverlay.IsHitTestVisible = true;
+        // Plan 4, U3/U4: the dimmed window fades in, the dialog fades in from 96 %.
+        var board = new Storyboard();
+        if (first) MotionTokens.Add(board, DialogOverlay, "Opacity", 0, 1, MotionTokens.Normal, entering: true);
+        else DialogOverlay.Opacity = 1;
+        DialogHost.RenderTransformOrigin = new Windows.Foundation.Point(0.5, 0.5);
+        DialogHost.RenderTransform = new ScaleTransform();
+        MotionTokens.Add(board, DialogHost, "Opacity", 0, 1, MotionTokens.Normal, entering: true);
+        MotionTokens.Add(board, DialogHost, "(UIElement.RenderTransform).(ScaleTransform.ScaleX)", 0.96, 1, MotionTokens.Normal, entering: true);
+        MotionTokens.Add(board, DialogHost, "(UIElement.RenderTransform).(ScaleTransform.ScaleY)", 0.96, 1, MotionTokens.Normal, entering: true);
+        board.Begin();
         return result.Task;
     }
+
+    private Storyboard? _dialogExit; // the last dialog fading out
 
     private void CloseTopDialog()
     {
@@ -86,12 +104,24 @@ public sealed partial class MainWindow
         {
             DialogHost.Child = below.Dialog;
             _dialogResult = below.Result;
+            (below.Dialog as DialogFrame)?.FocusFirst();
             return;
         }
-        DialogOverlay.Visibility = Visibility.Collapsed;
-        DialogHost.Child = null;
         _dialogResult = null;
         Root.Focus(FocusState.Programmatic);
+        // The last one fades out with the dimming (clicks pass through meanwhile), then the overlay goes.
+        DialogOverlay.IsHitTestVisible = false;
+        var board = _dialogExit = new Storyboard();
+        MotionTokens.Add(board, DialogOverlay, "Opacity", 1, 0, MotionTokens.Fast, entering: false);
+        board.Completed += (_, _) =>
+        {
+            if (!ReferenceEquals(_dialogExit, board)) return;
+            _dialogExit = null;
+            DialogOverlay.Visibility = Visibility.Collapsed;
+            DialogOverlay.Opacity = 1;
+            DialogHost.Child = null;
+        };
+        board.Begin();
     }
 
     private void DialogOverlay_Tapped(object sender, TappedRoutedEventArgs e)

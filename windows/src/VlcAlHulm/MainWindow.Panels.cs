@@ -207,7 +207,7 @@ public sealed partial class MainWindow
             Content = new StackPanel
             {
                 Orientation = Orientation.Horizontal, Spacing = 8,
-                Children = { new VIcon { Glyph = "settings", Size = 18, Foreground = Ui.B(Root, "FG.A3") }, Ui.Text(Root, "Open Advanced Settings", "FG.A3") },
+                Children = { new VIcon { Glyph = "settings", Size = 16, Foreground = Ui.B(Root, "FG.A3") }, Ui.Text(Root, "Open Advanced Settings", "FG.A3") },
             },
         };
         AutomationProperties.SetName(advanced, "Open Advanced Settings");

@@ -2,6 +2,7 @@ using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using VlcAlHulm.Settings;
 using Windows.System;
@@ -87,10 +88,26 @@ internal sealed class DialogFrame : Grid
         SetRow(footer, 2);
         Children.Add(footer);
 
-        KeyDown += (_, e) =>
+        // Plan 4, U3: Esc closes (also from a text box, which marks Esc handled), Enter runs the action
+        // (a focused button presses itself, and a multi-line box keeps Enter for its new line), and Tab
+        // stays inside the dialog.
+        AddHandler(KeyDownEvent, new KeyEventHandler((_, e) =>
         {
             if (e.Key == VirtualKey.Escape) { Done?.Invoke(this, false); e.Handled = true; }
-        };
+            else if (e.Key == VirtualKey.Enter && !e.Handled && _primary is { IsEnabled: true } && e.OriginalSource is not ButtonBase)
+            {
+                Done?.Invoke(this, true);
+                e.Handled = true;
+            }
+        }), handledEventsToo: true);
+        TabFocusNavigation = KeyboardNavigationMode.Cycle;
+        Loaded += (_, _) => FocusFirst();
+    }
+
+    /// <summary>Puts the keyboard focus inside the dialog: its first field or button.</summary>
+    public void FocusFirst()
+    {
+        if (FocusManager.FindFirstFocusableElement(this) is Control first) first.Focus(FocusState.Programmatic);
     }
 
     /// <summary>The action is greyed out (no background, FG/A4) until the dialog has what it needs.</summary>
