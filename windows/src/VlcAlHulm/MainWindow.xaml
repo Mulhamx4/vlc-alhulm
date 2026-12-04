@@ -137,6 +137,24 @@
                                     </StackPanel>
                                 </Button>
                             </DataTemplate>
+                            <!-- A row of the library beside the player: the list row in its 337px column. -->
+                            <DataTemplate x:Key="PanelItem" x:DataType="lib:MediaEntry">
+                                <Button Style="{StaticResource NavButton}" Width="337" Click="MediaItem_Click" RightTapped="MediaItem_RightTapped"
+                                        Tag="{x:Bind}" ToolTipService.ToolTip="{x:Bind Path}"
+                                        AutomationProperties.Name="{x:Bind Name}">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Grid x:Name="ThumbBox" Width="32" Height="32" CornerRadius="2" Background="{ThemeResource BG.A1.Brush}">
+                                            <c:VIcon Glyph="{x:Bind c:Glyphs.ForEntry(IsFolder, Path)}" Size="20" />
+                                            <Image x:Name="Thumb" Stretch="UniformToFill" />
+                                            <Border x:Name="ThumbProgress" Height="2" HorizontalAlignment="Left"
+                                                    VerticalAlignment="Bottom" Visibility="Collapsed"
+                                                    Background="{ThemeResource Accent.Main.Brush}" />
+                                        </Grid>
+                                        <TextBlock Style="{StaticResource Label}" Width="295"
+                                                   Text="{x:Bind Name}" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
                             <DataTemplate x:Key="GridItem" x:DataType="lib:MediaEntry">
                                 <Button Style="{StaticResource IconButton}" Width="272" Height="189" Padding="10" CornerRadius="14"
                                         Background="{ThemeResource BG.A4.Brush}" VerticalContentAlignment="Top"
@@ -246,6 +264,88 @@
                     DoubleTapped="Video_DoubleTapped" Tapped="Video_Tapped">
                 <vlc:VideoView x:Name="Video" Initialized="Video_Initialized" />
             </Border>
+
+            <!-- The library beside the player (Figma 4778:25123 "Frame 20"): opened from the rail, 377 wide,
+                 #0E0E0E at 95%, 20px padding; the same folder, order and search as the library page. -->
+            <Grid x:Name="RailLibrary" Grid.Column="1" Width="377" HorizontalAlignment="Left" Padding="20,20,20,0"
+                  Background="{ThemeResource BG.B1Transparent.Brush}" Visibility="Collapsed"
+                  AutomationProperties.Name="Library beside the player">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <StackPanel Spacing="20">
+                    <!-- back / forward, crumbs, more, open in the library page -->
+                    <Grid ColumnSpacing="10" Height="24">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Button x:Name="RailBack" Style="{StaticResource IconButton}" Padding="0" Click="Back_Click"
+                                    ToolTipService.ToolTip="Back" AutomationProperties.Name="Back">
+                                <c:VIcon Glyph="arrow.left" />
+                            </Button>
+                            <Button x:Name="RailForward" Style="{StaticResource IconButton}" Padding="0" Click="Forward_Click"
+                                    ToolTipService.ToolTip="Forward" AutomationProperties.Name="Forward">
+                                <c:VIcon Glyph="arrow.right" />
+                            </Button>
+                        </StackPanel>
+                        <StackPanel x:Name="RailCrumbs" Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12">
+                            <Button x:Name="RailMore" Style="{StaticResource IconButton}" Padding="0" Click="More_Click"
+                                    ToolTipService.ToolTip="More" AutomationProperties.Name="More">
+                                <c:VIcon Glyph="more" />
+                            </Button>
+                            <Button Style="{StaticResource IconButton}" Padding="0" Click="RailOpenLibrary_Click"
+                                    ToolTipService.ToolTip="Open in library" AutomationProperties.Name="Open in library">
+                                <c:VIcon Glyph="open" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <!-- count ··· sort, search -->
+                    <Grid Height="24">
+                        <TextBlock x:Name="RailCount" Style="{StaticResource Dim}" />
+                        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                            <Button x:Name="RailSort" Style="{StaticResource IconButton}" Padding="0" Click="Sort_Click"
+                                    ToolTipService.ToolTip="Sorting options" AutomationProperties.Name="Sorting options">
+                                <FontIcon Glyph="&#xE8CB;" FontSize="18" Width="24" Height="24" />
+                            </Button>
+                            <Button Style="{StaticResource IconButton}" Padding="0" Click="RailSearch_Click"
+                                    ToolTipService.ToolTip="Search" AutomationProperties.Name="Search">
+                                <c:VIcon Glyph="search" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+                <Grid x:Name="RailSearchRow" Grid.Row="1" Margin="0,20,0,0" Visibility="Collapsed">
+                    <TextBox x:Name="RailSearchBox" Style="{StaticResource SearchBox}" PlaceholderText="Search"
+                             AutomationProperties.Name="Search" TextChanged="RailSearch_TextChanged" />
+                    <FontIcon Glyph="&#xE721;" FontSize="16" Margin="12,0,0,0" HorizontalAlignment="Left"
+                              IsHitTestVisible="False" Foreground="{ThemeResource FG.A3.Brush}" />
+                </Grid>
+                <ScrollViewer Grid.Row="2" Padding="0,20,0,20">
+                    <StackPanel Spacing="10">
+                        <Button Style="{StaticResource NavButton}" Width="337" Click="OpenFile_Click" AutomationProperties.Name="Add">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Grid Width="32" Height="32">
+                                    <c:VIcon Glyph="add" />
+                                </Grid>
+                                <TextBlock Style="{StaticResource Label}" Text="Add" />
+                            </StackPanel>
+                        </Button>
+                        <ItemsRepeater x:Name="RailItems">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="10" />
+                            </ItemsRepeater.Layout>
+                        </ItemsRepeater>
+                        <TextBlock x:Name="RailEmpty" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,20,0,0"
+                                   Visibility="Collapsed" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
         </Grid>
 
         <!-- ═══ Controls: a row above (empty unless customized) and the 54px #1B1B1B bar, 20px padding. -->

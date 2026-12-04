@@ -109,7 +109,7 @@ Verify = run the app and drive it through UI Automation / real clicks, with scre
 | GOAL-18 | Settings › General › Interface language "العربية" mirrors the layout right-to-left and shows every UI string in Arabic, live; "English" restores both live. Video, title bar, player bars, pictures, key captions and the user's file names stay as they are; directional icons mirror | manual 2026-12-04: library, player + Subtitles/Playback panels, Settings, main menu, Shortcuts in Arabic; live switch ar→en→ar restores text and layout | verified |
 | GOAL-19 | Inter is shipped with the app (Assets/Fonts/Inter.ttf, Inter 4.001 variable, OFL.txt beside it) and used for all UI text, stock menus/tooltips/dialogs included; Segoe UI fills in Arabic, which Inter lacks | manual 2026-12-04: the running app holds the bundled Inter.ttf open (file released when the app closes); Welcome screen renders in Inter | verified |
 | GOAL-20 | Settings › Playback › "Continue where you left off" acts when a file with saved progress opens: Ask shows the "You’ve watched till hh:mm:ss already · Continue Watching" pill (Figma 2107:5627, 52px, bottom of the video, leaves after 10 s / on click / on leaving the player) and the button jumps there; Always jumps there by itself; Never does neither | manual 2026-12-04 (UIA): Ask — pill, clicking it jumps to 0:56 (saved 0:54); Always — opens at 0:57, no pill; Never — 0:03, no pill; play 19 s, close normally, reopen — pill says 00:00:19; Arabic pill reads RTL | verified |
-| GOAL-21 | Library panel beside the player (Figma 4778:25123: 377px list with crumbs, item count, the folder's files) opened from the rail | manual | not started |
+| GOAL-21 | In the player, a rail section opens the library beside it (Figma 4778:25123 "Frame 20": 377px, #0E0E0E 95%): back/forward, the last two crumbs after "...", more, "Open in library", item count, sort, search, Add, and the folder's rows (thumbnail, watched bar, playing colour). It is the library page's own state; the same section again, a tap on the video, or leaving the player closes it | manual 2026-12-04 (UIA + screenshots): Videos opens it (2 items), NVIDIA → crumbs "Videos ▸ NVIDIA", Back returns, Videos again closes, Recent switches, Open in library goes to the page; two deep shows "... ▸ NVIDIA ▸ Call of D…"; search → "No results."; Arabic: panel on the right beside the rail, mirrored, separators point left | verified |
 
 ## [ORPHANS_AND_PENDING]
 
@@ -118,9 +118,10 @@ Verify = run the app and drive it through UI Automation / real clicks, with scre
 | Menu entries Record, Convert, Stream | shown disabled with a tooltip: libvlc 3 has no record API; convert/stream not built | no — deliberate |
 | "From OpenSubtitles" (Add Subtitles origin) | shown disabled with a tooltip: needs an OpenSubtitles account + API key | no — needs a key from the user |
 | Panel "Preset" dropdown (MainWindow.Panels.cs SettingsFooter) | one entry "Default Preset", choosing does nothing — dead UI | yes — needs presets design |
-| Glass blur of menus and the Continue Watching pill | popups and XAML over the video surface can't blur what is behind them; solid #191919 (95% for the pill) used | no — deliberate |
+| Grid/List view switch in the library beside the player | the 337px panel only fits list rows (a grid card is 272px); the page keeps the switch | no — deliberate |
+| Glass blur of menus, the Continue Watching pill and the library beside the player | popups and XAML over the video surface can't blur what is behind them; solid colours at 95% used | no — deliberate |
 | macOS app (`macos/`) | starts after the Windows app is accepted | no — by plan |
-| Customize palette items Record, HDR, Right Sidebar, Playlist Name, Favorite, Bookmark, Bookmarks | left out of the palette: no record API, HDR has no options, the right library panel is GOAL-21, the playing playlist isn't tracked, favorites and bookmark storage don't exist | no — add each with its feature |
+| Customize palette items Record, HDR, Right Sidebar, Playlist Name, Favorite, Bookmark, Bookmarks | left out of the palette: no record API, HDR has no options, the library beside the player (GOAL-21) opens from the rail and has no bar button yet, the playing playlist isn't tracked, favorites and bookmark storage don't exist | no — add each with its feature |
 
 ## [INCIDENT_LOG]
 

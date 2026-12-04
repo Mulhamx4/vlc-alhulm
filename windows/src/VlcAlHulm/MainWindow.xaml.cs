@@ -129,6 +129,7 @@ public sealed partial class MainWindow : Window
         ApplySetting("*");
 
         MediaGrid.ElementPrepared += (_, e) => { StyleMediaItem((Button)e.Element); DecorateMediaItem((Button)e.Element); };
+        InitRailLibrary();
         BuildNav();
         ApplyView();
         LoadBars();
@@ -226,6 +227,11 @@ public sealed partial class MainWindow : Window
             await PickAndPlayAsync();
             return;
         }
+        if (_mode == Mode.Player)
+        {
+            ToggleRailLibrary(section); // in the player: the library beside it
+            return;
+        }
         ShowSection(section);
         SetMode(Mode.Library);
     }
@@ -313,38 +319,46 @@ public sealed partial class MainWindow : Window
         for (var i = 0; i < crumbs.Count; i++)
         {
             var (name, path) = crumbs[i];
-            var last = i == crumbs.Count - 1;
-            if (i > 0)
-            {
-                Breadcrumb.Children.Add(new FontIcon
-                {
-                    Glyph = "", // small play triangle, like the design's separators
-                    FontSize = 7,
-                    Foreground = Theme.Brush(Root, "FG.A3.Brush"),
-                    VerticalAlignment = VerticalAlignment.Center,
-                });
-            }
-            var crumb = new Button
-            {
-                Style = (Style)Application.Current.Resources["IconButton"],
-                Padding = new Thickness(2, 0, 2, 0),
-                Content = new TextBlock
-                {
-                    Text = name,
-                    FontSize = 16,
-                    FontFamily = (FontFamily)Application.Current.Resources["AppFont"],
-                    FontWeight = last ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal,
-                },
-                IsHitTestVisible = !last && path.Length > 0,
-            };
-            if (last) crumb.Foreground = Theme.Brush(Root, "Text.Strong.Brush");
-            crumb.Click += (_, _) => NavigateTo(path);
-            Breadcrumb.Children.Add(crumb);
+            if (i > 0) Breadcrumb.Children.Add(CrumbSeparator());
+            Breadcrumb.Children.Add(CrumbButton(name, path, last: i == crumbs.Count - 1));
         }
         BackButton.IsEnabled = _back.Count > 0;
         ForwardButton.IsEnabled = _forward.Count > 0;
         SortButton.IsEnabled = _section is Section.Videos or Section.Music;
         LibraryMoreButton.IsEnabled = _section is Section.Videos or Section.Music ? Directory.Exists(_folder) : OpenPlaylist is not null;
+    }
+
+    /// <summary>The small play triangle between crumbs, like the design's separators.</summary>
+    private FontIcon CrumbSeparator() => new()
+    {
+        Glyph = "",
+        FontSize = 7,
+        MirroredWhenRightToLeft = true, // points the way the crumbs read
+        Foreground = Theme.Brush(Root, "FG.A3.Brush"),
+        VerticalAlignment = VerticalAlignment.Center,
+    };
+
+    /// <summary>A crumb: goes to its folder; the last one (where you are) is bold and not a link.</summary>
+    private Button CrumbButton(string name, string path, bool last, double maxWidth = double.PositiveInfinity)
+    {
+        var crumb = new Button
+        {
+            Style = (Style)Application.Current.Resources["IconButton"],
+            Padding = new Thickness(2, 0, 2, 0),
+            Content = new TextBlock
+            {
+                Text = name,
+                FontSize = 16,
+                MaxWidth = maxWidth,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                FontFamily = (FontFamily)Application.Current.Resources["AppFont"],
+                FontWeight = last ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal,
+            },
+            IsHitTestVisible = !last && path.Length > 0,
+        };
+        if (last) crumb.Foreground = Theme.Brush(Root, "Text.Strong.Brush");
+        crumb.Click += (_, _) => NavigateTo(path);
+        return crumb;
     }
 
     /// <summary>The rows as shown (filtered and sorted): the play queue follows this order.</summary>
@@ -364,8 +378,12 @@ public sealed partial class MainWindow : Window
         MediaGrid.ItemsSource = list;
         ItemCount.Text = list.Count == 1 ? "1 item" : $"{list.Count} items";
         EmptyState.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        if (list.Count == 0) EmptyText.Text = query.Length > 0 ? "No results." : emptyMessage ?? EmptyText.Text;
+        if (list.Count == 0) EmptyText.Text = _emptyText = query.Length > 0 ? "No results." : emptyMessage ?? _emptyText;
+        RefreshRailLibrary();
     }
+
+    /// <summary>The empty-list message in English (what the library page shows, before any translation).</summary>
+    private string _emptyText = "";
 
     /// <summary>Playing = accent, already watched = dim, others = #969696 (as in the design).</summary>
     private void StyleMediaItem(Button button)
@@ -458,6 +476,9 @@ public sealed partial class MainWindow : Window
             BottomBars.Visibility = Visibility.Collapsed;
             SidebarRail.Visibility = Visibility.Collapsed;
         }
+        // The library beside the player lives next to the rail.
+        if (!player || SidebarRail.Visibility != Visibility.Visible) CloseRailLibrary();
+        else RestyleRailItems();
         ApplyBars();
         UpdateTitleBarRegions();
     }
@@ -474,9 +495,10 @@ public sealed partial class MainWindow : Window
 
     private void Video_Tapped(object sender, TappedRoutedEventArgs e)
     {
-        if (_panelKind != PanelKind.None)
+        if (_panelKind != PanelKind.None || RailLibraryOpen)
         {
-            HidePanel(); // a click on the video only closes the open panel
+            HidePanel(); // a click on the video only closes the open panels
+            CloseRailLibrary();
             return;
         }
         if (_mode == Mode.Library) SetMode(Mode.Player);
