@@ -17,7 +17,7 @@ internal static class Ui
 
     public static Style S(string key) => (Style)Application.Current.Resources[key];
 
-    public static FontFamily Font => (FontFamily)Application.Current.Resources["AppFont"];
+    public static FontFamily Font => AppFonts.Current;
 
     public static TextBlock Text(FrameworkElement owner, string text, string fg = "FG.A2", double size = 14,
                                  bool semibold = false) => new()

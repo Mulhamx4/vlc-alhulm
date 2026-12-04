@@ -35,6 +35,9 @@
     <Content Include="Assets\settings.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\strings.ar.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\Fonts\Inter.ttf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\IBMPlexSansArabic.ttc" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\NotoSansArabic.ttf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\ReadexPro.ttf" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\Fonts\OFL.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

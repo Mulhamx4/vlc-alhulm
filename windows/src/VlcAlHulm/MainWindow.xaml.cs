@@ -94,6 +94,7 @@ public sealed partial class MainWindow : Window
 
     public MainWindow(string? fileToPlay)
     {
+        AppFonts.Set(_settings.String(AppFonts.Setting), null); // before any text is built
         InitializeComponent();
         Title = "VLC الحلم";
 
@@ -377,7 +378,7 @@ public sealed partial class MainWindow : Window
                 FontSize = 16,
                 MaxWidth = maxWidth,
                 TextTrimming = TextTrimming.CharacterEllipsis,
-                FontFamily = (FontFamily)Application.Current.Resources["AppFont"],
+                FontFamily = AppFonts.Current,
                 FontWeight = last ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal,
             },
             IsHitTestVisible = !last && path.Length > 0,
@@ -700,6 +701,7 @@ public sealed partial class MainWindow : Window
         await ShowMessageAsync("VLC الحلم",
             $"A native Windows player on the VLC engine.\n\nEngine: {engine}\n\n" +
             "Interface design: \"VLC Redesign\" by Juxtopposed (Figma Community, CC BY 4.0).\n" +
+            "Fonts: Inter, IBM Plex Sans Arabic, Noto Sans Arabic and Readex Pro (SIL Open Font License 1.1).\n" +
             "Not affiliated with or endorsed by VideoLAN. VLC is a trademark of VideoLAN.");
     }
 

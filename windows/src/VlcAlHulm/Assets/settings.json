@@ -241,6 +241,19 @@
        "advanced": false,
        "rows": [
         {
+         "label": "Arabic font",
+         "info": false,
+         "type": "dropdown",
+         "value": "IBM Plex Sans Arabic",
+         "id": "interface/arabic-font",
+         "options": [
+          "IBM Plex Sans Arabic",
+          "Noto Sans Arabic",
+          "Readex Pro"
+         ],
+         "wired": true
+        },
+        {
          "label": "Use a custom skin",
          "info": true,
          "type": "toggle",

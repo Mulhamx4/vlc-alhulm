@@ -64,6 +64,10 @@ EXTRA_ROWS = {
     ("interface", "Window"): [
         {"label": "Show the sidebar in the player", "info": False, "type": "toggle", "value": False},
     ],
+    # Plan 4, U6: the Arabic font after Inter (Controls/AppFonts.cs).
+    ("interface", "Skin"): [
+        {"label": "Arabic font", "info": False, "type": "dropdown", "value": "IBM Plex Sans Arabic"},
+    ],
     ("controls", "Keyboard Shortcuts"): [
         {"label": "Shortcut style", "info": False, "type": "dropdown", "value": "YouTube"},
     ],
@@ -71,6 +75,7 @@ EXTRA_ROWS = {
 
 OPTIONS = {
     "controls/shortcut-style": ["YouTube", "VLC"],
+    "interface/arabic-font": ["IBM Plex Sans Arabic", "Noto Sans Arabic", "Readex Pro"],
     "global/interface-language": ["English", "العربية"],
     "global/log-details": ["Errors only", "Errors and warnings", "Everything (debug)"],
     "global/log-format": ["Plain text", "HTML"],

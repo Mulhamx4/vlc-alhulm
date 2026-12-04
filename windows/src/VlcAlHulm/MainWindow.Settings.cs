@@ -106,6 +106,7 @@ public sealed partial class MainWindow
         var all = id == "*";
         if (all || id == "global/interface-language") ApplyLanguage();
         if (all || id == "global/theme") ApplyTheme();
+        if (id == AppFonts.Setting) AppFonts.Set(_settings.String(AppFonts.Setting), Root);
         if (id == "controls/shortcut-style") AddShortcuts();
         if (id == RailSetting) SetMode(_mode);
         if (all || id == "global/accent-color")
