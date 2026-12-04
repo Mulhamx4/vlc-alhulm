@@ -1,4 +1,4 @@
-﻿<!--
+<!--
   Main window, built from the Figma frames "Player" (library + player views),
   "Miniplayer" and "Controls". Measurements are noted next to each part.
   The title bar is ours, but minimise / maximise / close are the real Windows
@@ -262,8 +262,11 @@
             <!-- The one video surface. It is moved (never re-parented) between the
                  player page and the mini player, so libvlc keeps its swap chain. -->
             <Border x:Name="VideoHost" Grid.Column="1" Visibility="Collapsed" Background="Black"
-                    DoubleTapped="Video_DoubleTapped" Tapped="Video_Tapped">
-                <vlc:VideoView x:Name="Video" Initialized="Video_Initialized" />
+                    DoubleTapped="Video_DoubleTapped" Tapped="Video_Tapped" SizeChanged="VideoHost_SizeChanged">
+                <!-- A canvas, so the surface can be sized for a quarter turn and turned (flip / rotate) without clipping. -->
+                <Canvas x:Name="VideoCanvas">
+                    <vlc:VideoView x:Name="Video" Initialized="Video_Initialized" RenderTransformOrigin="0.5,0.5" />
+                </Canvas>
             </Border>
 
             <!-- The library beside the player (Figma 4778:25123 "Frame 20"): opened from the rail, 377 wide,

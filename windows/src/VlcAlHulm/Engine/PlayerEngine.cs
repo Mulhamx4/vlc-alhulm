@@ -49,7 +49,14 @@ public sealed class PlayerEngine : IDisposable
     {
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
         Core.Initialize();
-        _libVlc = new LibVLC(enableDebugLogs: false, [.. swapChainOptions, .. StartupOptions]);
+        // Developers: VLCALHULM_LIBVLC_LOG=<file> writes libvlc's own log there (which decoder, D3D11VA or not).
+        var logPath = Environment.GetEnvironmentVariable("VLCALHULM_LIBVLC_LOG");
+        _libVlc = new LibVLC(enableDebugLogs: !string.IsNullOrEmpty(logPath), [.. swapChainOptions, .. StartupOptions]);
+        if (!string.IsNullOrEmpty(logPath))
+        {
+            _log = new StreamWriter(logPath, append: false) { AutoFlush = true };
+            _libVlc.Log += (_, e) => { lock (_log) _log.WriteLine($"{e.Level} {e.Module}: {e.Message}"); };
+        }
         _player = new MediaPlayer(_libVlc);
         Perf.Mark("libvlc-init", System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
 
@@ -128,7 +135,7 @@ public sealed class PlayerEngine : IDisposable
 
     private long _resumeAt;
 
-    /// <summary>Opens the current media again where it was, so per-media options (visualizer, transform) take effect.</summary>
+    /// <summary>Opens the current media again where it was, so per-media options (the visualizer) take effect.</summary>
     public void Reload()
     {
         if (CurrentSource is not { } source || _player is null) return;
@@ -139,12 +146,20 @@ public sealed class PlayerEngine : IDisposable
     /// <summary>Audio visualizer: "Disabled", "Spectrometer", "Scope", "Spectrum", "VU meter", "Goom". Applies on Reload.</summary>
     public string Visualizer { get; set; } = "Disabled";
 
-    /// <summary>Flip ("None", "Horizontal", "Vertical") and rotation (0, 90, 180, 270). Apply on Reload.</summary>
-    public string Flip { get; set; } = "None";
-    public int Rotation { get; set; }
+    /// <summary>
+    /// Hardware decoding (plan 6, W2): "Automatic" (libvlc picks, D3D11VA on Windows), "Direct3D 11",
+    /// "DXVA 2" or "Off". Applies to the next file, or on Reload.
+    /// </summary>
+    public string HardwareDecoding { get; set; } = "Automatic";
 
     private IEnumerable<string> MediaOptions()
     {
+        switch (HardwareDecoding)
+        {
+            case "Direct3D 11": yield return ":avcodec-hw=d3d11va"; break;
+            case "DXVA 2": yield return ":avcodec-hw=dxva2"; break;
+            case "Off": yield return ":avcodec-hw=none"; break;
+        }
         switch (Visualizer)
         {
             case "Goom":
@@ -154,14 +169,6 @@ public sealed class PlayerEngine : IDisposable
                 yield return ":audio-visual=visual";
                 yield return ":effect-list=" + (Visualizer == "VU meter" ? "vuMeter" : Visualizer.ToLowerInvariant());
                 break;
-        }
-        var type = Rotation is 90 or 180 or 270 ? Rotation.ToString()
-            : Flip == "Horizontal" ? "hflip" : Flip == "Vertical" ? "vflip" : null;
-        if (type is not null)
-        {
-            yield return ":video-filter=transform";
-            yield return ":transform-type=" + type;
-            yield return ":avcodec-hw=none"; // the filter needs frames in memory, not on the GPU
         }
     }
 
@@ -448,10 +455,13 @@ public sealed class PlayerEngine : IDisposable
         _ui.TryEnqueue(() => TimeChanged?.Invoke(this, (time, length)));
     }
 
+    private StreamWriter? _log;
+
     public void Dispose()
     {
         _player?.Stop();
         _player?.Dispose();
         _libVlc?.Dispose();
+        _log?.Dispose();
     }
 }

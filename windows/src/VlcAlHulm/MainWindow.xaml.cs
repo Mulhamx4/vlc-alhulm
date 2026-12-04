@@ -541,6 +541,9 @@ public sealed partial class MainWindow : Window
     private void Video_Initialized(object sender, InitializedEventArgs e)
     {
         _engine.StartupOptions = SubtitleStartupOptions();
+        // Per-file options first: Initialize opens the file waiting for the view (one given at launch).
+        _engine.HardwareDecoding = _settings.String("performance/hardware-accelerated-decoding");
+        _engine.Visualizer = _settings.String("audio/visualizer");
         _engine.Initialize(e.SwapChainOptions);
         Video.MediaPlayer = _engine.MediaPlayer;
         _engine.Volume = Volume.Value;

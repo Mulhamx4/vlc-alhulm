@@ -280,20 +280,15 @@ public sealed partial class MainWindow
         var page = new StackPanel();
         page.Children.Add(Kit.Heading(Root, "Defaults"));
         page.Children.Add(new Border { Height = 40, Child = Ui.Text(Root, "Flip", "FG.A3") });
-        page.Children.Add(Kit.Segmented(Root, "Flip", ["None", "Horizontal", "Vertical"], _engine.Flip, flip =>
+        page.Children.Add(Kit.Segmented(Root, "Flip", ["None", "Horizontal", "Vertical"], _flip, flip =>
         {
-            _engine.Flip = flip;
-            _engine.Rotation = 0;
-            _engine.Reload();
+            SetFlip(flip);
             _panel?.Refresh();
         }));
-        page.Children.Add(Kit.Row(Root, "Rotate", Kit.Value(Root, $"{_engine.Rotation} deg", "Rotate", text =>
+        page.Children.Add(Kit.Row(Root, "Rotate", Kit.Value(Root, $"{_rotation} deg", "Rotate", text =>
         {
             var digits = new string(text.Where(char.IsDigit).ToArray());
-            var deg = int.TryParse(digits, out var d) ? (int)(Math.Round(d / 90.0) * 90 % 360) : 0;
-            _engine.Rotation = deg;
-            if (deg != 0) _engine.Flip = "None";
-            _engine.Reload();
+            SetRotation(int.TryParse(digits, out var d) ? (int)(Math.Round(d / 90.0) * 90 % 360) : 0);
             _panel?.Refresh();
         }), 68));
         page.Children.Add(Kit.Row(Root, "Zoom", StoreDropdown("video/zoom", "Zoom"), 68));

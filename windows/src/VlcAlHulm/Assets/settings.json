@@ -2371,7 +2371,7 @@
           "DXVA 2",
           "Off"
          ],
-         "wired": false
+         "wired": true
         },
         {
          "label": "Video post-processing",

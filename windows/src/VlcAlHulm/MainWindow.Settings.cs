@@ -138,6 +138,11 @@ public sealed partial class MainWindow
         }
         if (id is "video/zoom" or "video/aspect-ratio" or "video/crop" or "video/hue" or "video/brightness"
             or "video/contrast" or "video/saturation" or "video/gamma") ApplyPlayerSettings();
+        if (id == "performance/hardware-accelerated-decoding")
+        {
+            _engine.HardwareDecoding = _settings.String(id);
+            _engine.Reload(); // the playing file picks it up where it was
+        }
         if (id == "audio/visualizer")
         {
             _engine.Visualizer = _settings.String(id);
@@ -167,6 +172,7 @@ public sealed partial class MainWindow
                           _settings.Number("video/contrast", 0.5), _settings.Number("video/saturation", 0.5),
                           _settings.Number("video/gamma", 0.5));
         _engine.Visualizer = _settings.String("audio/visualizer");
+        _engine.HardwareDecoding = _settings.String("performance/hardware-accelerated-decoding");
     }
 
     private bool _translatePending;
