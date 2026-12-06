@@ -543,7 +543,9 @@ public sealed partial class SettingsView : UserControl
 
     private SettingSlider Slider(SettingRow row)
     {
-        var slider = new SettingSlider(_store.Number(row.Id, 0.5), row.Ticks ?? [], row.Label);
+        // Plan 1 note 9: ↺ and a double-click put the row back where settings.json starts it.
+        double? start = row.Value.ValueKind == System.Text.Json.JsonValueKind.Number ? row.Value.GetDouble() : null;
+        var slider = new SettingSlider(_store.Number(row.Id, 0.5), row.Ticks ?? [], row.Label, @default: start);
         slider.Committed += (_, v) => Write(row.Id, Math.Round(v, 3));
         return slider;
     }

@@ -103,22 +103,33 @@ internal sealed partial class SettingToggle : UserControl
 /// </summary>
 internal sealed partial class SettingSlider : UserControl
 {
+    private const double ResetRoom = 28; // the ↺ button and its gap, taken from the track's width
     private readonly double TrackWidth, Inner;
     private readonly Border _fill;
     private readonly Border _thumb;
     private readonly Grid _track;
+    private readonly string _name;
+    private readonly double? _default;
+    private readonly Button? _reset;
     private double _value;
+    private bool _skipRelease;
 
     public event EventHandler<double>? Committed;
 
-    public SettingSlider(double value, IReadOnlyList<string> ticks, string name, double width = 320)
+    /// <param name="default">
+    /// Plan 1 note 9: where the slider starts (0..1). With it, a small ↺ beside the track shows while the
+    /// value differs and puts it back, and so does a double-click on the track.
+    /// </param>
+    public SettingSlider(double value, IReadOnlyList<string> ticks, string name, double width = 320, double? @default = null)
     {
-        TrackWidth = width;
-        Inner = width - 4;
+        _name = name;
+        _default = @default is { } start ? Math.Clamp(start, 0, 1) : null;
+        TrackWidth = _default is null ? width : width - ResetRoom;
+        Inner = TrackWidth - 4;
         _value = Math.Clamp(value, 0, 1);
         IsTabStop = true;
         UseSystemFocusVisuals = true;
-        Width = TrackWidth;
+        Width = width;
         HorizontalAlignment = HorizontalAlignment.Right;
         AutomationProperties.SetName(this, name);
 
@@ -153,12 +164,29 @@ internal sealed partial class SettingSlider : UserControl
                 _thumb,
             },
         };
-        _track.PointerPressed += (_, e) => { _track.CapturePointer(e.Pointer); Drag(e); };
-        _track.PointerMoved += (_, e) => { if (_track.PointerCaptures?.Count > 0) Drag(e); };
-        _track.PointerReleased += (_, e) => { _track.ReleasePointerCapture(e.Pointer); Committed?.Invoke(this, _value); };
+        _track.PointerPressed += (_, e) =>
+        {
+            _track.CapturePointer(e.Pointer);
+            // The player panels rebuild their page after each change, so the second click of a double-click
+            // lands on a new slider; DoubleClick remembers the first one by the slider's name.
+            if (_default is not null && DoubleClick.Second(_name, e))
+            {
+                _skipRelease = true;
+                Reset();
+                return;
+            }
+            Drag(e);
+        };
+        _track.PointerMoved += (_, e) => { if (_track.PointerCaptures?.Count > 0 && !_skipRelease) Drag(e); };
+        _track.PointerReleased += (_, e) =>
+        {
+            _track.ReleasePointerCapture(e.Pointer);
+            if (_skipRelease) { _skipRelease = false; return; }
+            Committed?.Invoke(this, _value);
+        };
         KeyDown += OnKeyDown;
 
-        var panel = new StackPanel { Spacing = 10, Children = { _track } };
+        var panel = new StackPanel { Spacing = 10, Width = TrackWidth, Children = { _track } };
         if (ticks.Count > 0)
         {
             var labels = new Canvas { Height = 15 };
@@ -173,8 +201,37 @@ internal sealed partial class SettingSlider : UserControl
             }
             panel.Children.Add(labels);
         }
-        Content = panel;
+        if (_default is null)
+        {
+            Content = panel;
+        }
+        else
+        {
+            _reset = new Button
+            {
+                Style = Ui.S("IconButton"), Width = 20, Height = 24, Padding = new Thickness(0),
+                VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Right,
+                Content = new VIcon { Glyph = "replay", Size = 16 },
+            };
+            ToolTipService.SetToolTip(_reset, Loc.T("Reset"));
+            AutomationProperties.SetName(_reset, $"{Loc.T("Reset")}: {name}");
+            _reset.Click += (_, _) => { Reset(); Focus(FocusState.Programmatic); };
+            var row = new Grid { ColumnDefinitions = { new ColumnDefinition(), new ColumnDefinition { Width = new GridLength(ResetRoom) } } };
+            Grid.SetColumn(_reset, 1);
+            row.Children.Add(panel);
+            row.Children.Add(_reset);
+            Content = row;
+        }
         Place();
+    }
+
+    /// <summary>Back to where the slider starts, as if dragged there.</summary>
+    public void Reset()
+    {
+        if (_default is not { } start) return;
+        _value = start;
+        Place();
+        Committed?.Invoke(this, _value);
     }
 
     private void Drag(PointerRoutedEventArgs e)
@@ -198,6 +255,31 @@ internal sealed partial class SettingSlider : UserControl
         _fill.Width = Math.Max(0, Inner * _value);
         _thumb.Margin = new Thickness(Math.Clamp(2 + Inner * _value - 4, 0, TrackWidth - 8), 0, 0, 0);
         AutomationProperties.SetItemStatus(this, $"{_value:P0}");
+        // Shown while the value is off its start by more than about half a pixel of track.
+        if (_reset is not null) _reset.Visibility = Math.Abs(_value - _default!.Value) * Inner > 0.5 ? Visibility.Visible : Visibility.Collapsed;
+    }
+}
+
+/// <summary>
+/// A double-click by press times, for controls whose element is rebuilt between the two clicks: the second
+/// press within Windows' double-click time, near the first and on a control with the same key.
+/// </summary>
+internal static class DoubleClick
+{
+    private static readonly Windows.UI.ViewManagement.UISettings System = new();
+    private static string? _key;
+    private static long _at;
+    private static Windows.Foundation.Point _where;
+
+    public static bool Second(string key, PointerRoutedEventArgs e)
+    {
+        var now = Environment.TickCount64;
+        var where = e.GetCurrentPoint(null).Position;
+        var second = _key == key && now - _at <= System.DoubleClickTime
+            && Math.Abs(where.X - _where.X) <= 4 && Math.Abs(where.Y - _where.Y) <= 4;
+        // A third press starts over rather than counting as another double-click.
+        (_key, _at, _where) = second ? (null, 0, default) : (key, now, where);
+        return second;
     }
 }
 
@@ -292,8 +374,21 @@ internal sealed partial class EqualizerPanel : StackPanel
             Place();
         }
 
-        track.PointerPressed += (_, e) => { track.CapturePointer(e.Pointer); Drag(e); };
-        track.PointerMoved += (_, e) => { if (track.PointerCaptures?.Count > 0) Drag(e); };
+        var reset = false;
+        track.PointerPressed += (_, e) =>
+        {
+            track.CapturePointer(e.Pointer);
+            // Plan 1 note 9: a double-click puts the band back at 0 dB.
+            reset = DoubleClick.Second("equalizer " + Labels[index], e);
+            if (reset)
+            {
+                _values[index] = 0;
+                Place();
+                return;
+            }
+            Drag(e);
+        };
+        track.PointerMoved += (_, e) => { if (track.PointerCaptures?.Count > 0 && !reset) Drag(e); };
         track.PointerReleased += (_, e) => { track.ReleasePointerCapture(e.Pointer); Committed?.Invoke(this, (double[])_values.Clone()); };
         Place();
 

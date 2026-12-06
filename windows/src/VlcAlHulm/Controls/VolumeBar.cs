@@ -85,6 +85,14 @@ public sealed partial class VolumeBar : Grid
         PointerPressed += (_, e) => { CapturePointer(e.Pointer); Set(e); };
         PointerMoved += (_, e) => { if (e.Pointer.IsInContact) Set(e); };
         PointerReleased += (_, e) => ReleasePointerCapture(e.Pointer);
+        // Plan 1 note 9: a double-click puts the volume back at 100%.
+        DoubleTapped += (_, e) =>
+        {
+            Value = 1;
+            Changed?.Invoke(this, Value);
+            ShowBubble();
+            e.Handled = true;
+        };
         PointerWheelChanged += (_, e) =>
         {
             var step = e.GetCurrentPoint(this).Properties.MouseWheelDelta > 0 ? 0.05 : -0.05;

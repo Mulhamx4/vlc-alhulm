@@ -247,7 +247,7 @@ public sealed partial class MainWindow
             if (double.TryParse(text.TrimEnd('x', 'X', ' '), NumberStyles.Float, CultureInfo.InvariantCulture, out var r)) _engine.Rate = r;
             _panel?.Refresh();
         }), 60));
-        var speed = new SettingSlider((rate - 0.25) / 1.75, SpeedTicks, "Speed slider", 352);
+        var speed = new SettingSlider((rate - 0.25) / 1.75, SpeedTicks, "Speed slider", 352, @default: (1 - 0.25) / 1.75);
         speed.Committed += (_, v) =>
         {
             _engine.Rate = Math.Round((0.25 + 1.75 * v) * 20) / 20;
@@ -306,7 +306,7 @@ public sealed partial class MainWindow
             foreach (var (id, label) in PictureIds.Zip(["Hue", "Brightness", "Contrast", "Saturation", "Gamma"]))
             {
                 sliders.Children.Add(new Border { Height = 44, Child = Ui.Text(Root, label, "FG.A3") });
-                var slider = new SettingSlider(_settings.Number(id, 0.5), [], label, 320);
+                var slider = new SettingSlider(_settings.Number(id, 0.5), [], label, 320, @default: 0.5);
                 slider.Committed += (_, v) => _settings.Set(id, Math.Round(v, 3));
                 sliders.Children.Add(slider);
             }
@@ -376,7 +376,7 @@ public sealed partial class MainWindow
             {
                 if (double.TryParse(text.Replace("dB", "").Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var db)) Commit(db);
             }), 50));
-            var slider = new SettingSlider((values[i] + 20) / 40, [], EqualizerPanel.Labels[i] + " slider", 320);
+            var slider = new SettingSlider((values[i] + 20) / 40, [], EqualizerPanel.Labels[i] + " slider", 320, @default: 0.5);
             slider.Committed += (_, v) => Commit(-20 + 40 * v);
             bands.Children.Add(slider);
         }
@@ -392,7 +392,7 @@ public sealed partial class MainWindow
             if (double.TryParse(text.Replace("s", "").Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var d)) set(Math.Clamp(d, -60, 60));
             _panel?.Refresh();
         })));
-        var slider = new SettingSlider((Math.Clamp(delay, -10, 10) + 10) / 20, ["-10 s", "0 s", "+10 s"], label + " slider", 352);
+        var slider = new SettingSlider((Math.Clamp(delay, -10, 10) + 10) / 20, ["-10 s", "0 s", "+10 s"], label + " slider", 352, @default: 0.5);
         slider.Committed += (_, v) =>
         {
             set(Math.Round((v * 20 - 10) * 20) / 20); // 50 ms steps
