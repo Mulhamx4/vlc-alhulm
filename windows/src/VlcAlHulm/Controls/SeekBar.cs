@@ -23,6 +23,12 @@ public sealed partial class SeekBar : Grid
     /// <summary>Raised while the user clicks or drags, with the position 0..1.</summary>
     public event EventHandler<double>? Seeked;
 
+    /// <summary>Plan 1 note 3: the position 0..1 under the pointer, while it is over the bar or dragging.</summary>
+    public event EventHandler<double>? Hovered;
+
+    /// <summary>The pointer left the bar (and is not dragging).</summary>
+    public event EventHandler? HoverEnded;
+
     public bool ShowThumb { get; set; } = true;
 
     /// <summary>Played fraction 0..1. Ignored while the user is dragging.</summary>
@@ -47,7 +53,12 @@ public sealed partial class SeekBar : Grid
         SizeChanged += (_, _) => Layout();
 
         PointerPressed += (_, e) => { _dragging = true; CapturePointer(e.Pointer); Seek(e); };
-        PointerMoved += (_, e) => { if (_dragging) Seek(e); };
+        PointerMoved += (_, e) =>
+        {
+            if (_dragging) Seek(e);
+            if (ActualWidth > 2 * Inset) Hovered?.Invoke(this, Math.Clamp((e.GetCurrentPoint(this).Position.X - Inset) / (ActualWidth - 2 * Inset), 0, 1));
+        };
+        PointerExited += (_, _) => { if (!_dragging) HoverEnded?.Invoke(this, EventArgs.Empty); };
         PointerReleased += (_, e) => { Seek(e); _dragging = false; ReleasePointerCapture(e.Pointer); };
         PointerCaptureLost += (_, _) => _dragging = false;
     }

@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using LibVLCSharp.Shared;
 using LibVLCSharp.Shared.Structures;
 using Microsoft.UI.Dispatching;
@@ -445,6 +446,96 @@ public sealed class PlayerEngine : IDisposable
     /// </summary>
     public bool TakeSnapshot(string path, uint width = 0, uint height = 0) =>
         _player is { } player && player.TakeSnapshot(0, path, width, height);
+
+    /// <summary>Frames read by <see cref="GrabFramesAsync"/>: all the same size, BGRA, null where one did not come.</summary>
+    public sealed record FrameGrab(int Width, int Height, IReadOnlyList<byte[]?> Frames);
+
+    /// <summary>
+    /// Plan 1 note 3: pictures of a local file at the given times, at most <paramref name="maxWidth"/> x
+    /// <paramref name="maxHeight"/>, read by a second libvlc player that has no window and no sound, seeks to
+    /// key frames only and decodes in software, on a worker thread. Null when the file shows no picture.
+    /// </summary>
+    public Task<FrameGrab?> GrabFramesAsync(string path, IReadOnlyList<long> times, int maxWidth, int maxHeight, CancellationToken token) =>
+        _libVlc is { } vlc
+            ? Task.Run(() => new FrameGrabber(vlc, maxWidth, maxHeight).Run(path, times, token), token)
+            : Task.FromResult<FrameGrab?>(null);
+
+    /// <summary>One run of GrabFramesAsync: libvlc draws into memory through its video callbacks.</summary>
+    private sealed class FrameGrabber(LibVLC vlc, int maxWidth, int maxHeight)
+    {
+        private readonly AutoResetEvent _shown = new(false);
+        private IntPtr _buffer;
+        private int _width, _height, _bytes;
+        private volatile byte[]? _frame;
+        // Kept in fields: libvlc holds these callbacks for as long as the player lives.
+        private MediaPlayer.LibVLCVideoFormatCb? _format;
+        private MediaPlayer.LibVLCVideoLockCb? _lock;
+        private MediaPlayer.LibVLCVideoDisplayCb? _display;
+
+        public FrameGrab? Run(string path, IReadOnlyList<long> times, CancellationToken token)
+        {
+            _format = Format;
+            _lock = (_, planes) => { Marshal.WriteIntPtr(planes, _buffer); return IntPtr.Zero; };
+            _display = (_, _) =>
+            {
+                if (_frame != null || _width == 0) return; // only the first picture of each opening
+                var frame = new byte[_width * _height * 4];
+                Marshal.Copy(_buffer, frame, 0, frame.Length); // copied here, before the next picture can overwrite it
+                _frame = frame;
+                _shown.Set();
+            };
+            try
+            {
+                using var player = new MediaPlayer(vlc) { Mute = true };
+                player.SetVideoFormatCallbacks(_format, null);
+                player.SetVideoCallbacks(_lock, null, _display);
+                var frames = new List<byte[]?>(times.Count);
+                var any = false;
+                foreach (var time in times)
+                {
+                    if (token.IsCancellationRequested) break;
+                    // Each sample is its own opening at :start-time. Seeking a paused player is not
+                    // reliable in libvlc 3: after a few dozen seeks it keeps redrawing one old picture.
+                    using var media = new Media(vlc, path, FromType.FromPath);
+                    foreach (var option in new[] { ":no-audio", ":no-spu", ":avcodec-hw=none", ":no-sub-autodetect-file",
+                                                   FormattableString.Invariant($":start-time={(time + 100) / 1000.0:0.###}") })
+                        media.AddOption(option);
+                    _frame = null;
+                    _shown.Reset();
+                    player.Media = media;
+                    player.Play();
+                    var shown = _shown.WaitOne(TimeSpan.FromSeconds(any ? 3 : 5));
+                    player.Stop();
+                    if (!shown && !any) return null; // no picture at the start: an audio file, or a format libvlc cannot draw here
+                    any |= shown;
+                    frames.Add(shown ? _frame : null);
+                }
+                return token.IsCancellationRequested ? null : new FrameGrab(_width, _height, frames);
+            }
+            finally
+            {
+                if (_buffer != IntPtr.Zero) Marshal.FreeHGlobal(_buffer);
+                _shown.Dispose();
+            }
+        }
+
+        /// <summary>RV32 (BGRA), scaled by libvlc to fit the box with the picture's shape kept.</summary>
+        private uint Format(ref IntPtr opaque, IntPtr chroma, ref uint width, ref uint height, ref uint pitches, ref uint lines)
+        {
+            Marshal.Copy("RV32"u8.ToArray(), 0, chroma, 4);
+            var scale = Math.Min((double)maxWidth / Math.Max(1, width), (double)maxHeight / Math.Max(1, height));
+            _width = Math.Max(2, (int)Math.Round(width * scale / 2) * 2);
+            _height = Math.Max(2, (int)Math.Round(height * scale / 2) * 2);
+            width = (uint)_width;
+            height = (uint)_height;
+            pitches = (uint)(_width * 4);
+            lines = (uint)_height;
+            // A new size can come mid-file; the buffer follows it.
+            if (_buffer != IntPtr.Zero && _bytes < _width * _height * 4) { Marshal.FreeHGlobal(_buffer); _buffer = IntPtr.Zero; }
+            if (_buffer == IntPtr.Zero) { _bytes = _width * _height * 4; _buffer = Marshal.AllocHGlobal(_bytes); }
+            return 1;
+        }
+    }
 
     /// <summary>The picture's size in pixels, (0, 0) without a video track.</summary>
     public (uint Width, uint Height) VideoSize

@@ -96,6 +96,7 @@ public sealed partial class MainWindow : Window
     {
         AppFonts.Set(_settings.String(AppFonts.Setting), null); // before any text is built
         InitializeComponent();
+        WireStoryboard();
         Title = "VLC الحلم";
 
         // Our own title bar content, but the real Windows caption buttons.
@@ -611,6 +612,7 @@ public sealed partial class MainWindow : Window
         Seek.Value = ratio;
         MiniSeek.Value = ratio;
         ShowResumeWhenReady(t.Length);
+        EnsureStoryboard(t.Length);
     }
 
     private static string Format(long ms) => TimeSpan.FromMilliseconds(Math.Max(0, ms)).ToString(@"hh\:mm\:ss");
