@@ -26,6 +26,14 @@ public sealed partial class MainWindow
         FontSize = 12, FontWeight = FontWeights.Medium, Foreground = new SolidColorBrush(Colors.White),
         HorizontalAlignment = HorizontalAlignment.Center,
     };
+    // Plan 1, Y3: the chapter under the pointer, over the picture.
+    private readonly TextBlock _previewChapter = new()
+    {
+        FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Colors.White),
+        HorizontalAlignment = HorizontalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 200,
+    };
+    private IReadOnlyList<(string Name, long Start)> _chapters = [];
+    private string? _chaptersFor;
 
     private void WireStoryboard()
     {
@@ -57,6 +65,22 @@ public sealed partial class MainWindow
         if (_engine.VideoSize.Width > 3000) return;
         var work = _storyboardWork = new CancellationTokenSource();
         _ = MakeStoryboardAsync(source, key, lengthMs, work);
+    }
+
+    /// <summary>
+    /// Called with the time updates: the chapters of the playing file cut the seek bars (Y3). Read again while
+    /// none are known in the first seconds, as libvlc may list them a little after the file opens.
+    /// </summary>
+    private void EnsureChapterMarks(long timeMs, long lengthMs)
+    {
+        var source = _engine.CurrentSource;
+        if (source is null || lengthMs <= 0) return;
+        if (source == _chaptersFor && (_chapters.Count > 0 || timeMs > 5000)) return;
+        _chaptersFor = source;
+        _chapters = _engine.Chapters;
+        var cuts = _chapters.Count > 1 ? _chapters.Select(c => c.Start / (double)lengthMs).ToList() : [];
+        Seek.Chapters = cuts;
+        MiniSeek.Chapters = cuts;
     }
 
     private async Task MakeStoryboardAsync(string source, string key, long lengthMs, CancellationTokenSource work)
@@ -100,7 +124,7 @@ public sealed partial class MainWindow
                 {
                     Padding = new Thickness(4), CornerRadius = new CornerRadius(8), IsHitTestVisible = false,
                     Background = new SolidColorBrush(Windows.UI.Color.FromArgb(0xE6, 0x0E, 0x0E, 0x0E)),
-                    Child = new StackPanel { Spacing = 4, Children = { new Border { CornerRadius = new CornerRadius(5), Child = _previewCell }, _previewTime } },
+                    Child = new StackPanel { Spacing = 4, Children = { _previewChapter, new Border { CornerRadius = new CornerRadius(5), Child = _previewCell }, _previewTime } },
                 },
             };
         }
@@ -114,6 +138,10 @@ public sealed partial class MainWindow
         }
         _previewTime.Text = Format(time);
         _previewTime.FontFamily = AppFonts.Current;
+        var chapter = _chapters.Count > 1 ? _chapters.LastOrDefault(c => c.Start <= time).Name : null;
+        _previewChapter.Text = chapter ?? "";
+        _previewChapter.FontFamily = AppFonts.Current;
+        _previewChapter.Visibility = string.IsNullOrEmpty(chapter) ? Visibility.Collapsed : Visibility.Visible;
 
         var child = (FrameworkElement)_preview.Child;
         child.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));

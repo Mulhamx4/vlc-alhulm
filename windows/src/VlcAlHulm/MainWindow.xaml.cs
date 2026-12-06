@@ -634,6 +634,7 @@ public sealed partial class MainWindow : Window
         MiniSeek.Value = ratio;
         ShowResumeWhenReady(t.Length);
         EnsureStoryboard(t.Length);
+        EnsureChapterMarks(t.Time, t.Length);
     }
 
     private static string Format(long ms) => TimeSpan.FromMilliseconds(Math.Max(0, ms)).ToString(@"hh\:mm\:ss");
