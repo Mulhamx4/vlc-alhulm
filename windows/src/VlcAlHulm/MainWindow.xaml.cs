@@ -535,7 +535,25 @@ public sealed partial class MainWindow : Window
     private void Video_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
         _singleClickTimer.Stop(); // it was a double click, not a single one
+        if (_mode == Mode.Player && e.PointerDeviceType == PointerDeviceType.Touch && TouchSide(e) is var side and not 0)
+        {
+            // Y1: as on a phone, a double tap on the left or right third skips back or forward 10 s.
+            var amount = TimeSpan.FromSeconds(10 * side);
+            _engine.SkipBy(amount);
+            ShowFeedback(SkipShown(amount));
+            return;
+        }
         if (_mode == Mode.Player && _settings.String("controls/double-click-on-the-video") != "Nothing") SetFullscreen(!_fullscreen);
+    }
+
+    /// <summary>-1 for the left third of the video, 1 for the right third, 0 between. Measured on the
+    /// left-to-right OSD layer over the video, so right stays forward when the window reads right to left.</summary>
+    private int TouchSide(DoubleTappedRoutedEventArgs e)
+    {
+        var width = OsdLayer.ActualWidth;
+        if (width <= 0) return 0;
+        var x = e.GetPosition(OsdLayer).X / width;
+        return x < 1 / 3.0 ? -1 : x > 2 / 3.0 ? 1 : 0;
     }
 
     // ───────────────────────────── Playback ─────────────────────────────
