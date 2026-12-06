@@ -1299,15 +1299,15 @@
          "type": "browse",
          "value": "",
          "id": "video/save-to",
-         "wired": false
+         "wired": true
         },
         {
          "label": "File name prefix",
          "info": true,
          "type": "text",
-         "value": "1",
+         "value": "",
          "id": "video/file-name-prefix",
-         "wired": false
+         "wired": true
         },
         {
          "label": "Format",
@@ -1320,7 +1320,7 @@
           "JPG",
           "TIFF"
          ],
-         "wired": false
+         "wired": true
         },
         {
          "label": "Size",
@@ -1332,7 +1332,7 @@
           "Same as video",
           "Window size"
          ],
-         "wired": false
+         "wired": true
         },
         {
          "label": "Number files sequentially",
@@ -1340,7 +1340,7 @@
          "type": "toggle",
          "value": true,
          "id": "video/number-files-sequentially",
-         "wired": false
+         "wired": true
         },
         {
          "label": "Show a preview after capture",
@@ -1348,7 +1348,15 @@
          "type": "toggle",
          "value": true,
          "id": "video/show-a-preview-after-capture",
-         "wired": false
+         "wired": true
+        },
+        {
+         "label": "Also copy to clipboard",
+         "info": false,
+         "type": "toggle",
+         "value": false,
+         "id": "video/also-copy-to-clipboard",
+         "wired": true
         }
        ]
       },

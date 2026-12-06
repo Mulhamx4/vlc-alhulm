@@ -376,17 +376,6 @@ public sealed partial class MainWindow
         AutomationProperties.SetItemStatus(tool, _shuffle ? "On" : "Off");
     }
 
-    /// <summary>Saves the current frame to Pictures\VLC الحلم as "name yyyy-MM-dd HH.mm.ss.png".</summary>
-    private async Task SnapshotAsync()
-    {
-        if (_engine.CurrentSource is not { } source) return;
-        var folder = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "VLC الحلم");
-        Directory.CreateDirectory(folder);
-        var name = Uri.TryCreate(source, UriKind.Absolute, out var uri) && !uri.IsFile ? uri.Host : System.IO.Path.GetFileNameWithoutExtension(source);
-        var path = System.IO.Path.Combine(folder, $"{name} {DateTime.Now:yyyy-MM-dd HH.mm.ss}.png");
-        if (!_engine.TakeSnapshot(path)) await ShowMessageAsync("Snapshot", "There is no video picture to save.");
-    }
-
     /// <summary>A small always-on-top window (Windows' compact overlay); the item again goes back.</summary>
     private void TogglePictureInPicture()
     {

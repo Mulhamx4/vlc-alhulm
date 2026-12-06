@@ -439,7 +439,22 @@ public sealed class PlayerEngine : IDisposable
         player.Time = Math.Max(0, player.Time - (long)Math.Ceiling(1000 / fps));
     }
 
-    public bool TakeSnapshot(string path) => _player is { } player && player.TakeSnapshot(0, path, 0, 0);
+    /// <summary>
+    /// Writes the current frame to <paramref name="path"/> as PNG. A width and height of 0 keep the video's
+    /// own size; otherwise libvlc scales the frame to them.
+    /// </summary>
+    public bool TakeSnapshot(string path, uint width = 0, uint height = 0) =>
+        _player is { } player && player.TakeSnapshot(0, path, width, height);
+
+    /// <summary>The picture's size in pixels, (0, 0) without a video track.</summary>
+    public (uint Width, uint Height) VideoSize
+    {
+        get
+        {
+            uint width = 0, height = 0;
+            return _player is { } player && player.Size(0, ref width, ref height) ? (width, height) : (0, 0);
+        }
+    }
 
     private void Post(PlaybackState state) => _ui.TryEnqueue(() =>
     {

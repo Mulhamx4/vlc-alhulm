@@ -838,5 +838,14 @@
   "Top right": "أعلى اليمين",
   "Top left": "أعلى اليسار",
   "Bottom right": "أسفل اليمين",
-  "Bottom left": "أسفل اليسار"
+  "Bottom left": "أسفل اليسار",
+  "Show in folder": "إظهار في المجلد",
+  "Copy": "نسخ",
+  "Copied": "تم النسخ",
+  "Snapshot saved": "تم حفظ اللقطة",
+  "Also copy to clipboard": "نسخ للحافظة أيضاً",
+  "The video's file name": "اسم ملف الفيديو",
+  "The snapshot could not be saved in this folder.": "تعذّر حفظ اللقطة في هذا المجلد.",
+  "Not copied: the clipboard is busy": "لم يُنسخ: الحافظة مشغولة",
+  "Clipboard busy": "الحافظة مشغولة"
 }

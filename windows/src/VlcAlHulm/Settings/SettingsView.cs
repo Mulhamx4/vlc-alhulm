@@ -554,6 +554,13 @@ public sealed partial class SettingsView : UserControl
     {
         var box = Ui.Field(this, _store.String(row.Id));
         AutomationProperties.SetName(box, row.Label);
+        // Plan 1 note 6: an empty field means the app's choice; the hint says which.
+        box.PlaceholderText = row.Id switch
+        {
+            "video/save-to" => VlcAlHulm.Player.SnapshotFiles.DefaultFolder,
+            "video/file-name-prefix" => Loc.T("The video's file name"),
+            _ => "",
+        };
         void Commit() { if (box.Text != _store.String(row.Id)) Write(row.Id, box.Text); }
         box.LostFocus += (_, _) => Commit();
         box.KeyDown += (_, e) => { if (e.Key == VirtualKey.Enter) Commit(); };

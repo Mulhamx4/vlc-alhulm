@@ -55,6 +55,8 @@ DEFAULTS = {
     "video/contrast": 0.5,
     "video/saturation": 0.5,
     "video/gamma": 0.5,
+    # Plan 1, note 6: empty means the video's file name (the "1" came from the Figma example).
+    "video/file-name-prefix": "",
     # Plan 1, note 12: the slider runs 0.5 s to 5 s; one second to start.
     "subtitles/show-feedback-for": 1 / 9,
 }
@@ -76,6 +78,14 @@ EXTRA_ROWS = {
     ],
     ("controls", "Keyboard Shortcuts"): [
         {"label": "Shortcut style", "info": False, "type": "dropdown", "value": "YouTube"},
+    ],
+}
+
+# Rows the app adds at the end of a Figma section.
+EXTRA_ROWS_LAST = {
+    # Plan 1, note 6: the snapshot also goes to the clipboard.
+    ("video", "Snapshots"): [
+        {"label": "Also copy to clipboard", "info": False, "type": "toggle", "value": False},
     ],
 }
 
@@ -376,7 +386,10 @@ def main():
                 extra = EXTRA_ROWS.get((c["id"], sec["title"]))
                 if extra:
                     sec["rows"] = [dict(r) for r in extra] + sec["rows"]
-    missing = set(EXTRA_ROWS) - {(c["id"], sec["title"]) for g in out["groups"] for c in g["categories"] for sec in c["sections"]}
+                last = EXTRA_ROWS_LAST.get((c["id"], sec["title"]))
+                if last:
+                    sec["rows"] = sec["rows"] + [dict(r) for r in last]
+    missing = (set(EXTRA_ROWS) | set(EXTRA_ROWS_LAST)) - {(c["id"], sec["title"]) for g in out["groups"] for c in g["categories"] for sec in c["sections"]}
     assert not missing, f"no section for extra rows: {missing}"
 
     # Stable ids for persistence: category/label

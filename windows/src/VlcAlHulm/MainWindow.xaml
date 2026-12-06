@@ -275,6 +275,12 @@
                 <c:Osd x:Name="OsdPill" Margin="16" HorizontalAlignment="Right" VerticalAlignment="Top" />
             </Grid>
 
+            <!-- Plan 1 note 6: the card after a snapshot, in the video's bottom right corner in both languages.
+                 No background, so only the card itself takes the pointer. -->
+            <Grid x:Name="CardLayer" Grid.Column="1" FlowDirection="LeftToRight">
+                <c:SnapshotCard x:Name="SnapshotPreview" Margin="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+            </Grid>
+
             <!-- The library beside the player (Figma 4778:25123 "Frame 20"): opened from the rail, 377 wide,
                  #0E0E0E at 95%, 20px padding; the same folder, order and search as the library page. -->
             <Grid x:Name="RailLibrary" Grid.Column="1" Width="377" HorizontalAlignment="Left" Padding="20,20,20,0"
