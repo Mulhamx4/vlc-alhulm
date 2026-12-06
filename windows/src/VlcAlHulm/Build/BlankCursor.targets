@@ -1,0 +1,65 @@
+<Project>
+  <!--
+    Plan 1, Y2: the pointer hides with the controls. WinUI keeps its own cursor shown whatever ShowCursor
+    or SetCursor say, and the only cursor it takes from an app is a resource of the app's exe
+    (InputDesktopResourceCursor). So the build writes a blank 32x32 cursor, group id 101, into the
+    apphost as it is made; build and publish both copy that apphost. MainWindow.AutoHide.cs loads it.
+  -->
+  <UsingTask TaskName="AddBlankCursor" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Exe ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Class" Language="cs"><![CDATA[
+using System;
+using System.IO;
+using System.Runtime.InteropServices;
+using Microsoft.Build.Framework;
+using Microsoft.Build.Utilities;
+
+public class AddBlankCursor : Task
+{
+    [Required] public string Exe { get; set; }
+
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern IntPtr BeginUpdateResource(string file, bool deleteExisting);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool UpdateResource(IntPtr update, IntPtr type, IntPtr name, ushort language, byte[] data, uint size);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool EndUpdateResource(IntPtr update, bool discard);
+
+    public override bool Execute()
+    {
+        // RT_CURSOR: hotspot, then a 32x32 one-bit DIB of double height: colour table, XOR mask (0) and AND mask (1, see-through).
+        var cursor = new MemoryStream();
+        var w = new BinaryWriter(cursor);
+        w.Write((ushort)0); w.Write((ushort)0);
+        w.Write(40); w.Write(32); w.Write(64); w.Write((ushort)1); w.Write((ushort)1); w.Write(0); w.Write(0); w.Write(0); w.Write(0); w.Write(0); w.Write(0);
+        w.Write(0); w.Write(0x00FFFFFF);
+        w.Write(new byte[128]);
+        var and = new byte[128]; for (var i = 0; i < and.Length; i++) and[i] = 0xFF; w.Write(and);
+        var cursorBytes = cursor.ToArray();
+
+        // RT_GROUP_CURSOR: one entry pointing at cursor 1.
+        var group = new MemoryStream();
+        var g = new BinaryWriter(group);
+        g.Write((ushort)0); g.Write((ushort)2); g.Write((ushort)1);
+        g.Write((ushort)32); g.Write((ushort)64); g.Write((ushort)1); g.Write((ushort)1); g.Write((uint)cursorBytes.Length); g.Write((ushort)1);
+        var groupBytes = group.ToArray();
+
+        var update = BeginUpdateResource(Exe, false);
+        if (update == IntPtr.Zero) { Log.LogError("BeginUpdateResource failed on {0}: {1}", Exe, Marshal.GetLastWin32Error()); return false; }
+        var ok = UpdateResource(update, (IntPtr)1, (IntPtr)1, 0, cursorBytes, (uint)cursorBytes.Length)
+              && UpdateResource(update, (IntPtr)12, (IntPtr)101, 0, groupBytes, (uint)groupBytes.Length);
+        var error = Marshal.GetLastWin32Error();
+        if (!EndUpdateResource(update, !ok) || !ok) { Log.LogError("Adding the blank cursor to {0} failed: {1}", Exe, error); return false; }
+        File.SetLastWriteTimeUtc(Exe, DateTime.UtcNow); // EndUpdateResource keeps the old time, and the copy to bin goes by time
+        Log.LogMessage(MessageImportance.Low, "Blank cursor 101 added to {0}", Exe);
+        return true;
+    }
+}
+]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="AddBlankCursorToAppHost" AfterTargets="_CreateAppHost" Condition="'$(AppHostIntermediatePath)' != '' and Exists('$(AppHostIntermediatePath)')">
+    <AddBlankCursor Exe="$(AppHostIntermediatePath)" />
+  </Target>
+</Project>

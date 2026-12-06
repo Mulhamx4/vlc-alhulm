@@ -154,7 +154,12 @@ public sealed partial class MainWindow
         if (all || id == "interface/hide-after")
         {
             // 0 … 10 s on the slider; under 1.5 s the controls vanish before they can be used.
-            _hideControlsTimer.Interval = TimeSpan.FromSeconds(Math.Max(1.5, 10 * _settings.Number("interface/hide-after", 0.25)));
+            _hideControlsTimer.Interval = TimeSpan.FromSeconds(Math.Max(1.5, 10 * _settings.Number("interface/hide-after", 0.3)));
+        }
+        if (all || id == "interface/auto-hide-the-controls")
+        {
+            PlaceBars();
+            ShowBars();
         }
     }
 

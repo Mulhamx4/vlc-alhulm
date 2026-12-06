@@ -124,8 +124,9 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) => { RememberProgress(); _engine.Dispose(); };
 
         _hideControlsTimer = DispatcherQueue.CreateTimer();
-        _hideControlsTimer.Interval = TimeSpan.FromSeconds(2.5);
-        _hideControlsTimer.Tick += (_, _) => { if (_fullscreen && _panelKind == PanelKind.None && _editBars is null) BottomBars.Visibility = Visibility.Collapsed; };
+        _hideControlsTimer.Interval = TimeSpan.FromSeconds(3);
+        _hideControlsTimer.IsRepeating = false;
+        WireAutoHide();
         _singleClickTimer = DispatcherQueue.CreateTimer();
         _singleClickTimer.Interval = TimeSpan.FromMilliseconds(280);
         _singleClickTimer.IsRepeating = false;
@@ -472,6 +473,7 @@ public sealed partial class MainWindow : Window
         LibraryPage.Visibility = player ? Visibility.Collapsed : Visibility.Visible;
         PlayerPage.Visibility = player ? Visibility.Visible : Visibility.Collapsed;
         BottomBars.Visibility = player ? Visibility.Visible : Visibility.Collapsed;
+        if (!player) SetCursorHidden(false);
         MiniCard.Visibility = !player && hasMedia ? Visibility.Visible : Visibility.Collapsed;
         VideoHost.Visibility = hasMedia ? Visibility.Visible : Visibility.Collapsed;
         // Audio: the cover shows through; the surface stays (libvlc needs it shown to start) and keeps its clicks.
@@ -615,6 +617,7 @@ public sealed partial class MainWindow : Window
     private void Engine_StateChanged(object? sender, PlaybackState state)
     {
         PlayIcon.Glyph = state == PlaybackState.Playing ? "pause" : "play";
+        ShowBars(); // paused, the controls come back and stay; playing, the idle count starts
         if (state == PlaybackState.Ended) OnPlaybackEnded();
         if (state == PlaybackState.Error)
         {
@@ -685,21 +688,11 @@ public sealed partial class MainWindow : Window
         TitleRow.Height = new GridLength(on ? 0 : 40);
         TitleBar.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
 
-        // In full screen the controls float over the video ("Player - hide UI") and hide when idle.
-        Grid.SetRow(BottomBars, on ? 1 : 2);
-        BottomBars.VerticalAlignment = on ? VerticalAlignment.Bottom : VerticalAlignment.Stretch;
-        BottomBars.Background = Theme.Brush(Root, on ? "BG.B1Transparent.Brush" : "BG.A3.Brush");
+        // In full screen the controls float over the video ("Player - hide UI") and hide when idle (Y2).
+        PlaceBars();
         SetMode(Mode.Player);
         PlacePanel();
-        if (on) _hideControlsTimer.Start(); else _hideControlsTimer.Stop();
-    }
-
-    private void Root_PointerMoved(object sender, PointerRoutedEventArgs e)
-    {
-        if (!_fullscreen) return;
-        BottomBars.Visibility = Visibility.Visible;
-        _hideControlsTimer.Stop();
-        _hideControlsTimer.Start();
+        ShowBars();
     }
 
     // ───────────────────────────── Open ─────────────────────────────

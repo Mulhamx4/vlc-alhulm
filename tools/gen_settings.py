@@ -59,6 +59,9 @@ DEFAULTS = {
     "video/file-name-prefix": "",
     # Plan 1, note 12: the slider runs 0.5 s to 5 s; one second to start.
     "subtitles/show-feedback-for": 1 / 9,
+    # Plan 1, Y2: as on YouTube, the controls hide in the window too, after 3 s (the slider runs 0 to 10 s).
+    "interface/auto-hide-the-controls": "Always",
+    "interface/hide-after": 0.3,
 }
 
 # Rows the app adds to a Figma section, first in it: (category, section title) -> rows.

@@ -367,20 +367,20 @@
          "label": "Auto-hide the controls",
          "info": true,
          "type": "dropdown",
-         "value": "In fullscreen only",
+         "value": "Always",
          "id": "interface/auto-hide-the-controls",
          "options": [
           "In fullscreen only",
           "Always",
           "Never"
          ],
-         "wired": false
+         "wired": true
         },
         {
          "label": "Hide after",
          "info": false,
          "type": "slider",
-         "value": 0.051,
+         "value": 0.3,
          "ticks": [
           "0 s",
           "5 s",

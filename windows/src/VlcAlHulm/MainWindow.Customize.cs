@@ -428,7 +428,7 @@ public sealed partial class MainWindow
         var wasLibrary = _mode == Mode.Library;
         _editBars = _bars.Clone();
         SetMode(Mode.Player);
-        if (_fullscreen) { _hideControlsTimer.Stop(); BottomBars.Visibility = Visibility.Visible; }
+        ShowBars(); // they stay while the dialog is open (KeepBars)
 
         var note = Ui.Text(Root, "Drag items around and out of the box below to re-order them. Drag items into the box to remove them from the player.", "FG.A2");
         note.Margin = new Thickness(10, 0, 10, 4);
@@ -467,7 +467,7 @@ public sealed partial class MainWindow
         _palette = null;
         _barsKey = null;
         SetMode(wasLibrary ? Mode.Library : Mode.Player);
-        if (_fullscreen) _hideControlsTimer.Start();
+        ShowBars();
     }
 
     private void RenderPalette()
