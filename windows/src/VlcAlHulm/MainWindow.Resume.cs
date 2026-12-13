@@ -30,7 +30,7 @@ public sealed partial class MainWindow
     private void OfferResume(string source)
     {
         HideResume();
-        _resumeFraction = _settings.String("playback/continue-where-you-left-off") == "Never" ? 0 : _progress.Get(source);
+        _resumeFraction = _settings.String("playback/continue-where-you-left-off") == "Never" ? 0 : _progress.ResumeAt(source);
     }
 
     /// <summary>The saved fraction becomes a time once the length is known.</summary>

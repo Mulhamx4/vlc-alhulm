@@ -142,6 +142,8 @@ public sealed partial class MainWindow : Window
         ApplySetting("*");
 
         MediaGrid.ElementPrepared += (_, e) => { StyleMediaItem((Button)e.Element); DecorateMediaItem((Button)e.Element); };
+        ContinueItems.ItemTemplate = (DataTemplate)MediaGrid.Resources["GridItem"];
+        ContinueItems.ElementPrepared += (_, e) => { StyleMediaItem((Button)e.Element); DecorateMediaItem((Button)e.Element); };
         InitRailLibrary();
         BuildNav();
         ApplyView();
@@ -407,7 +409,8 @@ public sealed partial class MainWindow : Window
         var list = items.ToList();
         MediaGrid.ItemsSource = list;
         ItemCount.Text = list.Count == 1 ? "1 item" : $"{list.Count} items";
-        EmptyState.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        RefreshContinueShelf();
+        EmptyState.Visibility = list.Count == 0 && _shelf.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         if (list.Count == 0) EmptyText.Text = _emptyText = query.Length > 0 ? "No results." : emptyMessage ?? _emptyText;
         RefreshRailLibrary();
     }
@@ -438,7 +441,8 @@ public sealed partial class MainWindow : Window
             NavigateTo(entry.Path);
             return;
         }
-        var queue = Shown
+        // From "Continue watching" the shelf is the queue; anywhere else, the rows as shown.
+        var queue = (_shelf.Any(x => ReferenceEquals(x, entry)) ? _shelf : Shown)
             .Where(x => !x.IsFolder && !x.Path.StartsWith("vlc-", StringComparison.Ordinal))
             .Select(x => x.Path).ToList();
         Play(entry.Path, queue);
@@ -466,7 +470,7 @@ public sealed partial class MainWindow : Window
     {
         _mode = mode;
         var player = mode == Mode.Player;
-        if (!player) { HidePanel(); HideResume(); }
+        if (!player) { HidePanel(); HideResume(); RefreshWatchState(); }
         var hasMedia = _engine.CurrentSource is not null;
 
         SidebarFull.Visibility = !player && !_fullscreen ? Visibility.Visible : Visibility.Collapsed;

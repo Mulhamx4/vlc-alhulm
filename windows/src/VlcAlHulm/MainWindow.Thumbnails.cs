@@ -39,6 +39,7 @@ public sealed partial class MainWindow
 
         thumb.Source = null;
         ShowFolderSummary(button, entry);
+        ShowCardFacts(button, entry);
         if (entry.IsFolder || entry.Path.StartsWith("vlc-", StringComparison.Ordinal) || !File.Exists(entry.Path)) return;
         var size = width > 64 ? 256u : 64u;
         if (_thumbnails.TryGetValue(ThumbKey(entry.Path, size), out var cached))

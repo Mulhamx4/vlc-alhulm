@@ -111,13 +111,26 @@
                 <Rectangle Grid.Row="1" Height="1" VerticalAlignment="Bottom" Fill="{ThemeResource Divider.Dim.Brush}" />
 
                 <ScrollViewer Grid.Row="2" Padding="0,20,0,20">
+                    <StackPanel>
+                    <!-- Plan 1 Y6: "Continue watching", the videos stopped part-way, above the library's top folder. -->
+                    <StackPanel x:Name="ContinueShelf" Spacing="12" Margin="0,0,0,28" Visibility="Collapsed">
+                        <TextBlock Style="{StaticResource Label}" FontSize="18" FontWeight="SemiBold" Text="Continue watching"
+                                   Foreground="{ThemeResource Text.Strong.Brush}" />
+                        <ScrollViewer HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" Padding="0,0,0,12">
+                            <ItemsRepeater x:Name="ContinueItems">
+                                <ItemsRepeater.Layout><StackLayout Orientation="Horizontal" Spacing="16" /></ItemsRepeater.Layout>
+                            </ItemsRepeater>
+                        </ScrollViewer>
+                    </StackPanel>
                     <ItemsRepeater x:Name="MediaGrid">
                         <ItemsRepeater.Resources>
                             <!-- List View: 406px rows, 10px column gap, 42px row pitch. -->
                             <UniformGridLayout x:Key="ListLayout" MinItemWidth="406" MinItemHeight="32" MinColumnSpacing="10"
                                                MinRowSpacing="10" ItemsStretch="None" />
-                            <!-- Grid View: the design's 272x189 card ("thumbnail" 2151:9673). -->
-                            <UniformGridLayout x:Key="GridLayout" MinItemWidth="272" MinItemHeight="189" MinColumnSpacing="16"
+                            <!-- Grid View: the design's 272px card ("thumbnail" 2151:9673), with plan 1 Y6's two-line
+                                 title and folder and date under the picture. -->
+                            <UniformGridLayout x:Key="GridLayout" MinItemWidth="272" MinItemHeight="236" MinColumnSpacing="16"
                                                MinRowSpacing="16" ItemsStretch="None" />
                             <DataTemplate x:Key="ListItem" x:DataType="lib:MediaEntry">
                                 <Button Style="{StaticResource NavButton}" Width="406" Click="MediaItem_Click" RightTapped="MediaItem_RightTapped"
@@ -170,12 +183,12 @@
                                 </Button>
                             </DataTemplate>
                             <DataTemplate x:Key="GridItem" x:DataType="lib:MediaEntry">
-                                <Button Style="{StaticResource IconButton}" Width="272" Height="189" Padding="10" CornerRadius="14"
+                                <Button Style="{StaticResource IconButton}" Width="272" Height="236" Padding="10" CornerRadius="14"
                                         Background="{ThemeResource BG.A4.Brush}" VerticalContentAlignment="Top"
                                         Click="MediaItem_Click" RightTapped="MediaItem_RightTapped"
                                         Tag="{x:Bind}" ToolTipService.ToolTip="{x:Bind Path}"
                                         AutomationProperties.Name="{x:Bind Name}">
-                                    <StackPanel Spacing="10">
+                                    <StackPanel Spacing="8">
                                         <Grid x:Name="ThumbBox" Width="252" Height="142" CornerRadius="4" Background="{ThemeResource BG.A1.Brush}">
                                             <c:VIcon x:Name="ThumbIcon" Glyph="{x:Bind c:Glyphs.ForEntry(IsFolder, Path)}" Size="40" />
                                             <c:VIcon x:Name="ThumbBadge" Size="18" Visibility="Collapsed" Margin="0,0,96,40"
@@ -185,17 +198,27 @@
                                                        HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,10"
                                                        Foreground="{ThemeResource FG.A3.Brush}" />
                                             <Image x:Name="Thumb" Stretch="UniformToFill" />
+                                            <!-- Plan 1 Y6: the length on the picture's corner. -->
+                                            <Border x:Name="ThumbDuration" Visibility="Collapsed" CornerRadius="4" Padding="5,1,5,2"
+                                                    Margin="0,0,6,9" HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="#CC000000">
+                                                <TextBlock x:Name="ThumbDurationText" FontSize="12" Foreground="White" FlowDirection="LeftToRight" />
+                                            </Border>
                                             <Border x:Name="ThumbProgress" Height="3" HorizontalAlignment="Left"
                                                     VerticalAlignment="Bottom" Visibility="Collapsed"
                                                     Background="{ThemeResource Accent.Main.Brush}" />
                                         </Grid>
-                                        <TextBlock Style="{StaticResource Label}" Width="252" FontSize="15"
-                                                   TextAlignment="Center" Text="{x:Bind Name}" />
+                                        <StackPanel Spacing="2" Padding="2,0,2,0">
+                                            <TextBlock Style="{StaticResource Label}" Width="248" FontSize="15" TextWrapping="Wrap"
+                                                       MaxLines="2" TextTrimming="CharacterEllipsis" Text="{x:Bind Name}" />
+                                            <TextBlock x:Name="CardDetail" Style="{StaticResource Dim}" Width="248" FontSize="12"
+                                                       TextTrimming="CharacterEllipsis" Foreground="{ThemeResource FG.A3.Brush}" />
+                                        </StackPanel>
                                     </StackPanel>
                                 </Button>
                             </DataTemplate>
                         </ItemsRepeater.Resources>
                     </ItemsRepeater>
+                    </StackPanel>
                 </ScrollViewer>
 
                 <StackPanel x:Name="EmptyState" Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center"
