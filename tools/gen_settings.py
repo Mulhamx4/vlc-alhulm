@@ -73,6 +73,8 @@ EXTRA_ROWS = {
     # Plan 1, note 4: the player starts without the sidebar; the app remembers the last choice here.
     ("interface", "Window"): [
         {"label": "Show the sidebar in the player", "info": False, "type": "toggle", "value": False},
+        # Plan 1, note 17 (Q4): files and folders are picked in the app's own browser, or Windows' dialog.
+        {"label": "Choose files with", "info": False, "type": "dropdown", "value": "App browser"},
     ],
     # Plan 4, U6: the Arabic font after Inter (Controls/AppFonts.cs).
     ("interface", "Skin"): [
@@ -97,6 +99,7 @@ EXTRA_ROWS_LAST = {
 
 OPTIONS = {
     "controls/shortcut-style": ["YouTube", "VLC"],
+    "interface/choose-files-with": ["App browser", "System dialog"],
     "subtitles/feedback-position": ["Top right", "Top left", "Bottom right", "Bottom left"],
     "interface/arabic-font": ["IBM Plex Sans Arabic", "Noto Sans Arabic", "Readex Pro"],
     "global/interface-language": ["English", "العربية"],

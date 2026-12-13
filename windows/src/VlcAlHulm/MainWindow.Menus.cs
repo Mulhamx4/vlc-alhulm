@@ -2,7 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using VlcAlHulm.Controls;
 using VlcAlHulm.Engine;
-using Windows.Storage.Pickers;
+using VlcAlHulm.Files;
 
 namespace VlcAlHulm;
 
@@ -186,15 +186,12 @@ public sealed partial class MainWindow
 
     private async Task OpenFolderAsync()
     {
-        var picker = new FolderPicker { SuggestedStartLocation = PickerLocationId.VideosLibrary };
-        picker.FileTypeFilter.Add("*");
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
-        if (await picker.PickSingleFolderAsync() is not { } folder) return;
-        var files = Directory.EnumerateFiles(folder.Path)
+        if (await Picking.FolderAsync("Open Folder", PickStart.Videos) is not { } folder) return;
+        var files = Directory.EnumerateFiles(folder)
             .Where(Library.Library.IsPlayable)
             .OrderBy(p => Path.GetFileName(p), StringComparer.CurrentCultureIgnoreCase)
             .ToList();
-        if (files.Count == 0) await ShowMessageAsync("Open Folder", $"There is nothing VLC can play in \"{folder.Name}\".");
+        if (files.Count == 0) await ShowMessageAsync("Open Folder", $"There is nothing VLC can play in \"{Path.GetFileName(folder.TrimEnd('\\'))}\".");
         else Play(files[0], files);
     }
 

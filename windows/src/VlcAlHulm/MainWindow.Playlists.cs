@@ -11,7 +11,7 @@ using VlcAlHulm.Motion;
 using VlcAlHulm.Settings;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage;
-using Windows.Storage.Pickers;
+using VlcAlHulm.Files;
 using Path = System.IO.Path;
 
 namespace VlcAlHulm;
@@ -170,10 +170,7 @@ public sealed partial class MainWindow
         ShowPicture();
         picture.Click += async (_, _) =>
         {
-            var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.PicturesLibrary };
-            foreach (var type in new[] { ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp" }) picker.FileTypeFilter.Add(type);
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
-            if (await picker.PickSingleFileAsync() is { } file) { thumbnail = file.Path; ShowPicture(); }
+            if (await Picking.OpenFileAsync("Playlist Picture", FileFilter.Pictures, PickStart.Pictures) is { } file) { thumbnail = file; ShowPicture(); }
         };
 
         var details = new Grid { ColumnSpacing = 20 };
@@ -220,12 +217,9 @@ public sealed partial class MainWindow
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(dropButton, "Select files");
         dropButton.Click += async (_, _) =>
         {
-            var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.VideosLibrary };
-            picker.FileTypeFilter.Add("*");
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
-            foreach (var file in await picker.PickMultipleFilesAsync())
+            foreach (var file in await Picking.OpenFilesAsync("Select Files", FileFilter.Media, PickStart.Videos, primary: "Add"))
             {
-                if (!chosen.Contains(file.Path, StringComparer.OrdinalIgnoreCase)) chosen.Add(file.Path);
+                if (!chosen.Contains(file, StringComparer.OrdinalIgnoreCase)) chosen.Add(file);
             }
             ShowFiles();
         };
@@ -424,13 +418,10 @@ public sealed partial class MainWindow
 
     private async Task ExportPlaylistAsync(Playlist playlist)
     {
-        var picker = new FileSavePicker { SuggestedFileName = playlist.Name, SuggestedStartLocation = PickerLocationId.MusicLibrary };
-        picker.FileTypeChoices.Add("M3U playlist", [".m3u8", ".m3u"]);
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
-        if (await picker.PickSaveFileAsync() is not { } file) return;
+        if (await Picking.SaveAsync("Export Playlist", FileFilter.Playlists, playlist.Name + ".m3u8", PickStart.Music) is not { } file) return;
         try
         {
-            PlaylistStore.Export(playlist, file.Path);
+            PlaylistStore.Export(playlist, file);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

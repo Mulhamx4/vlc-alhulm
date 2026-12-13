@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using VlcAlHulm.Controls;
 using VlcAlHulm.Library;
 using Windows.Storage;
-using Windows.Storage.Pickers;
+using VlcAlHulm.Files;
 
 namespace VlcAlHulm;
 
@@ -43,24 +43,17 @@ public sealed partial class MainWindow
     /// </summary>
     private async Task AddToFolderAsync(string folder, bool folders)
     {
-        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
         List<string> sources;
         if (folders)
         {
-            var picker = new FolderPicker { SuggestedStartLocation = PickerLocationId.ComputerFolder };
-            picker.FileTypeFilter.Add("*");
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, hwnd);
-            if (await picker.PickSingleFolderAsync() is not { } picked) return;
-            sources = [picked.Path];
+            if (await Picking.FolderAsync("Add Folder", PickStart.Computer) is not { } picked) return;
+            sources = [picked];
         }
         else
         {
-            var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.ComputerFolder };
-            picker.FileTypeFilter.Add("*");
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, hwnd);
-            var picked = await picker.PickMultipleFilesAsync();
+            var picked = await Picking.OpenFilesAsync("Add Files", FileFilter.Media, PickStart.Computer, primary: "Add");
             if (picked.Count == 0) return;
-            sources = picked.Select(f => f.Path).ToList();
+            sources = picked.ToList();
         }
         if (folders && (string.Equals(sources[0], folder, StringComparison.OrdinalIgnoreCase)
             || folder.StartsWith(sources[0].TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)))

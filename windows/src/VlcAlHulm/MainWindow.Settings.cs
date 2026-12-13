@@ -25,6 +25,7 @@ public sealed partial class MainWindow
             _settingsView = new SettingsView(_settings)
             {
                 WindowHandle = WinRT.Interop.WindowNative.GetWindowHandle(this),
+                Picking = Picking,
                 EqualizerPresets = () => PlayerEngine.EqualizerPresets,
             };
             _settingsView.CloseRequested += (_, _) => HideSettings();

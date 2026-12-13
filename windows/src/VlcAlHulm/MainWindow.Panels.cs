@@ -6,7 +6,7 @@ using VlcAlHulm.Controls;
 using VlcAlHulm.Engine;
 using VlcAlHulm.Player;
 using VlcAlHulm.Settings;
-using Windows.Storage.Pickers;
+using VlcAlHulm.Files;
 
 namespace VlcAlHulm;
 
@@ -180,12 +180,10 @@ public sealed partial class MainWindow
 
     private async Task AddSubtitleAsync()
     {
-        var picker = new FileOpenPicker();
-        foreach (var type in new[] { ".srt", ".ass", ".ssa", ".vtt", ".sub", ".idx", ".smi", ".txt" }) picker.FileTypeFilter.Add(type);
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
-        if (await picker.PickSingleFileAsync() is not { } file) return;
-        if (!_engine.AddSubtitleFile(file.Path)) return;
-        if (!_externalSubtitles.Contains(file.Path, StringComparer.OrdinalIgnoreCase)) _externalSubtitles.Add(file.Path);
+        var beside = _engine.CurrentSource is { } source && File.Exists(source) ? Path.GetDirectoryName(source) : null;
+        if (await Picking.OpenFileAsync("Add Subtitle File", FileFilter.Subtitles, PickStart.Videos, beside) is not { } file) return;
+        if (!_engine.AddSubtitleFile(file)) return;
+        if (!_externalSubtitles.Contains(file, StringComparer.OrdinalIgnoreCase)) _externalSubtitles.Add(file);
         _panel?.Refresh();
     }
 
@@ -500,11 +498,8 @@ public sealed partial class MainWindow
 
     private async Task AddToQueueAsync()
     {
-        var picker = new FileOpenPicker();
-        picker.FileTypeFilter.Add("*");
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
-        var files = await picker.PickMultipleFilesAsync();
-        foreach (var file in files) if (!_queue.Contains(file.Path, StringComparer.OrdinalIgnoreCase)) _queue.Add(file.Path);
+        var files = await Picking.OpenFilesAsync("Add to Queue", FileFilter.Media, PickStart.Videos, primary: "Add");
+        foreach (var file in files) if (!_queue.Contains(file, StringComparer.OrdinalIgnoreCase)) _queue.Add(file);
         _panel?.Refresh();
         ShowAvailability();
     }

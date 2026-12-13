@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml.Shapes;
 using VlcAlHulm.Controls;
 using VlcAlHulm.Settings;
 using Windows.Foundation;
-using Windows.Storage.Pickers;
+using VlcAlHulm.Files;
 
 namespace VlcAlHulm;
 
@@ -132,10 +132,7 @@ public sealed partial class MainWindow
         var browse = FlowButton("Browse", "BG.A3", "FG.A2", 114, 36, semibold: false);
         browse.Click += async (_, _) =>
         {
-            var picker = new FolderPicker { SuggestedStartLocation = PickerLocationId.VideosLibrary };
-            picker.FileTypeFilter.Add("*");
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
-            if (await picker.PickSingleFolderAsync() is { } folder) field.Text = folder.Path;
+            if (await Picking.FolderAsync("Choose a media folder", PickStart.Videos, field.Text.Trim()) is { } folder) field.Text = folder;
         };
         Place(canvas, browse, 729, 533);
 

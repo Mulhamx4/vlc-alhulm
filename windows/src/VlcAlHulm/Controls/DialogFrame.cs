@@ -104,6 +104,9 @@ internal sealed class DialogFrame : Grid
         Loaded += (_, _) => FocusFirst();
     }
 
+    /// <summary>Closes the dialog from its body (a row chosen with a double-click, "System dialog" in the file browser).</summary>
+    public void Close(bool ok) => Done?.Invoke(this, ok);
+
     /// <summary>Puts the keyboard focus inside the dialog: its first field or button.</summary>
     public void FocusFirst()
     {

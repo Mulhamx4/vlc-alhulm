@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using VlcAlHulm.Controls;
-using Windows.Storage.Pickers;
+using VlcAlHulm.Files;
 using Windows.System;
 
 namespace VlcAlHulm.Settings;
@@ -45,6 +45,9 @@ public sealed partial class SettingsView : UserControl
 
     /// <summary>The main window handle, for the file and folder pickers.</summary>
     public nint WindowHandle { get; set; }
+
+    /// <summary>Plan 1 note 17: Browse and Add pick through the app's one picking service.</summary>
+    internal Files.FilePicking? Picking { get; set; }
 
     /// <summary>libvlc's equalizer presets, for the "Equalizer preset" dropdown.</summary>
     public Func<IReadOnlyList<string>>? EqualizerPresets { get; set; }
@@ -591,17 +594,9 @@ public sealed partial class SettingsView : UserControl
 
     private async Task<string?> PickAsync(string label)
     {
-        if (label.Contains("file", StringComparison.OrdinalIgnoreCase))
-        {
-            var picker = new FileOpenPicker();
-            picker.FileTypeFilter.Add("*");
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WindowHandle);
-            return (await picker.PickSingleFileAsync())?.Path;
-        }
-        var folders = new FolderPicker();
-        folders.FileTypeFilter.Add("*");
-        WinRT.Interop.InitializeWithWindow.Initialize(folders, WindowHandle);
-        return (await folders.PickSingleFolderAsync())?.Path;
+        if (Picking is null) return null;
+        if (label.Contains("file", StringComparison.OrdinalIgnoreCase)) return await Picking.OpenFileAsync(label, FileFilter.All, PickStart.Computer);
+        return await Picking.FolderAsync(label, PickStart.Computer);
     }
 
     private Button ActionButton(SettingRow row)
@@ -699,14 +694,9 @@ public sealed partial class SettingsView : UserControl
         var add = new Button { Style = Ui.S("SettingsButton"), Content = "Add", Width = 100 };
         add.Click += async (_, _) =>
         {
-            var picker = new FileOpenPicker();
-            picker.FileTypeFilter.Add(".lua");
-            picker.FileTypeFilter.Add(".luac");
-            picker.FileTypeFilter.Add(".vlt");
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WindowHandle);
-            if (await picker.PickSingleFileAsync() is not { } file) return;
+            if (Picking is null || await Picking.OpenFileAsync("Add Extension", FileFilter.LuaExtensions, PickStart.Computer) is not { } file) return;
             Directory.CreateDirectory(AddonsFolder);
-            File.Copy(file.Path, Path.Combine(AddonsFolder, file.Name), overwrite: true);
+            File.Copy(file, Path.Combine(AddonsFolder, Path.GetFileName(file)), overwrite: true);
             Refresh();
         };
         var remove = new Button { Style = Ui.S("SettingsButton"), Content = "Remove", Width = 100 };

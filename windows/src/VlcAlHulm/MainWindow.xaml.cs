@@ -17,7 +17,7 @@ using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
 using Windows.Graphics;
 using Windows.Storage;
-using Windows.Storage.Pickers;
+using VlcAlHulm.Files;
 using Windows.System;
 using Windows.UI;
 using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
@@ -370,8 +370,9 @@ public sealed partial class MainWindow : Window
         VerticalAlignment = VerticalAlignment.Center,
     };
 
-    /// <summary>A crumb: goes to its folder; the last one (where you are) is bold and not a link.</summary>
-    private Button CrumbButton(string name, string path, bool last, double maxWidth = double.PositiveInfinity)
+    /// <summary>A crumb: goes to its folder (in the library, or by <paramref name="go"/>); the last one
+    /// (where you are) is bold and not a link.</summary>
+    private Button CrumbButton(string name, string path, bool last, double maxWidth = double.PositiveInfinity, Action<string>? go = null)
     {
         var crumb = new Button
         {
@@ -389,7 +390,7 @@ public sealed partial class MainWindow : Window
             IsHitTestVisible = !last && path.Length > 0,
         };
         if (last) crumb.Foreground = Theme.Brush(Root, "Text.Strong.Brush");
-        crumb.Click += (_, _) => NavigateTo(path);
+        crumb.Click += (_, _) => { if (go is null) NavigateTo(path); else go(path); };
         return crumb;
     }
 
@@ -709,13 +710,10 @@ public sealed partial class MainWindow : Window
 
     private async Task PickAndPlayAsync()
     {
-        var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.VideosLibrary };
-        picker.FileTypeFilter.Add("*");
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
-        var files = await picker.PickMultipleFilesAsync();
+        var files = await Picking.OpenFilesAsync("Open File", FileFilter.Media, PickStart.Videos);
         // One file plays with its folder as the queue; several make the queue themselves.
-        if (files.Count == 1) Play(files[0].Path, QueueOf(files[0].Path));
-        else if (files.Count > 1) Play(files[0].Path, files.Select(f => f.Path).ToList());
+        if (files.Count == 1) Play(files[0], QueueOf(files[0]));
+        else if (files.Count > 1) Play(files[0], files.ToList());
     }
 
     private async void About_Click(object sender, RoutedEventArgs e)

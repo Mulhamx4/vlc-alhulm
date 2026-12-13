@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using VlcAlHulm.Controls;
 using VlcAlHulm.Library;
 using VlcAlHulm.Settings;
-using Windows.Storage.Pickers;
+using VlcAlHulm.Files;
 
 namespace VlcAlHulm;
 
@@ -62,11 +62,11 @@ public sealed partial class MainWindow
         }
 
         // Title bar row: target, origin, source folder.
-        var target = PickerButton("", 200, out var targetText);
+        var target = ChooserButton("", 200, out var targetText);
         AutomationProperties.SetName(target, "Target");
-        var origin = PickerButton("From Computer", 200, out _);
+        var origin = ChooserButton("From Computer", 200, out _);
         AutomationProperties.SetName(origin, "Origin");
-        var path = PickerButton("", 0, out var pathText, "folder");
+        var path = ChooserButton("", 0, out var pathText, "folder");
         AutomationProperties.SetName(path, "Source Folder");
         pathText.TextTrimming = TextTrimming.CharacterEllipsis;
         var toolbar = new Grid { ColumnSpacing = 10 };
@@ -114,7 +114,7 @@ public sealed partial class MainWindow
                 row.ColumnDefinitions.Add(new ColumnDefinition());
                 row.Children.Add(TrackLabel(Path.GetFileName(video), "video", "FG.A1"));
                 var pair = pairs[video];
-                var choose = PickerButton(pair is null ? "None" : Path.GetRelativePath(source, pair), 0, out _, audio ? "audio" : "subtitles");
+                var choose = ChooserButton(pair is null ? "None" : Path.GetRelativePath(source, pair), 0, out _, audio ? "audio" : "subtitles");
                 choose.Height = 36;
                 choose.Background = pair is null ? null : Ui.B(Root, "BG.B2");
                 AutomationProperties.SetName(choose, $"{Path.GetFileName(video)} {noun}");
@@ -179,11 +179,8 @@ public sealed partial class MainWindow
         ], 200);
         path.Click += async (_, _) =>
         {
-            var picker = new FolderPicker { SuggestedStartLocation = PickerLocationId.VideosLibrary };
-            picker.FileTypeFilter.Add("*");
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
-            if (await picker.PickSingleFolderAsync() is not { } chosen) return;
-            source = chosen.Path;
+            if (await Picking.FolderAsync("Subtitle Folder", PickStart.Videos, source) is not { } chosen) return;
+            source = chosen;
             Scan();
             Fill();
         };
@@ -282,7 +279,7 @@ public sealed partial class MainWindow
     /// The design's dropdown: #151515, radius 6, 34 high, text and a chevron on the right
     /// (<paramref name="width"/> 0 = stretch; <paramref name="glyph"/> adds an icon on the left).
     /// </summary>
-    private Button PickerButton(string text, double width, out TextBlock label, string? glyph = null)
+    private Button ChooserButton(string text, double width, out TextBlock label, string? glyph = null)
     {
         label = Ui.Text(Root, text, "FG.A1");
         label.VerticalAlignment = VerticalAlignment.Center;
