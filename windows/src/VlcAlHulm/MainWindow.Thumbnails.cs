@@ -51,6 +51,26 @@ public sealed partial class MainWindow
 
     private static string ThumbKey(string path, uint size) => $"{path}|{size}";
 
+    /// <summary>A frame of the video or the album art from the Windows thumbnail cache; null when Windows
+    /// has only an icon for the file.</summary>
+    private static async Task<ImageSource?> ShellPictureAsync(string path, uint size)
+    {
+        try
+        {
+            var file = await StorageFile.GetFileFromPathAsync(path);
+            var mode = Glyphs.ForEntry(false, path) == "music" ? ThumbnailMode.MusicView : ThumbnailMode.VideosView;
+            using var thumbnail = await file.GetThumbnailAsync(mode, size, ThumbnailOptions.UseCurrentScale);
+            if (thumbnail is not { Type: ThumbnailType.Image }) return null;
+            var bitmap = new BitmapImage { DecodePixelWidth = (int)size };
+            await bitmap.SetSourceAsync(thumbnail);
+            return bitmap;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
     // ── Plan 1 note 21: a folder's row says what it holds before it is opened. ──
     private readonly Dictionary<string, (DateTime Written, FolderSummary? Summary)> _folderSummaries = new(StringComparer.OrdinalIgnoreCase);
 
@@ -104,25 +124,8 @@ public sealed partial class MainWindow
 
     private async Task LoadThumbnailAsync(Button button, Image thumb, MediaEntry entry, uint size)
     {
-        ImageSource? source = null;
         Perf.Mark("thumb-start");
-        try
-        {
-            var file = await StorageFile.GetFileFromPathAsync(entry.Path);
-            var mode = Glyphs.ForEntry(false, entry.Path) == "music" ? ThumbnailMode.MusicView : ThumbnailMode.VideosView;
-            using var thumbnail = await file.GetThumbnailAsync(mode, size, ThumbnailOptions.UseCurrentScale);
-            // An icon means Windows has no picture of its own for the file: keep ours.
-            if (thumbnail is { Type: ThumbnailType.Image })
-            {
-                var bitmap = new BitmapImage { DecodePixelWidth = (int)size };
-                await bitmap.SetSourceAsync(thumbnail);
-                source = bitmap;
-            }
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException or ArgumentException)
-        {
-            // No thumbnail: the row keeps its icon.
-        }
+        var source = await ShellPictureAsync(entry.Path, size);
         Perf.Mark("thumb", source is null ? 0 : 1);
         _thumbnails[ThumbKey(entry.Path, size)] = source;
         // The row may have been recycled for another item while this loaded.

@@ -115,30 +115,6 @@ public sealed partial class MainWindow
         if (string.Equals(_folder, folder, StringComparison.OrdinalIgnoreCase)) NavigateTo(folder, record: false);
     }
 
-    private async Task ShowFolderInfoAsync(string folder)
-    {
-        var (videos, music, bytes) = await Task.Run(() =>
-        {
-            int v = 0, m = 0;
-            long size = 0;
-            foreach (var file in Directory.EnumerateFiles(folder, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }))
-            {
-                if (Library.Library.IsVideo(file)) v++;
-                else if (Library.Library.IsPlayable(file)) m++;
-                else continue;
-                try { size += new FileInfo(file).Length; } catch (IOException) { }
-            }
-            return (v, m, size);
-        });
-        var info = new DirectoryInfo(folder);
-        await ShowMessageAsync(info.Name.Length > 0 ? info.Name : folder, string.Join('\n',
-            $"Location: {folder}",
-            $"Videos: {videos}",
-            $"Audio: {music}",
-            $"Media size: {FormatSize(bytes)}",
-            $"Modified: {info.LastWriteTime:g}"));
-    }
-
     // ───────────────────────────── View ─────────────────────────────
 
     private bool GridView => _settings.String("library/view") == "Grid View";

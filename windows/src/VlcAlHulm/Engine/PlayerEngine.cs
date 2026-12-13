@@ -22,6 +22,7 @@ public sealed class PlayerEngine : IDisposable
 {
     private readonly DispatcherQueue _ui;
     private LibVLC? _libVlc;
+    private LibVLC? _parserVlc; // ParseAsync's own, made only when it runs before the player's exists
     private MediaPlayer? _player;
     private (string Source, IReadOnlyList<string> Subtitles, IReadOnlyList<string> Audio)? _pendingOpen;
     private (IReadOnlyList<string> Subtitles, IReadOnlyList<string> Audio) _slaves = ([], []);
@@ -450,6 +451,59 @@ public sealed class PlayerEngine : IDisposable
     public bool TakeSnapshot(string path, uint width = 0, uint height = 0) =>
         _player is { } player && player.TakeSnapshot(0, path, width, height);
 
+    /// <summary>One stream of a file, as libvlc's parser reads it (plan 1 note 18). Zero where it does not say.</summary>
+    public sealed record StreamFacts(string Kind, string Codec, string? Language, string? Description,
+        int Width, int Height, double FrameRate, int Channels, int SampleRate, long Bitrate);
+
+    /// <summary>What libvlc's parser reads from a file: its length in ms, its streams, and its tags.</summary>
+    public sealed record MediaFacts(long Duration, IReadOnlyList<StreamFacts> Streams, IReadOnlyDictionary<string, string> Tags);
+
+    private static readonly (MetadataType Type, string Name)[] FactTags =
+    [
+        (MetadataType.Title, "Title"), (MetadataType.Artist, "Artist"), (MetadataType.Album, "Album"),
+        (MetadataType.AlbumArtist, "Album artist"), (MetadataType.Genre, "Genre"), (MetadataType.Date, "Date"),
+        (MetadataType.TrackNumber, "Track"), (MetadataType.Copyright, "Copyright"), (MetadataType.Publisher, "Publisher"),
+        (MetadataType.EncodedBy, "Encoded by"), (MetadataType.Description, "Description"),
+    ];
+
+    /// <summary>Reads a local file's streams and tags without playing it; null when libvlc can't parse it in 5 s.</summary>
+    public async Task<MediaFacts?> ParseAsync(string path)
+    {
+        // The player's libvlc comes with the video view; before that (the library at start-up) a quiet one
+        // of its own reads the file.
+        var vlc = _libVlc ?? await Task.Run(() =>
+        {
+            Core.Initialize();
+            return _parserVlc ??= new LibVLC("--no-video", "--no-audio", "--quiet");
+        });
+        using var media = new Media(vlc, path, FromType.FromPath);
+        var status = await media.Parse(MediaParseOptions.ParseLocal, 5000);
+        if (status != MediaParsedStatus.Done) return null;
+        var streams = new List<StreamFacts>();
+        foreach (var track in media.Tracks)
+        {
+            var kind = track.TrackType switch { TrackType.Video => "Video", TrackType.Audio => "Audio", TrackType.Text => "Subtitles", _ => null };
+            if (kind is null) continue;
+            var codec = media.CodecDescription(track.TrackType, track.Codec);
+            if (string.IsNullOrWhiteSpace(codec)) codec = FourCc(track.Codec);
+            var video = track.TrackType == TrackType.Video ? track.Data.Video : default;
+            var audio = track.TrackType == TrackType.Audio ? track.Data.Audio : default;
+            streams.Add(new StreamFacts(kind, codec, NullIfEmpty(track.Language), NullIfEmpty(track.Description),
+                (int)video.Width, (int)video.Height, video.FrameRateDen > 0 ? (double)video.FrameRateNum / video.FrameRateDen : 0,
+                (int)audio.Channels, (int)audio.Rate, track.Bitrate));
+        }
+        var tags = new Dictionary<string, string>();
+        foreach (var (type, name) in FactTags)
+        {
+            if (media.Meta(type) is { Length: > 0 } value) tags[name] = value;
+        }
+        return new MediaFacts(media.Duration, streams, tags);
+
+        static string? NullIfEmpty(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+        static string FourCc(uint code) =>
+            new string([(char)(code & 0xFF), (char)((code >> 8) & 0xFF), (char)((code >> 16) & 0xFF), (char)(code >> 24)]).Trim('\0', ' ');
+    }
+
     /// <summary>Frames read by <see cref="GrabFramesAsync"/>: all the same size, BGRA, null where one did not come.</summary>
     public sealed record FrameGrab(int Width, int Height, IReadOnlyList<byte[]?> Frames);
 
@@ -571,6 +625,7 @@ public sealed class PlayerEngine : IDisposable
         _player?.Stop();
         _player?.Dispose();
         _libVlc?.Dispose();
+        _parserVlc?.Dispose();
         _log?.Dispose();
     }
 }

@@ -355,6 +355,7 @@ public sealed partial class MainWindow
             new("Edit Subtitle Tracks", "subtitles", Invoke: () => _ = EditTracksAsync(false, folder)),
             new("Edit Audio Tracks", "audio", Invoke: () => _ = EditTracksAsync(true, folder)),
             new("Show in File Explorer", "folder", Invoke: () => System.Diagnostics.Process.Start("explorer.exe", $"\"{folder}\"")),
+            new("Info", "info", Invoke: () => _ = ShowFolderInfoAsync(folder)),
         ];
     }
 
@@ -411,48 +412,6 @@ public sealed partial class MainWindow
         ShowSection(music ? Section.Music : Section.Videos);
         if (!string.Equals(folder, _folder, StringComparison.OrdinalIgnoreCase)) NavigateTo(folder);
         SetMode(Mode.Library);
-    }
-
-    private async Task ShowPropertiesAsync(string path)
-    {
-        if (!File.Exists(path))
-        {
-            await ShowMessageAsync(DisplayName(path), path);
-            return;
-        }
-        var info = new FileInfo(path);
-        var lines = new List<string>
-        {
-            $"Location: {info.DirectoryName}",
-            $"Size: {FormatSize(info.Length)}",
-            $"Modified: {info.LastWriteTime:g}",
-        };
-        try
-        {
-            var file = await StorageFile.GetFileFromPathAsync(path);
-            if (Glyphs.ForEntry(false, path) == "music")
-            {
-                var music = await file.Properties.GetMusicPropertiesAsync();
-                if (music.Title.Length > 0) lines.Add($"Title: {music.Title}");
-                if (music.Artist.Length > 0) lines.Add($"Artist: {music.Artist}");
-                if (music.Album.Length > 0) lines.Add($"Album: {music.Album}");
-                if (music.Duration > TimeSpan.Zero) lines.Add($"Duration: {music.Duration:hh\\:mm\\:ss}");
-                if (music.Bitrate > 0) lines.Add($"Bitrate: {music.Bitrate / 1000} kbps");
-            }
-            else
-            {
-                var video = await file.Properties.GetVideoPropertiesAsync();
-                if (video.Title.Length > 0) lines.Add($"Title: {video.Title}");
-                if (video.Duration > TimeSpan.Zero) lines.Add($"Duration: {video.Duration:hh\\:mm\\:ss}");
-                if (video.Width > 0) lines.Add($"Resolution: {video.Width} × {video.Height}");
-                if (video.Bitrate > 0) lines.Add($"Bitrate: {video.Bitrate / 1000} kbps");
-            }
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
-        {
-            // The shell has no properties for this file; the file system ones above are enough.
-        }
-        await ShowMessageAsync(info.Name, string.Join('\n', lines));
     }
 
     private static string FormatSize(long bytes) => bytes switch
