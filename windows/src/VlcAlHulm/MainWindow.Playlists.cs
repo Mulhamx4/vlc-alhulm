@@ -400,6 +400,7 @@ public sealed partial class MainWindow
             if (!_queue.Contains(file, StringComparer.OrdinalIgnoreCase)) _queue.Add(file);
         }
         if (_panelKind == PanelKind.Queue) _panel?.Refresh();
+        ShowAvailability();
     }
 
     /// <summary>Shows the file's folder in the Videos or Music library.</summary>

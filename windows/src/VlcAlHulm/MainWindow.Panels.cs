@@ -123,6 +123,7 @@ public sealed partial class MainWindow
     private void Engine_TracksChanged(object? sender, EventArgs e)
     {
         if (_panelKind == PanelKind.Tracks || (_panelKind == PanelKind.Queue && _panel?.Selected == "chapters")) _panel?.Refresh();
+        ShowAvailability();
     }
 
     // ───────────────────────────── Tracks ─────────────────────────────
@@ -464,6 +465,7 @@ public sealed partial class MainWindow
                 _queue.RemoveAt(_queueSelection);
                 _queueSelection = Math.Min(_queueSelection, _queue.Count - 1);
                 _panel?.Refresh();
+                ShowAvailability();
             }),
             Kit.Tool(Root, "add", "Add to queue", () => _ = AddToQueueAsync())));
 
@@ -504,6 +506,7 @@ public sealed partial class MainWindow
         var files = await picker.PickMultipleFilesAsync();
         foreach (var file in files) if (!_queue.Contains(file.Path, StringComparer.OrdinalIgnoreCase)) _queue.Add(file.Path);
         _panel?.Refresh();
+        ShowAvailability();
     }
 
     /// <summary>Next item for the queue's shuffle; null when there is nothing else to play.</summary>

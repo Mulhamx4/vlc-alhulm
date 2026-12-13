@@ -131,6 +131,7 @@ public sealed partial class MainWindow
         TopStrip.Visibility = editing || bars[1].Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         foreach (var strip in new[] { TitleStrip, TopStrip, ControlsBar }) strip.AllowDrop = editing;
         ShowShuffleState();
+        ShowAvailability();
         _regionsDirty = true;
     }
 
@@ -393,6 +394,7 @@ public sealed partial class MainWindow
         if (_barTools.GetValueOrDefault("thumbnail") is Border { Child: Image thumb }) thumb.Source = null;
         if (_barTools.GetValueOrDefault("artist") is TextBlock artist) artist.Text = "";
         if (File.Exists(source)) _ = LoadBarInfoAsync(source);
+        ShowAvailability();
     }
 
     private async Task LoadBarInfoAsync(string source)
@@ -437,6 +439,21 @@ public sealed partial class MainWindow
         note.Margin = new Thickness(10, 0, 10, 4);
         note.TextWrapping = TextWrapping.Wrap;
         note.TextTrimming = TextTrimming.None;
+        _editBarMode = BarMode;
+        var toolbar = new Grid { ColumnSpacing = 16 };
+        toolbar.ColumnDefinitions.Add(new ColumnDefinition());
+        toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(220) });
+        toolbar.Children.Add(note);
+        void ModeChoice()
+        {
+            if (toolbar.Children.Count > 1) toolbar.Children.RemoveAt(1);
+            var choice = BarModeChoice(() => { ModeChoice(); EditChanged(); });
+            choice.VerticalAlignment = VerticalAlignment.Center;
+            ToolTipService.SetToolTip(choice, Loc.T("Dynamic hides the items the playing file can't use; Fixed greys them out."));
+            Grid.SetColumn(choice, 1);
+            toolbar.Children.Add(choice);
+        }
+        ModeChoice();
 
         _palette = new Grid
         {
@@ -450,7 +467,7 @@ public sealed partial class MainWindow
         AutomationProperties.SetName(_palette, "Player items");
         RenderPalette();
 
-        var dialog = _customizeDialog = new DialogFrame(Root, "Customize Player", _palette, "Save", 1048, toolbar: note, scroll: true);
+        var dialog = _customizeDialog = new DialogFrame(Root, "Customize Player", _palette, "Save", 1048, toolbar: toolbar, scroll: true);
         dialog.MaxWidth = Math.Max(400, Root.ActualWidth - 48);
         dialog.MaxHeight = Math.Max(300, ContentArea.ActualHeight - 24);
         dialog.PrimaryEnabled = false;
@@ -465,6 +482,8 @@ public sealed partial class MainWindow
             _bars = _editBars;
             _settings.Set("player/bars", _bars.Serialize());
         }
+        if (save && _editBarMode != (_settings.String(BarModeKey) == Fixed ? Fixed : Dynamic)) _settings.Set(BarModeKey, _editBarMode!);
+        _editBarMode = null;
         _editBars = null;
         _customizeDialog = null;
         _palette = null;
@@ -586,7 +605,15 @@ public sealed partial class MainWindow
         change(_editBars);
         ApplyBars();
         RenderPalette();
-        if (_customizeDialog is not null) _customizeDialog.PrimaryEnabled = !_editBars.SameAs(_bars);
+        EditChanged();
+    }
+
+    /// <summary>Save is offered once the layout or the bar mode differs from what is stored.</summary>
+    private void EditChanged()
+    {
+        if (_customizeDialog is null || _editBars is null) return;
+        var storedMode = _settings.String(BarModeKey) == Fixed ? Fixed : Dynamic;
+        _customizeDialog.PrimaryEnabled = !_editBars.SameAs(_bars) || _editBarMode != storedMode;
     }
 
     private void Strip_DragOver(object sender, DragEventArgs e)

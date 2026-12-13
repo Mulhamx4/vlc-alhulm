@@ -39,6 +39,9 @@ public sealed class PlayerEngine : IDisposable
     public long Length => _player?.Length ?? 0;
     public bool IsReady => _player is not null;
 
+    /// <summary>False for a live stream, which has no time line to move along or speed up.</summary>
+    public bool IsSeekable => _player?.IsSeekable ?? false;
+
     /// <summary>libvlc version string, shown in About.</summary>
     public string? EngineVersion => _libVlc?.Version;
 

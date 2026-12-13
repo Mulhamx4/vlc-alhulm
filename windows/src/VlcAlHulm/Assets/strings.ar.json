@@ -851,5 +851,9 @@
 
   "Up next": "التالي",
   "Play now": "شغّل الآن",
-  "Autoplay": "تشغيل تلقائي"
+  "Autoplay": "تشغيل تلقائي",
+  "Bar items": "عناصر الشريط",
+  "Dynamic": "ديناميكي",
+  "Fixed": "ثابت",
+  "Dynamic hides the items the playing file can't use; Fixed greys them out.": "ديناميكي يخفي العناصر التي لا يستعملها الملف الحالي، وثابت يعطّلها."
 }

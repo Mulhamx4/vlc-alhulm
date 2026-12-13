@@ -620,6 +620,7 @@ public sealed partial class MainWindow : Window
     {
         PlayIcon.Glyph = state == PlaybackState.Playing ? "pause" : "play";
         ShowBars(); // paused, the controls come back and stay; playing, the idle count starts
+        ShowAvailability(); // a stream is known to be live once it plays
         if (state == PlaybackState.Ended) OnPlaybackEnded();
         if (state == PlaybackState.Error)
         {
