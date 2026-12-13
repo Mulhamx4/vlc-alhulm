@@ -22,7 +22,7 @@ public sealed partial class MainWindow
     /// <summary>Stores how far the current file got, before another one is opened or the app closes.</summary>
     private void RememberProgress()
     {
-        if (_engine.CurrentSource is not { } source || !File.Exists(source)) return;
+        if (_miniClosed || _engine.CurrentSource is not { } source || !File.Exists(source)) return;
         var length = _engine.Length;
         if (length > 0) _progress.Set(source, (double)_engine.Time / length);
     }

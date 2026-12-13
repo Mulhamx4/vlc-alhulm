@@ -265,40 +265,16 @@
                 </Grid>
             </Grid>
 
-            <!-- Miniplayer (library mode): 391x339, radius 14, #1B1B1B, 6px from the corner. -->
-            <Grid x:Name="MiniCard" Grid.Column="1" Width="391" Height="339" Margin="0,0,6,6" Padding="8"
-                  HorizontalAlignment="Right" VerticalAlignment="Bottom" CornerRadius="14"
-                  Background="{ThemeResource BG.A3.Brush}" Visibility="Collapsed" Tapped="MiniCard_Tapped"
-                  Translation="0,0,32">
+            <!-- Plan 1 note 19: the mini player in the library, the video alone (400x225, radius 10) with a 3px
+                 line of progress, in one of the app's four corners (MainWindow.MiniPlayer.cs). This card is its
+                 shadow and backing (and the cover for audio); the video and the controls move with it. -->
+            <Grid x:Name="MiniCard" Grid.Column="1" Width="400" Height="225" Margin="16"
+                  HorizontalAlignment="Right" VerticalAlignment="Bottom" CornerRadius="10"
+                  Background="{ThemeResource BG.B2.Brush}" Visibility="Collapsed" Translation="0,0,32">
                 <Grid.Shadow>
                     <ThemeShadow />
                 </Grid.Shadow>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="211" />
-                    <RowDefinition Height="4" />
-                    <RowDefinition Height="16" />
-                    <RowDefinition Height="20" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <Border CornerRadius="6" Background="{ThemeResource BG.B2.Brush}">
-                    <Image x:Name="MiniCover" Stretch="UniformToFill" />
-                </Border>
-                <c:SeekBar x:Name="MiniSeek" Grid.Row="2" ShowThumb="False" Seeked="Seek_Seeked" />
-                <StackPanel Grid.Row="4" Padding="8,4" Spacing="14">
-                    <TextBlock x:Name="MiniTitle" Style="{StaticResource Body}" FontSize="16"
-                               Foreground="{ThemeResource FG.A1.Brush}" />
-                    <Grid>
-                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <c:VIcon Glyph="folder" Foreground="{ThemeResource FG.A1.Brush}" />
-                            <TextBlock x:Name="MiniFolder" Style="{StaticResource Body}" FontSize="16"
-                                       Foreground="{ThemeResource FG.A1.Brush}" MaxWidth="280" />
-                        </StackPanel>
-                        <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" Click="MiniCard_Open"
-                                ToolTipService.ToolTip="Open player">
-                            <c:VIcon Glyph="lists" />
-                        </Button>
-                    </Grid>
-                </StackPanel>
+                <Image x:Name="MiniCover" Stretch="UniformToFill" />
             </Grid>
 
             <!-- The one video surface. It is moved (never re-parented) between the
@@ -322,6 +298,47 @@
             <Grid x:Name="CardLayer" Grid.Column="1" FlowDirection="LeftToRight">
                 <c:SnapshotCard x:Name="SnapshotPreview" Margin="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
                 <c:UpNextCard x:Name="UpNextPreview" Margin="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+            </Grid>
+
+            <!-- Plan 1 note 19: the mini player's controls, over its video: shown while the pointer is on it. -->
+            <Grid x:Name="MiniOverlay" Grid.Column="1" Width="400" Height="225" Margin="16" Visibility="Collapsed"
+                  HorizontalAlignment="Right" VerticalAlignment="Bottom" CornerRadius="10" Background="Transparent"
+                  AutomationProperties.Name="Mini player">
+                <Grid x:Name="MiniControls" Opacity="0">
+                    <Grid.OpacityTransition><ScalarTransition Duration="0:0:0.15" /></Grid.OpacityTransition>
+                    <Rectangle Fill="Black" Opacity="0.45" IsHitTestVisible="False" />
+                    <Button x:Name="MiniClose" Style="{StaticResource IconButton}" Margin="8" Padding="4"
+                            HorizontalAlignment="Left" VerticalAlignment="Top" Click="MiniClose_Click"
+                            ToolTipService.ToolTip="Close" AutomationProperties.Name="Close mini player">
+                        <c:VIcon Glyph="close" Foreground="White" />
+                    </Button>
+                    <Button x:Name="MiniExpand" Style="{StaticResource IconButton}" Margin="8" Padding="4"
+                            HorizontalAlignment="Right" VerticalAlignment="Top" Click="MiniCard_Open"
+                            ToolTipService.ToolTip="Expand" AutomationProperties.Name="Expand">
+                        <c:VIcon Glyph="fullscreen" Foreground="White" />
+                    </Button>
+                    <StackPanel Orientation="Horizontal" Spacing="28" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Button Style="{StaticResource IconButton}" Padding="4" Click="MiniPrevious_Click"
+                                ToolTipService.ToolTip="Previous" AutomationProperties.Name="Previous">
+                            <c:VIcon Glyph="previous" Size="28" Foreground="White" />
+                        </Button>
+                        <Button Style="{StaticResource IconButton}" Padding="4" Click="MiniPlay_Click"
+                                ToolTipService.ToolTip="Play / pause" AutomationProperties.Name="Play / pause">
+                            <c:VIcon x:Name="MiniPlayIcon" Glyph="pause" Size="44" Foreground="White" />
+                        </Button>
+                        <Button Style="{StaticResource IconButton}" Padding="4" Click="MiniNext_Click"
+                                ToolTipService.ToolTip="Next" AutomationProperties.Name="Next">
+                            <c:VIcon Glyph="next" Size="28" Foreground="White" />
+                        </Button>
+                    </StackPanel>
+                    <TextBlock x:Name="MiniTitle" Style="{StaticResource Body}" FontSize="14" Foreground="White"
+                               Margin="12,0,12,20" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" />
+                </Grid>
+                <!-- At rest a 3px line; under the pointer a 10px bar that seeks. -->
+                <Grid x:Name="MiniLine" Height="3" VerticalAlignment="Bottom" IsHitTestVisible="False" Background="#4DFFFFFF">
+                    <Border x:Name="MiniLineFill" HorizontalAlignment="Left" Width="0" Background="{ThemeResource Accent.Main.Brush}" />
+                </Grid>
+                <c:SeekBar x:Name="MiniSeek" Height="10" VerticalAlignment="Bottom" ShowThumb="False" Seeked="Seek_Seeked" Visibility="Collapsed" />
             </Grid>
 
             <!-- The library beside the player (Figma 4778:25123 "Frame 20"): opened from the rail, 377 wide,

@@ -134,6 +134,7 @@ public sealed partial class MainWindow : Window
         _singleClickTimer.Tick += (_, _) => _engine.PlayPause();
         VideoHost.PointerWheelChanged += Video_PointerWheelChanged;
         VideoHost.RightTapped += Video_RightTapped;
+        SetUpMiniPlayer();
 
         Loc.Load();
         // In Arabic, text the code puts on screen is translated after each layout pass.
@@ -480,8 +481,9 @@ public sealed partial class MainWindow : Window
         PlayerPage.Visibility = player ? Visibility.Visible : Visibility.Collapsed;
         BottomBars.Visibility = player ? Visibility.Visible : Visibility.Collapsed;
         if (!player) SetCursorHidden(false);
-        MiniCard.Visibility = !player && hasMedia ? Visibility.Visible : Visibility.Collapsed;
-        VideoHost.Visibility = hasMedia ? Visibility.Visible : Visibility.Collapsed;
+        var mini = !player && hasMedia && !_miniClosed;
+        MiniCard.Visibility = MiniOverlay.Visibility = mini ? Visibility.Visible : Visibility.Collapsed;
+        VideoHost.Visibility = hasMedia && (player || mini) ? Visibility.Visible : Visibility.Collapsed;
         // Audio: the cover shows through; the surface stays (libvlc needs it shown to start) and keeps its clicks.
         VideoHost.Opacity = _musicShown ? 0 : 1;
 
@@ -497,13 +499,12 @@ public sealed partial class MainWindow : Window
         }
         else
         {
-            // Mini player: the 375x211 video slot at the top of the card.
-            VideoHost.HorizontalAlignment = HorizontalAlignment.Right;
-            VideoHost.VerticalAlignment = VerticalAlignment.Bottom;
-            VideoHost.Width = 375;
-            VideoHost.Height = 211;
-            VideoHost.CornerRadius = new CornerRadius(6);
-            VideoHost.Margin = new Thickness(0, 0, 6 + 8, 6 + 339 - 8 - 211);
+            // Mini player: the card's whole face, in its corner (note 19).
+            VideoHost.Width = MiniWidth;
+            VideoHost.Height = MiniHeight;
+            VideoHost.CornerRadius = new CornerRadius(10);
+            PlaceMiniAtCorner();
+            ShowMiniControls(false);
             ApplyFilter(); // refresh the playing / watched colours
         }
         if (player && _uiHidden)
@@ -525,7 +526,6 @@ public sealed partial class MainWindow : Window
     }
 
     private void ShowLibrary_Click(object sender, RoutedEventArgs e) => SetMode(Mode.Library);
-    private void MiniCard_Tapped(object sender, TappedRoutedEventArgs e) => SetMode(Mode.Player);
     private void MiniCard_Open(object sender, RoutedEventArgs e) => SetMode(Mode.Player);
 
     private void Video_Tapped(object sender, TappedRoutedEventArgs e)
@@ -595,8 +595,9 @@ public sealed partial class MainWindow : Window
         var name = isUrl ? source : Path.GetFileName(source);
         TitleText.Text = name;
         MiniTitle.Text = name;
-        MiniFolder.Text = isUrl ? uri!.Host : Path.GetFileName(Path.GetDirectoryName(source)) ?? string.Empty;
-        LocationText.Text = MiniFolder.Text.Length > 0 ? MiniFolder.Text : _section.ToString();
+        _miniClosed = false;
+        var where = isUrl ? uri!.Host : Path.GetFileName(Path.GetDirectoryName(source)) ?? string.Empty;
+        LocationText.Text = where.Length > 0 ? where : _section.ToString();
         IdleLogo.Visibility = Visibility.Collapsed;
         ShowMusic(source);
         UseProfile(ProfileFor(source));
@@ -624,7 +625,7 @@ public sealed partial class MainWindow : Window
 
     private void Engine_StateChanged(object? sender, PlaybackState state)
     {
-        PlayIcon.Glyph = state == PlaybackState.Playing ? "pause" : "play";
+        PlayIcon.Glyph = MiniPlayIcon.Glyph = state == PlaybackState.Playing ? "pause" : "play";
         ShowBars(); // paused, the controls come back and stay; playing, the idle count starts
         ShowAvailability(); // a stream is known to be live once it plays
         if (state == PlaybackState.Ended) OnPlaybackEnded();
@@ -640,6 +641,7 @@ public sealed partial class MainWindow : Window
         var ratio = t.Length > 0 ? (double)t.Time / t.Length : 0;
         Seek.Value = ratio;
         MiniSeek.Value = ratio;
+        MiniLineFill.Width = MiniWidth * Math.Clamp(double.IsFinite(ratio) ? ratio : 0, 0, 1);
         ShowResumeWhenReady(t.Length);
         EnsureStoryboard(t.Length);
         EnsureChapterMarks(t.Time, t.Length);
