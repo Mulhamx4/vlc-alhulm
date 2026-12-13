@@ -24,8 +24,11 @@ public sealed partial class MainWindow
     /// <summary>The controls hide when idle: always, or in full screen only, or never.</summary>
     private bool BarsHide => AutoHide switch { "Never" => false, "Always" => true, _ => _fullscreen };
 
-    /// <summary>Hiding controls float over the video, so the picture does not jump when they come and go.</summary>
-    private bool BarsFloat => _fullscreen || BarsHide;
+    /// <summary>
+    /// Hiding controls float over the video, so the picture does not jump when they come and go. Not while
+    /// Customize Player is open: its dialog dims the video row, and the bars must stay clear of that to take drops.
+    /// </summary>
+    private bool BarsFloat => (_fullscreen || BarsHide) && _editBars is null;
 
     private void WireAutoHide()
     {

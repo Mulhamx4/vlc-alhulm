@@ -630,8 +630,7 @@ public sealed partial class MainWindow : Window
 
     private void Engine_TimeChanged(object? sender, (long Time, long Length) t)
     {
-        CurrentTime.Text = Format(t.Time);
-        Duration.Text = Format(t.Length);
+        ShowTimes(t.Time, t.Length);
         var ratio = t.Length > 0 ? (double)t.Time / t.Length : 0;
         Seek.Value = ratio;
         MiniSeek.Value = ratio;

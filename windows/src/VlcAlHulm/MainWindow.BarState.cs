@@ -1,9 +1,11 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
+using VlcAlHulm.Controls;
 using VlcAlHulm.Engine;
 using VlcAlHulm.Motion;
 using VlcAlHulm.Player;
+using VlcAlHulm.Settings;
 
 namespace VlcAlHulm;
 
@@ -13,13 +15,35 @@ namespace VlcAlHulm;
 public sealed partial class MainWindow
 {
     private const string BarModeKey = "player/bar-mode";
+    private const string ButtonSizeKey = "player/button-size";
+    private const string TimeKey = "player/time-display";
     private const string Dynamic = "Dynamic", Fixed = "Fixed";
     private static readonly string[] ConditionalItems = ["subtitles", "audio", "chapters", "previous", "next", "shuffle", "snapshot", "pip", "speed"];
 
-    private string? _editBarMode;
+    /// <summary>Plan 1 note 14's options for the bars, set in Customize Player: the first choice is the default.</summary>
+    private static readonly (string Key, string Name, string[] Choices)[] BarOptions =
+    [
+        (BarModeKey, "Bar items", [Dynamic, Fixed]),
+        (ButtonSizeKey, "Button size", ["Normal", "Compact"]),
+        (TimeKey, "Time", ["Elapsed", "Remaining", "Both"]),
+    ];
+
+    /// <summary>Options changed in the open Customize Player dialog, stored only on Save.</summary>
+    private readonly Dictionary<string, string> _editOptions = [];
     private readonly HashSet<string> _hiddenItems = [];
 
-    private string BarMode => _editBarMode ?? (_settings.String(BarModeKey) == Fixed ? Fixed : Dynamic);
+    private string StoredOption(string key)
+    {
+        var choices = BarOptions.First(o => o.Key == key).Choices;
+        var stored = _settings.String(key);
+        return choices.Contains(stored) ? stored : choices[0];
+    }
+
+    /// <summary>The option in force: the dialog's choice while it is open, else the stored one.</summary>
+    private string BarOption(string key) => _editOptions.TryGetValue(key, out var value) ? value : StoredOption(key);
+
+    private string BarMode => BarOption(BarModeKey);
+    private bool CompactButtons => BarOption(ButtonSizeKey) == "Compact";
 
     /// <summary>Whether <paramref name="id"/> can do anything for what is playing now.</summary>
     private bool Available(string id)
@@ -71,11 +95,32 @@ public sealed partial class MainWindow
         }
     }
 
-    /// <summary>The Dynamic / Fixed choice in Customize Player, kept until Save.</summary>
-    private Border BarModeChoice(Action changed) =>
-        Kit.Segmented(Root, "Bar items", [Dynamic, Fixed], BarMode, mode =>
+    /// <summary>The options in Customize Player: a labelled choice each, applied to the bars at once.</summary>
+    private StackPanel BarOptionsRow(Action<string, string> pick)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24, Margin = new Thickness(10, 4, 10, 0) };
+        foreach (var (key, name, choices) in BarOptions)
         {
-            _editBarMode = mode;
-            changed();
-        });
+            var label = Ui.Text(Root, name, "FG.A2");
+            label.VerticalAlignment = VerticalAlignment.Center;
+            var choice = Kit.Segmented(Root, name, choices, BarOption(key), value => pick(key, value));
+            choice.Width = 92 * choices.Length;
+            if (key == BarModeKey) ToolTipService.SetToolTip(choice, Loc.T("Dynamic hides the items the playing file can't use; Fixed greys them out."));
+            row.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { label, choice } });
+        }
+        return row;
+    }
+
+    private long _shownTime, _shownLength;
+
+    /// <summary>The two time boxes: elapsed and length, remaining and length, or elapsed and remaining.</summary>
+    private void ShowTimes(long time, long length)
+    {
+        _shownTime = time;
+        _shownLength = length;
+        var remaining = "-" + Format(Math.Max(0, length - time));
+        var mode = BarOption(TimeKey);
+        CurrentTime.Text = mode == "Remaining" ? remaining : Format(time);
+        Duration.Text = mode == "Both" ? remaining : Format(length);
+    }
 }

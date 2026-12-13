@@ -10,7 +10,6 @@ using VlcAlHulm.Controls;
 using VlcAlHulm.Engine;
 using VlcAlHulm.Player;
 using VlcAlHulm.Settings;
-using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage;
 using Windows.Storage.FileProperties;
 
@@ -96,8 +95,6 @@ public sealed partial class MainWindow
         foreach (var (strip, index) in new[] { (TitleStrip, 0), (TopStrip, 1), (ControlsBar, 2) })
         {
             strip.Background ??= new SolidColorBrush(Microsoft.UI.Colors.Transparent);
-            strip.DragOver += Strip_DragOver;
-            strip.Drop += async (_, e) => await DropAsync(e, index, strip);
         }
         TitleStrip.SizeChanged += (_, _) => FitTitleText();
         TitleStrip.LayoutUpdated += (_, _) =>
@@ -119,7 +116,7 @@ public sealed partial class MainWindow
         var editing = _editBars is not null;
         var bars = _editBars ?? _bars;
         IReadOnlyList<string> title = !player ? LibraryTitle : _uiHidden && !editing ? [] : bars[0];
-        var key = $"{player}|{_uiHidden}|{bars.Serialize()}";
+        var key = $"{player}|{_uiHidden}|{CompactButtons}|{bars.Serialize()}";
         if (!editing && key == _barsKey) return;
         _barsKey = editing ? null : key;
 
@@ -129,7 +126,6 @@ public sealed partial class MainWindow
         RenderStrip(TopStrip, bars[1], 1, editing, 20);
         RenderStrip(ControlsBar, bars[2], 2, editing, 20);
         TopStrip.Visibility = editing || bars[1].Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        foreach (var strip in new[] { TitleStrip, TopStrip, ControlsBar }) strip.AllowDrop = editing;
         ShowShuffleState();
         ShowAvailability();
         _regionsDirty = true;
@@ -237,7 +233,7 @@ public sealed partial class MainWindow
         foreach (var icon in icons)
         {
             if (!_lowerBarIconSize.ContainsKey(icon)) _lowerBarIconSize[icon] = icon.Size;
-            icon.Size = title ? 16 : _lowerBarIconSize[icon];
+            icon.Size = title ? 16 : CompactButtons ? Math.Min(20, _lowerBarIconSize[icon]) : _lowerBarIconSize[icon];
         }
         var (padding, width, height) = _lowerBarLook[button];
         var iconOnly = button.Content is VIcon;
@@ -432,42 +428,47 @@ public sealed partial class MainWindow
         HidePanel();
         var wasLibrary = _mode == Mode.Library;
         _editBars = _bars.Clone();
+        _editOptions.Clear();
+        _undo.Clear();
+        _paletteFilter = "";
         SetMode(Mode.Player);
+        PlaceBars(); // under the video, clear of the dialog's shade
         ShowBars(); // they stay while the dialog is open (KeepBars)
 
-        var note = Ui.Text(Root, "Drag items around and out of the box below to re-order them. Drag items into the box to remove them from the player.", "FG.A2");
+        var note = Ui.Text(Root, "Drag items onto the bars, between the bars, or back here to remove them. Click an item for the same moves.", "FG.A2");
         note.Margin = new Thickness(10, 0, 10, 4);
         note.TextWrapping = TextWrapping.Wrap;
         note.TextTrimming = TextTrimming.None;
-        _editBarMode = BarMode;
-        var toolbar = new Grid { ColumnSpacing = 16 };
+        note.VerticalAlignment = VerticalAlignment.Center;
+        var search = new TextBox { Style = Ui.S("SearchBox"), Width = 200, VerticalAlignment = VerticalAlignment.Center, PlaceholderText = Loc.T("Search items") };
+        AutomationProperties.SetName(search, Loc.T("Search items"));
+        search.TextChanged += (_, _) => { _paletteFilter = search.Text.Trim(); RenderPalette(); };
+        _undoButton = Kit.Tool(Root, "undo", "Undo", UndoEdit);
+        var reset = Kit.Tool(Root, "refresh", "Reset to default", ResetEdit);
+        var toolbar = new Grid { ColumnSpacing = 8 };
         toolbar.ColumnDefinitions.Add(new ColumnDefinition());
-        toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(220) });
+        foreach (var _ in new[] { 0, 1, 2 }) toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         toolbar.Children.Add(note);
-        void ModeChoice()
+        foreach (var (element, column) in new (FrameworkElement, int)[] { (search, 1), (_undoButton, 2), (reset, 3) })
         {
-            if (toolbar.Children.Count > 1) toolbar.Children.RemoveAt(1);
-            var choice = BarModeChoice(() => { ModeChoice(); EditChanged(); });
-            choice.VerticalAlignment = VerticalAlignment.Center;
-            ToolTipService.SetToolTip(choice, Loc.T("Dynamic hides the items the playing file can't use; Fixed greys them out."));
-            Grid.SetColumn(choice, 1);
-            toolbar.Children.Add(choice);
+            Grid.SetColumn(element, column);
+            toolbar.Children.Add(element);
         }
-        ModeChoice();
 
         _palette = new Grid
         {
-            RowSpacing = 36, Padding = new Thickness(2, 12, 0, 12), MinHeight = 380,
-            AllowDrop = true, Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
+            Padding = new Thickness(2, 4, 0, 12), MinHeight = 380,
+            Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
         };
         for (var c = 0; c < 9; c++) _palette.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
-        _palette.DragOver += Strip_DragOver;
-        var palette = _palette;
-        _palette.Drop += async (_, e) => await DropAsync(e, -1, palette);
         AutomationProperties.SetName(_palette, "Player items");
+        _optionsHost = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
+        RenderOptions();
         RenderPalette();
+        ShowUndoState();
+        var content = new StackPanel { Spacing = 12, Children = { _optionsHost, _palette } };
 
-        var dialog = _customizeDialog = new DialogFrame(Root, "Customize Player", _palette, "Save", 1048, toolbar: toolbar, scroll: true);
+        var dialog = _customizeDialog = new DialogFrame(Root, "Customize Player", content, "Save", 1048, toolbar: toolbar, scroll: true);
         dialog.MaxWidth = Math.Max(400, Root.ActualWidth - 48);
         dialog.MaxHeight = Math.Max(300, ContentArea.ActualHeight - 24);
         dialog.PrimaryEnabled = false;
@@ -482,30 +483,142 @@ public sealed partial class MainWindow
             _bars = _editBars;
             _settings.Set("player/bars", _bars.Serialize());
         }
-        if (save && _editBarMode != (_settings.String(BarModeKey) == Fixed ? Fixed : Dynamic)) _settings.Set(BarModeKey, _editBarMode!);
-        _editBarMode = null;
+        if (save)
+        {
+            foreach (var (key, value) in _editOptions)
+            {
+                if (value != StoredOption(key)) _settings.Set(key, value);
+            }
+        }
+        _editOptions.Clear();
+        _undo.Clear();
         _editBars = null;
         _customizeDialog = null;
         _palette = null;
+        _optionsHost = null;
+        _undoButton = null;
         _barsKey = null;
         SetMode(wasLibrary ? Mode.Library : Mode.Player);
+        PlaceBars();
         ShowBars();
+        ShowTimes(_shownTime, _shownLength);
     }
+
+    // ───────────────────────────── Palette, options, undo (plan 1, note 14) ─────────────────────────────
+
+    /// <summary>The palette's groups, in order; an item not listed goes under Tools.</summary>
+    private static readonly (string Name, string[] Ids)[] PaletteGroups =
+    [
+        ("Layout", [BarLayout.Spacer, BarLayout.Divider]),
+        ("Playback", ["play", "previous", "next", "stop", "replay", "backward10", "forward10", "backward15", "forward15", "speed", "repeat", "shuffle", "autoplay", "seek", "chapters"]),
+        ("Audio", ["volume", "audio"]),
+        ("Video", ["snapshot", "pip", "zoom", "fullscreen"]),
+        ("Subtitles", ["subtitles"]),
+        ("Information", ["thumbnail", "filename", "artist", "location", "properties"]),
+        ("Tools", []),
+    ];
+
+    private string _paletteFilter = "";
+    private ContentControl? _optionsHost;
+    private Button? _undoButton;
+    private readonly Stack<(string Bars, Dictionary<string, string> Options)> _undo = new();
 
     private void RenderPalette()
     {
         if (_palette is null || _editBars is null) return;
         _palette.Children.Clear();
         _palette.RowDefinitions.Clear();
-        var items = BarItems.Where(i => BarLayout.Repeats(i.Id) || !_editBars.Contains(i.Id)).ToList();
-        for (var n = 0; n < items.Count; n++)
+        var grouped = PaletteGroups.SelectMany(g => g.Ids).ToHashSet();
+        var row = 0;
+        foreach (var (name, ids) in PaletteGroups)
         {
-            if (n % 9 == 0) _palette.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var tile = Tile(items[n]);
-            Grid.SetRow(tile, n / 9);
-            Grid.SetColumn(tile, n % 9);
-            _palette.Children.Add(tile);
+            var items = BarItems
+                .Where(i => (ids.Length == 0 ? !grouped.Contains(i.Id) : ids.Contains(i.Id)) && (BarLayout.Repeats(i.Id) || !_editBars.Contains(i.Id)))
+                .Where(i => _paletteFilter.Length == 0
+                    || i.Label.Contains(_paletteFilter, StringComparison.CurrentCultureIgnoreCase)
+                    || Loc.T(i.Label).Contains(_paletteFilter, StringComparison.CurrentCultureIgnoreCase))
+                .OrderBy(i => ids.Length == 0 ? 0 : Array.IndexOf(ids, i.Id))
+                .ToList();
+            if (items.Count == 0) continue;
+            _palette.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var heading = Kit.Heading(Root, name);
+            heading.Margin = new Thickness(10, row == 0 ? 4 : 20, 0, 14);
+            Grid.SetRow(heading, row++);
+            Grid.SetColumnSpan(heading, 9);
+            _palette.Children.Add(heading);
+            for (var n = 0; n < items.Count; n++)
+            {
+                if (n % 9 == 0) _palette.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                var tile = Tile(items[n]);
+                tile.Margin = new Thickness(0, 0, 0, 24);
+                Grid.SetRow(tile, row + n / 9);
+                Grid.SetColumn(tile, n % 9);
+                _palette.Children.Add(tile);
+            }
+            row += (items.Count + 8) / 9;
         }
+        if (row == 0)
+        {
+            var none = Kit.Note(Root, "No items match the search.");
+            none.Margin = new Thickness(10, 8, 0, 0);
+            _palette.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            _palette.Children.Add(none);
+        }
+    }
+
+    private void RenderOptions()
+    {
+        if (_optionsHost is null) return;
+        _optionsHost.Content = BarOptionsRow((key, value) =>
+        {
+            if (BarOption(key) == value) return;
+            PushUndo();
+            _editOptions[key] = value;
+            AfterEdit();
+        });
+    }
+
+    private void PushUndo()
+    {
+        if (_editBars is null) return;
+        _undo.Push((_editBars.Serialize(), new Dictionary<string, string>(_editOptions)));
+        ShowUndoState();
+    }
+
+    private void UndoEdit()
+    {
+        if (_editBars is null || !_undo.TryPop(out var step)) return;
+        _editBars = BarLayout.Parse(step.Bars, BarIds);
+        _editOptions.Clear();
+        foreach (var (key, value) in step.Options) _editOptions[key] = value;
+        AfterEdit();
+    }
+
+    /// <summary>Back to the layout and options the app ships with; Undo brings the last state back.</summary>
+    private void ResetEdit()
+    {
+        if (_editBars is null) return;
+        PushUndo();
+        _editBars = BarLayout.Default;
+        foreach (var (key, _, choices) in BarOptions) _editOptions[key] = choices[0];
+        AfterEdit();
+    }
+
+    /// <summary>Everything the dialog shows follows the edited layout and options.</summary>
+    private void AfterEdit()
+    {
+        _barsKey = null;
+        ApplyBars();
+        RenderPalette();
+        RenderOptions();
+        ShowTimes(_shownTime, _shownLength);
+        ShowUndoState();
+        EditChanged();
+    }
+
+    private void ShowUndoState()
+    {
+        if (_undoButton is not null) _undoButton.IsEnabled = _undo.Count > 0;
     }
 
     /// <summary>A palette item: the 24px icon in a dashed 32px box over its name (14, FG/A2), 110 wide.</summary>
@@ -523,19 +636,19 @@ public sealed partial class MainWindow
 
         var tile = new Button
         {
-            Style = Ui.S("PlainButton"), Width = 110, Padding = new Thickness(0), CanDrag = true,
+            Style = Ui.S("PlainButton"), Width = 110, Padding = new Thickness(0),
             VerticalAlignment = VerticalAlignment.Top, HorizontalContentAlignment = HorizontalAlignment.Center,
             Content = new StackPanel { Spacing = 18, Children = { box, label } },
         };
         AutomationProperties.SetName(tile, item.Label);
-        tile.DragStarting += (_, e) =>
+        MakeDraggable(tile, new DragSource(item.Id, -1, 0));
+        tile.Click += (_, _) =>
         {
-            e.Data.SetText("add:" + item.Id);
-            e.Data.RequestedOperation = DataPackageOperation.Move;
+            if (SwallowClick()) return;
+            MenuSheet.ShowAt(Root, tile,
+                BarLayout.StripNames.Select((name, strip) => new MenuEntry($"Add to {name}", "add",
+                    Invoke: () => Edit(bars => bars.Insert(item.Id, strip, bars[strip].Count)))).ToList(), 265);
         };
-        tile.Click += (_, _) => MenuSheet.ShowAt(Root, tile,
-            BarLayout.StripNames.Select((name, strip) => new MenuEntry($"Add to {name}", "add",
-                Invoke: () => Edit(bars => bars.Insert(item.Id, strip, bars[strip].Count)))).ToList(), 265);
         return tile;
     }
 
@@ -558,17 +671,16 @@ public sealed partial class MainWindow
         slot.Children.Add(Outline(-3));
         var handle = new Button
         {
-            Style = Ui.S("PlainButton"), Margin = new Thickness(-3), CanDrag = true,
+            Style = Ui.S("PlainButton"), Margin = new Thickness(-3),
             HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
             Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
         };
         AutomationProperties.SetName(handle, $"{Item(id).Label}, {BarLayout.StripNames[strip]} {index + 1}");
-        handle.DragStarting += (_, e) =>
+        MakeDraggable(handle, new DragSource(id, strip, index));
+        handle.Click += (_, _) =>
         {
-            e.Data.SetText($"bar:{strip}:{index}");
-            e.Data.RequestedOperation = DataPackageOperation.Move;
+            if (!SwallowClick()) MenuSheet.ShowAt(Root, handle, SlotMenu(strip, index), 265);
         };
-        handle.Click += (_, _) => MenuSheet.ShowAt(Root, handle, SlotMenu(strip, index), 265);
         slot.Children.Add(handle);
         _barSlots.Add((slot, strip));
         return slot;
@@ -602,51 +714,15 @@ public sealed partial class MainWindow
     private void Edit(Action<BarLayout> change)
     {
         if (_editBars is null) return;
+        PushUndo();
         change(_editBars);
-        ApplyBars();
-        RenderPalette();
-        EditChanged();
+        AfterEdit();
     }
 
-    /// <summary>Save is offered once the layout or the bar mode differs from what is stored.</summary>
+    /// <summary>Save is offered once the layout or an option differs from what is stored.</summary>
     private void EditChanged()
     {
         if (_customizeDialog is null || _editBars is null) return;
-        var storedMode = _settings.String(BarModeKey) == Fixed ? Fixed : Dynamic;
-        _customizeDialog.PrimaryEnabled = !_editBars.SameAs(_bars) || _editBarMode != storedMode;
+        _customizeDialog.PrimaryEnabled = !_editBars.SameAs(_bars) || _editOptions.Any(o => o.Value != StoredOption(o.Key));
     }
-
-    private void Strip_DragOver(object sender, DragEventArgs e)
-    {
-        if (_editBars is null || !e.DataView.Contains(StandardDataFormats.Text)) return;
-        e.AcceptedOperation = DataPackageOperation.Move;
-        e.DragUIOverride.IsCaptionVisible = false;
-        e.Handled = true;
-    }
-
-    /// <summary>A drop on a bar lands between the items either side of the pointer; on the palette it removes.</summary>
-    private async Task DropAsync(DragEventArgs e, int strip, FrameworkElement target)
-    {
-        if (_editBars is null || !e.DataView.Contains(StandardDataFormats.Text)) return;
-        e.Handled = true;
-        var deferral = e.GetDeferral();
-        var text = await e.DataView.GetTextAsync();
-        deferral.Complete();
-        var x = e.GetPosition(target).X;
-        var at = strip < 0 ? 0 : _barSlots.Count(s => s.Strip == strip && Centre(s.Slot, target) < x);
-
-        var parts = text.Split(':');
-        if (parts is ["bar", var s, var i] && int.TryParse(s, out var from) && int.TryParse(i, out var index))
-        {
-            if (strip < 0) Edit(b => b.RemoveAt(from, index));
-            else Edit(b => b.Move(from, index, strip, at));
-        }
-        else if (parts is ["add", var id] && BarIds.Contains(id) && strip >= 0)
-        {
-            Edit(b => b.Insert(id, strip, at));
-        }
-    }
-
-    private static double Centre(FrameworkElement element, FrameworkElement relativeTo) =>
-        element.TransformToVisual(relativeTo).TransformPoint(new Windows.Foundation.Point(element.ActualWidth / 2, 0)).X;
 }

@@ -855,5 +855,19 @@
   "Bar items": "عناصر الشريط",
   "Dynamic": "ديناميكي",
   "Fixed": "ثابت",
-  "Dynamic hides the items the playing file can't use; Fixed greys them out.": "ديناميكي يخفي العناصر التي لا يستعملها الملف الحالي، وثابت يعطّلها."
+  "Dynamic hides the items the playing file can't use; Fixed greys them out.": "ديناميكي يخفي العناصر التي لا يستعملها الملف الحالي، وثابت يعطّلها.",
+  "Drag items onto the bars, between the bars, or back here to remove them. Click an item for the same moves.": "اسحب العناصر إلى الأشرطة أو بينها، أو أرجعها هنا لإزالتها. انقر على العنصر للحركات نفسها.",
+  "Search items": "ابحث في العناصر",
+  "Undo": "تراجع",
+  "Reset to default": "الرجوع للافتراضي",
+  "Button size": "حجم الأزرار",
+  "Compact": "مضغوط",
+  "Time": "الوقت",
+  "Elapsed": "المنقضي",
+  "Remaining": "المتبقي",
+  "Both": "الاثنان",
+  "Layout": "التخطيط",
+  "Information": "المعلومات",
+  "Tools": "أدوات",
+  "No items match the search.": "لا توجد عناصر تطابق البحث."
 }

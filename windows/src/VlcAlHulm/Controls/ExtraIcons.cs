@@ -28,6 +28,7 @@ internal static class ExtraIcons
         // 22x16 rounded box with two lines: "Subtitles".
         // Plan 1, Y5: a switch, on (knob at the end, with a play mark): "Autoplay" in Customize.
         all.TryAdd("autoplay", [Stroke("M8 6.75H16A5.25 5.25 0 0 1 16 17.25H8A5.25 5.25 0 0 1 8 6.75Z"), Fill("M16 9A3 3 0 1 1 15.99 9Z")]);
+        all.TryAdd("undo", [Stroke("M8.75 13.25L4.75 9.25L8.75 5.25M4.75 9.25H14.5A4.75 4.75 0 0 1 14.5 18.75H10.75")]); // plan 1 note 14, Customize Player
         all.TryAdd("captions", [Stroke("M5 4H19A4 4 0 0 1 23 8V16A4 4 0 0 1 19 20H5A4 4 0 0 1 1 16V8A4 4 0 0 1 5 4Z"),
                                 Stroke("M5 13H19M5 16H19")]);
         // 18x18 ring around an 8x8 dot: "Recording".
