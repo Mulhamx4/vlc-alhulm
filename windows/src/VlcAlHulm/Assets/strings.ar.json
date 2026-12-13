@@ -928,5 +928,11 @@
   "Pictures": "الصور",
   "All files": "كل الملفات",
   "Choose files with": "طريقة اختيار الملفات",
-  "App browser": "متصفح التطبيق"
+  "App browser": "متصفح التطبيق",
+  "Mini window position": "مكان النافذة المصغّرة",
+  "Corners": "الزوايا",
+  "Free": "حر",
+  "Mini player": "المشغل المصغّر",
+  "Close mini player": "إغلاق المشغل المصغّر",
+  "Expand": "تكبير"
 }

@@ -121,7 +121,7 @@ function Speed($win) {
 }
 function Rect($win, [string]$name) { (@(Find-Named $win $name 5 | Where-Object { -not $_.Current.IsOffscreen -and $_.Current.ControlType.ProgrammaticName -ne 'ControlType.Text' }) | Select-Object -First 1).Current.BoundingRectangle }
 function Fresh([hashtable]$extra) {
-    if (Test-Path $Data) { Remove-Item $Data -Recurse -Force }
+    if (Test-Path $Data) { if (-not (Test-Path (Join-Path $Data $Marker))) { throw "Refusing to delete ${Data}: not this check's folder." }; Remove-Item $Data -Recurse -Force }
     New-Item -ItemType Directory $Data | Out-Null
     New-Item -ItemType File (Join-Path $Data $Marker) | Out-Null
     $settings = [ordered]@{ 'onboarding/done' = $true }
@@ -290,7 +290,7 @@ try {
         Save-Shot $win.Current.BoundingRectangle (Join-Path $Out 'n19-closed.png')
     } finally { Quit $p }
 } finally {
-    if (Test-Path $Data) { Remove-Item $Data -Recurse -Force }
+    if (Test-Path $Data) { if (-not (Test-Path (Join-Path $Data $Marker))) { throw "Refusing to delete ${Data}: not this check's folder." }; Remove-Item $Data -Recurse -Force }
     if ($had) { Rename-Item $Aside (Split-Path $Data -Leaf) }
 }
 

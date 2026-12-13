@@ -34,9 +34,11 @@ public sealed partial class MainWindow
         MiniOverlay.PointerPressed += MiniOverlay_PointerPressed;
         MiniOverlay.PointerMoved += MiniOverlay_PointerMoved;
         MiniOverlay.PointerReleased += MiniOverlay_PointerReleased;
-        MiniOverlay.PointerCaptureLost += (_, _) => { if (_miniDragging) EndMiniDrag(); };
+        MiniOverlay.PointerCaptureLost += (_, _) => { if (!_miniDragging) return; if (_miniWindow) EndWindowDrag(); else EndMiniDrag(); };
+        // The floating window (MiniWindow.cs): a double click opens the full window again.
+        MiniOverlay.DoubleTapped += (_, _) => { if (_miniWindow) LeaveMiniWindow(Mode.Player); };
         // A new window size: the mini player keeps its corner.
-        OsdLayer.SizeChanged += (_, _) => { if (MiniOverlay.Visibility == Visibility.Visible && !_miniDragging) PlaceMiniAtCorner(); };
+        OsdLayer.SizeChanged += (_, _) => { if (MiniOverlay.Visibility == Visibility.Visible && !_miniDragging && !_miniWindow) PlaceMiniAtCorner(); };
     }
 
     private void ShowMiniControls(bool shown)
@@ -52,7 +54,8 @@ public sealed partial class MainWindow
         RememberProgress();
         _miniClosed = true; // before Stop: from here RememberProgress leaves the stored place alone
         _engine.Stop();
-        SetMode(Mode.Library);
+        if (_miniWindow) LeaveMiniWindow(Mode.Library);
+        else SetMode(Mode.Library);
     }
 
     private void MiniPrevious_Click(object sender, RoutedEventArgs e) => PlayNeighbour(-1);
@@ -109,6 +112,7 @@ public sealed partial class MainWindow
     private void MiniOverlay_PointerPressed(object sender, PointerRoutedEventArgs e)
     {
         if (!e.GetCurrentPoint(MiniOverlay).Properties.IsLeftButtonPressed) return;
+        if (_miniWindow) { WindowPressed(e); return; }
         StopMiniMotion(); // caught while moving: it stays where it is
         var at = e.GetCurrentPoint(OsdLayer).Position;
         _miniDragging = true;
@@ -125,6 +129,7 @@ public sealed partial class MainWindow
     private void MiniOverlay_PointerMoved(object sender, PointerRoutedEventArgs e)
     {
         if (!_miniDragging) return;
+        if (_miniWindow) { WindowMoved(); return; }
         var at = e.GetCurrentPoint(OsdLayer).Position;
         if (!_miniMoved && Math.Abs(at.X - _miniPressAt.X) + Math.Abs(at.Y - _miniPressAt.Y) < 5) return;
         _miniMoved = true;
@@ -138,6 +143,12 @@ public sealed partial class MainWindow
     private void MiniOverlay_PointerReleased(object sender, PointerRoutedEventArgs e)
     {
         if (!_miniDragging) return;
+        if (_miniWindow)
+        {
+            EndWindowDrag(); // a click without a drag does nothing here; a double click expands
+            MiniOverlay.ReleasePointerCapture(e.Pointer);
+            return;
+        }
         if (!_miniMoved)
         {
             _miniDragging = false;

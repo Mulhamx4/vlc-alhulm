@@ -518,6 +518,7 @@ public sealed partial class MainWindow : Window
         else RestyleRailItems();
         ApplyBars();
         UpdateTitleBarRegions();
+        if (_miniWindow) ApplyMiniWindowLayout();
     }
 
     private void SidebarToggle_Click(object sender, RoutedEventArgs e)
@@ -526,7 +527,11 @@ public sealed partial class MainWindow : Window
     }
 
     private void ShowLibrary_Click(object sender, RoutedEventArgs e) => SetMode(Mode.Library);
-    private void MiniCard_Open(object sender, RoutedEventArgs e) => SetMode(Mode.Player);
+    private void MiniCard_Open(object sender, RoutedEventArgs e)
+    {
+        if (_miniWindow) LeaveMiniWindow(Mode.Player);
+        else SetMode(Mode.Player);
+    }
 
     private void Video_Tapped(object sender, TappedRoutedEventArgs e)
     {

@@ -375,14 +375,6 @@ public sealed partial class MainWindow
         AutomationProperties.SetItemStatus(tool, _shuffle ? "On" : "Off");
     }
 
-    /// <summary>A small always-on-top window (Windows' compact overlay); the item again goes back.</summary>
-    private void TogglePictureInPicture()
-    {
-        var on = AppWindow.Presenter.Kind != AppWindowPresenterKind.CompactOverlay;
-        if (on && _fullscreen) SetFullscreen(false);
-        AppWindow.SetPresenter(on ? AppWindowPresenterKind.CompactOverlay : AppWindowPresenterKind.Overlapped);
-    }
-
     /// <summary>The Thumbnail and Artist Name items follow the playing file.</summary>
     private void ShowBarInfo(string source)
     {

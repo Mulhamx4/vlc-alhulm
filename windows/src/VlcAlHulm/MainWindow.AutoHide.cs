@@ -65,14 +65,14 @@ public sealed partial class MainWindow
     private void ShowBars()
     {
         SetCursorHidden(false);
-        if (_mode == Mode.Player && BottomBars.Visibility != Visibility.Visible) BottomBars.Visibility = Visibility.Visible;
+        if (_mode == Mode.Player && !_miniWindow && BottomBars.Visibility != Visibility.Visible) BottomBars.Visibility = Visibility.Visible;
         _hideControlsTimer.Stop();
         if (BarsHide) _hideControlsTimer.Start();
         PlaceUpNext();
     }
 
     private bool KeepBars =>
-        !BarsHide || _mode != Mode.Player || _engine.State != PlaybackState.Playing || _pointerOnBars
+        !BarsHide || _mode != Mode.Player || _miniWindow || _engine.State != PlaybackState.Playing || _pointerOnBars
         || _panelKind != PanelKind.None || _editBars is not null || RailLibraryOpen
         || SettingsOverlay.Visibility == Visibility.Visible || DialogOverlay.Visibility == Visibility.Visible;
 

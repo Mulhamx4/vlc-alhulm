@@ -296,6 +296,18 @@
          "wired": true
         },
         {
+         "label": "Mini window position",
+         "info": false,
+         "type": "dropdown",
+         "value": "Corners",
+         "id": "interface/mini-window-position",
+         "options": [
+          "Corners",
+          "Free"
+         ],
+         "wired": true
+        },
+        {
          "label": "Play video inside main window",
          "info": true,
          "type": "toggle",
