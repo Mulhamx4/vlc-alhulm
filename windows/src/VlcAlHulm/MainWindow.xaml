@@ -279,6 +279,7 @@
                  No background, so only the card itself takes the pointer. -->
             <Grid x:Name="CardLayer" Grid.Column="1" FlowDirection="LeftToRight">
                 <c:SnapshotCard x:Name="SnapshotPreview" Margin="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+                <c:UpNextCard x:Name="UpNextPreview" Margin="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
             </Grid>
 
             <!-- The library beside the player (Figma 4778:25123 "Frame 20"): opened from the rail, 377 wide,

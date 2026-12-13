@@ -65,6 +65,7 @@ public sealed partial class MainWindow
         if (_mode == Mode.Player && BottomBars.Visibility != Visibility.Visible) BottomBars.Visibility = Visibility.Visible;
         _hideControlsTimer.Stop();
         if (BarsHide) _hideControlsTimer.Start();
+        PlaceUpNext();
     }
 
     private bool KeepBars =>
@@ -77,6 +78,7 @@ public sealed partial class MainWindow
         _hideControlsTimer.Stop();
         if (KeepBars) return; // shown again by the next movement or state change
         BottomBars.Visibility = Visibility.Collapsed;
+        PlaceUpNext();
         SetCursorHidden(true);
     }
 

@@ -956,9 +956,9 @@
          "label": "Stop after each item",
          "info": true,
          "type": "toggle",
-         "value": true,
+         "value": false,
          "id": "playback/stop-after-each-item",
-         "wired": false
+         "wired": true
         },
         {
          "label": "When playback finishes",

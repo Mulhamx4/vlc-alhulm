@@ -62,6 +62,9 @@ DEFAULTS = {
     # Plan 1, Y2: as on YouTube, the controls hide in the window too, after 3 s (the slider runs 0 to 10 s).
     "interface/auto-hide-the-controls": "Always",
     "interface/hide-after": 0.3,
+    # Plan 1, Y5: Autoplay (the bar switch) is this row the other way round, on by default as on YouTube
+    # and as the player always did; the Figma example had it on.
+    "playback/stop-after-each-item": False,
 }
 
 # Rows the app adds to a Figma section, first in it: (category, section title) -> rows.

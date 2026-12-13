@@ -40,6 +40,7 @@ public sealed partial class MainWindow
         new("repeat", "Repeat", "repeat.right"),
         new("shuffle", "Shuffle", "shuffle.right"),
         new("snapshot", "Snapshot", "snapshot"),
+        new("autoplay", "Autoplay", "autoplay"),
         new("pip", "Picture in Picture", "pip"),
         new("zoom", "Zoom", "zoom"),
         new("quit", "Quit VLC", "quit"),
@@ -321,6 +322,8 @@ public sealed partial class MainWindow
             DispatcherQueue.TryEnqueue(() => _ = LoadBarInfoAsync(playing));
         switch (id)
         {
+            case "autoplay":
+                return AutoplaySwitch(); // plan 1, Y5
             case "thumbnail":
                 return new Border
                 {

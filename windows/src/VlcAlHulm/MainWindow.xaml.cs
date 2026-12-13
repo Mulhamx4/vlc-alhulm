@@ -127,6 +127,7 @@ public sealed partial class MainWindow : Window
         _hideControlsTimer.Interval = TimeSpan.FromSeconds(3);
         _hideControlsTimer.IsRepeating = false;
         WireAutoHide();
+        WireUpNext();
         _singleClickTimer = DispatcherQueue.CreateTimer();
         _singleClickTimer.Interval = TimeSpan.FromMilliseconds(280);
         _singleClickTimer.IsRepeating = false;
@@ -575,6 +576,7 @@ public sealed partial class MainWindow : Window
     private void Play(string source, List<string>? queue = null)
     {
         if (!string.Equals(source, _engine.CurrentSource, StringComparison.OrdinalIgnoreCase)) _externalSubtitles.Clear();
+        CancelUpNext();
         _queue = queue ?? [source];
         _queueSelection = -1;
         _recent.Add(source);

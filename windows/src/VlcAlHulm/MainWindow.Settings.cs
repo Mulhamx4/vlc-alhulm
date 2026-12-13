@@ -156,6 +156,7 @@ public sealed partial class MainWindow
             // 0 … 10 s on the slider; under 1.5 s the controls vanish before they can be used.
             _hideControlsTimer.Interval = TimeSpan.FromSeconds(Math.Max(1.5, 10 * _settings.Number("interface/hide-after", 0.3)));
         }
+        if (all || id == StopAfterEach) ShowAutoplayState();
         if (all || id == "interface/auto-hide-the-controls")
         {
             PlaceBars();
@@ -279,22 +280,13 @@ public sealed partial class MainWindow
             Play(current, _queue);
             return;
         }
-        if (_shuffle && ShuffleNext() is { } random)
-        {
-            Play(random, _queue);
-            return;
-        }
+        // Plan 1, Y5: the next file is offered in the corner card while Autoplay is on; off, playback ends here.
         var index = _queue.FindIndex(p => string.Equals(p, _engine.CurrentSource, StringComparison.OrdinalIgnoreCase));
-        if (index >= 0 && index + 1 < _queue.Count)
-        {
-            Play(_queue[index + 1], _queue);
-            return;
-        }
-        if (repeat == "All" && _queue.Count > 0)
-        {
-            Play(_queue[0], _queue);
-            return;
-        }
+        var next = _shuffle ? ShuffleNext()
+            : index >= 0 && index + 1 < _queue.Count ? _queue[index + 1]
+            : repeat == "All" && _queue.Count > 0 ? _queue[0]
+            : null;
+        if (next is not null && MoveOn(next)) return;
         switch (_settings.String("playback/when-playback-finishes"))
         {
             case "Close the player":

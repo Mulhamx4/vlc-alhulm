@@ -26,6 +26,8 @@ internal static class ExtraIcons
         // Five bars at x = 4, 8, 12, 16, 20: "Audio".
         all.TryAdd("waveform", [Stroke("M4 11V13M8 8V16M12 3V21M16 6V18M20 9V15")]);
         // 22x16 rounded box with two lines: "Subtitles".
+        // Plan 1, Y5: a switch, on (knob at the end, with a play mark): "Autoplay" in Customize.
+        all.TryAdd("autoplay", [Stroke("M8 6.75H16A5.25 5.25 0 0 1 16 17.25H8A5.25 5.25 0 0 1 8 6.75Z"), Fill("M16 9A3 3 0 1 1 15.99 9Z")]);
         all.TryAdd("captions", [Stroke("M5 4H19A4 4 0 0 1 23 8V16A4 4 0 0 1 19 20H5A4 4 0 0 1 1 16V8A4 4 0 0 1 5 4Z"),
                                 Stroke("M5 13H19M5 16H19")]);
         // 18x18 ring around an 8x8 dot: "Recording".

@@ -20,7 +20,7 @@ internal sealed class BarLayout
     public static BarLayout Default => new(
         ["menu", "sidebar", Divider, "location", Spacer, "filename", Spacer, "fullscreen"],
         [],
-        ["previous", "play", "next", "seek", "volume", "audio", "subtitles", "snapshot", "settings", "queue"]); // plan 1 note 6: with Snapshot
+        ["previous", "play", "next", "seek", "volume", "audio", "subtitles", "snapshot", "autoplay", "settings", "queue"]); // plan 1: note 6 Snapshot, Y5 Autoplay
 
     public static bool Repeats(string id) => id is Spacer or Divider;
 
