@@ -5,6 +5,13 @@ public enum MediaKind { Video, Music }
 /// <summary>One row in the library grid: a sub-folder or a playable file.</summary>
 public sealed record MediaEntry(string Path, string Name, bool IsFolder);
 
+/// <summary>What a folder holds at its top level (plan 1 note 21): shown on its row before it is opened.</summary>
+public sealed record FolderSummary(int Folders, int Videos, int Songs)
+{
+    public bool Empty => Folders + Videos + Songs == 0;
+    public bool HasMedia => Videos + Songs > 0;
+}
+
 /// <summary>Lists the user's Videos / Music folders for the library view.</summary>
 public static class Library
 {
@@ -25,6 +32,28 @@ public static class Library
     public static string Root(MediaKind kind) =>
         kind == MediaKind.Video && VideoFolder.Length > 0 && Directory.Exists(VideoFolder) ? VideoFolder
         : Environment.GetFolderPath(kind == MediaKind.Music ? Environment.SpecialFolder.MyMusic : Environment.SpecialFolder.MyVideos);
+
+    /// <summary>Counts the folder's own sub-folders, videos and songs, hidden and system entries left out;
+    /// null when it can't be read.</summary>
+    public static FolderSummary? Summarize(string folder)
+    {
+        try
+        {
+            var options = new EnumerationOptions { AttributesToSkip = FileAttributes.Hidden | FileAttributes.System, IgnoreInaccessible = true };
+            int folders = 0, videos = 0, songs = 0;
+            foreach (var item in new DirectoryInfo(folder).EnumerateFileSystemInfos("*", options))
+            {
+                if (item is DirectoryInfo) folders++;
+                else if (VideoExtensions.Contains(item.Extension)) videos++;
+                else if (AudioExtensions.Contains(item.Extension)) songs++;
+            }
+            return new FolderSummary(folders, videos, songs);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            return null;
+        }
+    }
 
     public static bool IsVideo(string path) => VideoExtensions.Contains(Path.GetExtension(path));
 

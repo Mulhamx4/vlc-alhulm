@@ -871,5 +871,12 @@
   "Tools": "أدوات",
   "No items match the search.": "لا توجد عناصر تطابق البحث.",
   "Profile": "ملف التعريف",
-  "The layout being edited. Each profile keeps its own; Automatic in the menu picks one by what plays.": "التخطيط الذي تعدّله. لكل ملف تعريف تخطيطه، و«تلقائي» في القائمة يختار حسب ما يُشغَّل."
+  "The layout being edited. Each profile keeps its own; Automatic in the menu picks one by what plays.": "التخطيط الذي تعدّله. لكل ملف تعريف تخطيطه، و«تلقائي» في القائمة يختار حسب ما يُشغَّل.",
+  "Empty": "فارغ",
+  "{0} video": "فيديو واحد",
+  "{0} videos": "{0} فيديو",
+  "{0} song": "أغنية واحدة",
+  "{0} songs": "{0} أغنية",
+  "{0} folder": "مجلد واحد",
+  "{0} folders": "{0} مجلدات"
 }

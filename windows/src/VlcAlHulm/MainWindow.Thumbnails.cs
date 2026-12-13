@@ -38,6 +38,7 @@ public sealed partial class MainWindow
         bar.Visibility = fraction > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         thumb.Source = null;
+        ShowFolderSummary(button, entry);
         if (entry.IsFolder || entry.Path.StartsWith("vlc-", StringComparison.Ordinal) || !File.Exists(entry.Path)) return;
         var size = width > 64 ? 256u : 64u;
         if (_thumbnails.TryGetValue(ThumbKey(entry.Path, size), out var cached))
@@ -49,6 +50,57 @@ public sealed partial class MainWindow
     }
 
     private static string ThumbKey(string path, uint size) => $"{path}|{size}";
+
+    // ── Plan 1 note 21: a folder's row says what it holds before it is opened. ──
+    private readonly Dictionary<string, (DateTime Written, FolderSummary? Summary)> _folderSummaries = new(StringComparer.OrdinalIgnoreCase);
+
+    private void ShowFolderSummary(Button button, MediaEntry entry)
+    {
+        if (button.FindName("FolderDetail") is TextBlock detail) detail.Visibility = Visibility.Collapsed;
+        if (button.FindName("ThumbBadge") is VIcon badge) badge.Visibility = Visibility.Collapsed;
+        if (button.Content is UIElement content) content.Opacity = 1;
+        if (!entry.IsFolder || entry.Path.StartsWith("vlc-", StringComparison.Ordinal)) return;
+        if (button.FindName("ThumbIcon") is VIcon icon) icon.Glyph = "folder";
+        _ = SummarizeAsync(button, entry);
+    }
+
+    /// <summary>Counted off the UI thread, and again only when the folder's time changes (something added or taken out).</summary>
+    private async Task SummarizeAsync(Button button, MediaEntry entry)
+    {
+        var written = Directory.GetLastWriteTimeUtc(entry.Path);
+        if (!_folderSummaries.TryGetValue(entry.Path, out var known) || known.Written != written)
+        {
+            var summary = await Task.Run(() => Library.Library.Summarize(entry.Path));
+            known = (written, summary);
+            _folderSummaries[entry.Path] = known;
+        }
+        if (!ReferenceEquals(button.Tag, entry) || known.Summary is not { } s) return;
+
+        if (button.FindName("ThumbIcon") is VIcon icon) icon.Glyph = s.HasMedia || s.Empty ? "folder" : "folders";
+        if (button.FindName("ThumbBadge") is VIcon badge && s.HasMedia)
+        {
+            badge.Glyph = s.Videos >= s.Songs ? "video" : "music";
+            badge.Visibility = Visibility.Visible;
+        }
+        // An empty folder still opens, but reads as one with nothing in it.
+        if (button.Content is UIElement content) content.Opacity = s.Empty ? 0.5 : 1;
+        if (button.FindName("FolderDetail") is TextBlock detail)
+        {
+            detail.Text = FolderDetail(s);
+            detail.Visibility = Visibility.Visible;
+        }
+    }
+
+    private static string FolderDetail(FolderSummary s)
+    {
+        if (s.Empty) return Loc.T("Empty");
+        static string Count(int n, string one, string many) => string.Format(Loc.T(n == 1 ? one : many), n);
+        var parts = new List<string>();
+        if (s.Videos > 0) parts.Add(Count(s.Videos, "{0} video", "{0} videos"));
+        if (s.Songs > 0) parts.Add(Count(s.Songs, "{0} song", "{0} songs"));
+        if (s.Folders > 0) parts.Add(Count(s.Folders, "{0} folder", "{0} folders"));
+        return string.Join(" · ", parts);
+    }
 
     private async Task LoadThumbnailAsync(Button button, Image thumb, MediaEntry entry, uint size)
     {

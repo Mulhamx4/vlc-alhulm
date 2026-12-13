@@ -28,6 +28,7 @@ internal static class ExtraIcons
         // 22x16 rounded box with two lines: "Subtitles".
         // Plan 1, Y5: a switch, on (knob at the end, with a play mark): "Autoplay" in Customize.
         all.TryAdd("autoplay", [Stroke("M8 6.75H16A5.25 5.25 0 0 1 16 17.25H8A5.25 5.25 0 0 1 8 6.75Z"), Fill("M16 9A3 3 0 1 1 15.99 9Z")]);
+        all.TryAdd("folders", [Stroke("M12.25 8.75C12.75 9.5 13.6 9.75 14.5 9.75H18.75C19.99 9.75 21 10.76 21 12V17.75C21 19 20 20 18.75 20H7.75C6.5 20 5.5 19 5.5 17.75V9.25C5.5 8.15 6.4 7.25 7.5 7.25H10.1C11 7.25 11.75 8 12.25 8.75Z"), Stroke("M3 15.5V5.75C3 4.65 3.9 3.75 5 3.75H7.6C8.5 3.75 9.2 4.2 9.7 4.9")]); // plan 1 note 21: a folder of folders
         all.TryAdd("undo", [Stroke("M8.75 13.25L4.75 9.25L8.75 5.25M4.75 9.25H14.5A4.75 4.75 0 0 1 14.5 18.75H10.75")]); // plan 1 note 14, Customize Player
         all.TryAdd("captions", [Stroke("M5 4H19A4 4 0 0 1 23 8V16A4 4 0 0 1 19 20H5A4 4 0 0 1 1 16V8A4 4 0 0 1 5 4Z"),
                                 Stroke("M5 13H19M5 16H19")]);

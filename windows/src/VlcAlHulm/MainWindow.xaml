@@ -127,14 +127,21 @@
                                         <!-- 32px picture (Figma "media"): the icon, or a frame / album art over it,
                                              and how far it was watched as a 2px accent bar. -->
                                         <Grid x:Name="ThumbBox" Width="32" Height="32" CornerRadius="4" Background="{ThemeResource BG.A1.Brush}">
-                                            <c:VIcon Glyph="{x:Bind c:Glyphs.ForEntry(IsFolder, Path)}" Size="20" />
+                                            <c:VIcon x:Name="ThumbIcon" Glyph="{x:Bind c:Glyphs.ForEntry(IsFolder, Path)}" Size="20" />
+                                            <c:VIcon x:Name="ThumbBadge" Size="11" Visibility="Collapsed" Margin="0,0,1,2"
+                                                     HorizontalAlignment="Right" VerticalAlignment="Bottom" Foreground="{ThemeResource Accent.Main.Brush}" />
                                             <Image x:Name="Thumb" Stretch="UniformToFill" />
                                             <Border x:Name="ThumbProgress" Height="2" HorizontalAlignment="Left"
                                                     VerticalAlignment="Bottom" Visibility="Collapsed"
                                                     Background="{ThemeResource Accent.Main.Brush}" />
                                         </Grid>
-                                        <TextBlock Style="{StaticResource Label}" Width="364"
-                                                   Text="{x:Bind Name}" />
+                                        <Grid Width="364" ColumnSpacing="10">
+                                            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                            <TextBlock Style="{StaticResource Label}" Text="{x:Bind Name}" />
+                                            <!-- Plan 1 note 21: what the folder holds, before it is opened. -->
+                                            <TextBlock x:Name="FolderDetail" Grid.Column="1" Style="{StaticResource Dim}" FontSize="12" Visibility="Collapsed"
+                                                       VerticalAlignment="Center" Foreground="{ThemeResource FG.A3.Brush}" />
+                                        </Grid>
                                     </StackPanel>
                                 </Button>
                             </DataTemplate>
@@ -145,14 +152,20 @@
                                         AutomationProperties.Name="{x:Bind Name}">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
                                         <Grid x:Name="ThumbBox" Width="32" Height="32" CornerRadius="2" Background="{ThemeResource BG.A1.Brush}">
-                                            <c:VIcon Glyph="{x:Bind c:Glyphs.ForEntry(IsFolder, Path)}" Size="20" />
+                                            <c:VIcon x:Name="ThumbIcon" Glyph="{x:Bind c:Glyphs.ForEntry(IsFolder, Path)}" Size="20" />
+                                            <c:VIcon x:Name="ThumbBadge" Size="11" Visibility="Collapsed" Margin="0,0,1,2"
+                                                     HorizontalAlignment="Right" VerticalAlignment="Bottom" Foreground="{ThemeResource Accent.Main.Brush}" />
                                             <Image x:Name="Thumb" Stretch="UniformToFill" />
                                             <Border x:Name="ThumbProgress" Height="2" HorizontalAlignment="Left"
                                                     VerticalAlignment="Bottom" Visibility="Collapsed"
                                                     Background="{ThemeResource Accent.Main.Brush}" />
                                         </Grid>
-                                        <TextBlock Style="{StaticResource Label}" Width="295"
-                                                   Text="{x:Bind Name}" />
+                                        <Grid Width="295" ColumnSpacing="10">
+                                            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                            <TextBlock Style="{StaticResource Label}" Text="{x:Bind Name}" />
+                                            <TextBlock x:Name="FolderDetail" Grid.Column="1" Style="{StaticResource Dim}" FontSize="12" Visibility="Collapsed"
+                                                       VerticalAlignment="Center" Foreground="{ThemeResource FG.A3.Brush}" />
+                                        </Grid>
                                     </StackPanel>
                                 </Button>
                             </DataTemplate>
@@ -164,7 +177,13 @@
                                         AutomationProperties.Name="{x:Bind Name}">
                                     <StackPanel Spacing="10">
                                         <Grid x:Name="ThumbBox" Width="252" Height="142" CornerRadius="4" Background="{ThemeResource BG.A1.Brush}">
-                                            <c:VIcon Glyph="{x:Bind c:Glyphs.ForEntry(IsFolder, Path)}" Size="40" />
+                                            <c:VIcon x:Name="ThumbIcon" Glyph="{x:Bind c:Glyphs.ForEntry(IsFolder, Path)}" Size="40" />
+                                            <c:VIcon x:Name="ThumbBadge" Size="18" Visibility="Collapsed" Margin="0,0,96,40"
+                                                     HorizontalAlignment="Right" VerticalAlignment="Bottom" Foreground="{ThemeResource Accent.Main.Brush}" />
+                                            <!-- Plan 1 note 21: what the folder holds, before it is opened. -->
+                                            <TextBlock x:Name="FolderDetail" Style="{StaticResource Dim}" FontSize="12" Visibility="Collapsed"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,10"
+                                                       Foreground="{ThemeResource FG.A3.Brush}" />
                                             <Image x:Name="Thumb" Stretch="UniformToFill" />
                                             <Border x:Name="ThumbProgress" Height="3" HorizontalAlignment="Left"
                                                     VerticalAlignment="Bottom" Visibility="Collapsed"
