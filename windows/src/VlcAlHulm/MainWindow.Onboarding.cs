@@ -12,8 +12,9 @@ using Windows.Storage.Pickers;
 namespace VlcAlHulm;
 
 /// <summary>
-/// First run (Figma "Onboarding" 1899:3055, 1902:3670 … 6465, 1902:6770): welcome and media folder,
-/// theme and accent colour over a small picture of the player, then the basic keyboard shortcuts.
+/// First run (Figma "Onboarding" 1899:3055, 1902:3670 … 6465, 1902:6770): the language (plan 1 note 15,
+/// before anything else, the window turning right to left at once), welcome and media folder, theme and
+/// accent colour over a small picture of the player, then how to control playback: YouTube or VLC keys.
 /// Each step is a 1090x759 canvas laid out at the design's coordinates, centred in the window.
 /// Theme and accent apply as they are picked; Finish stores "onboarding/done".
 /// </summary>
@@ -29,6 +30,12 @@ public sealed partial class MainWindow
     private void ShowOnboarding()
     {
         _onboardingFolder = Library.Library.Root(Library.MediaKind.Video);
+        // The language starts as Windows' own: Arabic Windows starts in Arabic.
+        if (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar"
+            && _settings.String("global/interface-language") != Loc.ArabicName)
+        {
+            _settings.Set("global/interface-language", Loc.ArabicName);
+        }
         OnboardingOverlay.Visibility = Visibility.Visible;
         ShowOnboardingStep(0);
     }
@@ -39,12 +46,14 @@ public sealed partial class MainWindow
         var canvas = new Canvas { Width = OnboardingWidth, Height = OnboardingHeight };
         switch (step)
         {
-            case 0: WelcomeStep(canvas); break;
-            case 1: ThemeStep(canvas); break;
-            default: ShortcutsStep(canvas); break;
+            case 0: LanguageStep(canvas); break;
+            case 1: WelcomeStep(canvas); break;
+            case 2: ThemeStep(canvas); break;
+            default: ControlStyleStep(canvas); break;
         }
         OnboardingOverlay.Children.Clear();
         OnboardingOverlay.Children.Add(new Viewbox { Child = canvas, StretchDirection = StretchDirection.DownOnly });
+        TranslateSoon(); // the new step's words, in the language chosen
     }
 
     /// <summary>Rebuilt after the click that changed the theme or accent has finished (it lives in the old canvas).</summary>
@@ -53,6 +62,49 @@ public sealed partial class MainWindow
         {
             if (OnboardingOverlay.Visibility == Visibility.Visible) ShowOnboardingStep(_onboardingStep);
         });
+
+    // ───────────────────────────── 0. Language (plan 1 note 15) ─────────────────────────────
+
+    private void LanguageStep(Canvas canvas)
+    {
+        Place(canvas, new VIcon { Glyph = "vlc", Size = 96, Foreground = Ui.B(Root, "Accent.Logo") }, 497, 120);
+        // Asked in both languages: whoever opens the app can read it.
+        Place(canvas, Centred(Light("اختر لغة التطبيق", "Text.Strong", 30), OnboardingWidth), 0, 262);
+        Place(canvas, Centred(Light("Choose the app's language", "FG.A2", 20), OnboardingWidth), 0, 312);
+
+        var current = _settings.String("global/interface-language") == Loc.ArabicName ? Loc.ArabicName : "English";
+        string[] languages = [Loc.ArabicName, "English"];
+        for (var i = 0; i < languages.Length; i++)
+        {
+            Place(canvas, LanguageTile(languages[i], languages[i] == current), 301 + 252 * i, 400);
+        }
+
+        var next = FlowButton("Next", "Accent.Main", "FG.B1");
+        next.Click += (_, _) => ShowOnboardingStep(1);
+        Place(canvas, next, 928, 671);
+    }
+
+    /// <summary>A 236x120 tile with the language's own name; the chosen one has the accent ring.</summary>
+    private Button LanguageTile(string language, bool selected)
+    {
+        var name = Ui.Text(Root, language, selected ? "Text.Strong" : "FG.A2", 26, semibold: selected);
+        name.HorizontalAlignment = HorizontalAlignment.Center;
+        var button = new Button
+        {
+            Style = Ui.S("PlainButton"), Width = 236, Height = 120, CornerRadius = new CornerRadius(16), Padding = new Thickness(0),
+            Background = null, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch,
+            Content = new Border
+            {
+                CornerRadius = new CornerRadius(16), Background = Ui.B(Root, "BG.A3"),
+                BorderBrush = selected ? Ui.B(Root, "Accent.Main") : Ui.B(Root, "Divider.Bright"), BorderThickness = new Thickness(selected ? 3 : 1),
+                Child = name,
+            },
+        };
+        AutomationProperties.SetName(button, language);
+        AutomationProperties.SetItemStatus(button, selected ? "Selected" : "");
+        button.Click += (_, _) => { _settings.Set("global/interface-language", language); RefreshOnboarding(); };
+        return button;
+    }
 
     // ───────────────────────────── 1. Welcome (1899:3055) ─────────────────────────────
 
@@ -96,9 +148,12 @@ public sealed partial class MainWindow
                 return;
             }
             _settings.Set("library/video-folder", _onboardingFolder);
-            ShowOnboardingStep(1);
+            ShowOnboardingStep(2);
         };
         Place(canvas, next, 928, 671);
+        var back = FlowButton("Back", "BG.A3", "FG.A2");
+        back.Click += (_, _) => ShowOnboardingStep(0);
+        Place(canvas, back, 820, 671);
     }
 
     // ───────────────────────────── 2. Theme and colour (1902:3670 …) ─────────────────────────────
@@ -126,10 +181,10 @@ public sealed partial class MainWindow
         }
 
         var back = FlowButton("Back", "BG.A3", "FG.A2");
-        back.Click += (_, _) => ShowOnboardingStep(0);
+        back.Click += (_, _) => ShowOnboardingStep(1);
         Place(canvas, back, 820, 671);
         var next = FlowButton("Next", "Accent.Main", "FG.B1");
-        next.Click += (_, _) => ShowOnboardingStep(2);
+        next.Click += (_, _) => ShowOnboardingStep(3);
         Place(canvas, next, 928, 671);
     }
 
@@ -260,90 +315,30 @@ public sealed partial class MainWindow
         return picture;
     }
 
-    // ───────────────────────────── 3. Keyboard shortcuts (1902:6770) ─────────────────────────────
+    // ───────────────────────────── 3. How to control playback (plan 1 note 15, Q6) ─────────────────────────────
 
     /// <summary>
-    /// The design's list, less "Record" (VLC الحلم cannot record yet), in the VLC key style. Each row names
-    /// its commands and which of their keys to show (Previous / Next Item shows "<" and ">", the second keys).
+    /// What each style changes, as its default keys (BuildCommands gives a command only the keys of the style
+    /// in force, so the other style's keys can't be read there): key caps split by "/", or a sentence after "=".
     /// </summary>
-    private static readonly (string Action, (string Command, int Key)[] Keys)[][] VlcOnboardingShortcuts =
+    private static readonly (string Action, string YouTube, string Vlc)[] StyleDifferences =
     [
-        [
-            ("Play / Pause", [("play-pause", 0)]),
-            ("Seek Backward / Forward", [("skip.back.short", 0), ("skip.forward.short", 0)]),
-            ("Previous / Next Item", [("previous", 1), ("next", 1)]),
-            ("Previous / Next Frame", [("frame.previous", 0), ("frame.next", 0)]),
-            ("Cycle Subtitle Track", [("subtitle-track", 0)]),
-            ("Cycle Audio Track", [("audio-track", 0)]),
-        ],
-        [
-            ("Toggle Fullscreen", [("fullscreen", 0)]),
-            ("Increase / Decrease Volume", [("volume.up", 0), ("volume.down", 0)]),
-            ("Show / Hide Queue", [("queue", 0)]),
-            ("Show / Hide File Browser", [("sidebar", 0)]),
-            ("Take a Snapshot", [("snapshot", 0)]),
-        ],
+        ("Play / Pause", "SPACE/K", "SPACE"),
+        ("Back / Forward 10 Seconds", "J/L", "←/→"),
+        ("Back / Forward 5 Seconds", "←/→", "=—"),
+        ("The controls hide", "=While playing", "=In full screen only"),
     ];
 
-    /// <summary>The same rows in the YouTube key style (plan 1, Y4), the default.</summary>
-    private static readonly (string Action, (string Command, int Key)[] Keys)[][] YouTubeOnboardingShortcuts =
-    [
-        [
-            ("Play / Pause", [("play-pause", 0), ("play-pause", 1)]),
-            ("Back / Forward 5 Seconds", [("backward5", 0), ("forward5", 0)]),
-            ("Back / Forward 10 Seconds", [("backward10", 0), ("forward10", 0)]),
-            ("Previous / Next Item", [("previous", 0), ("next", 0)]),
-            ("Slower / Faster", [("speed.down", 0), ("speed.up", 0)]),
-            ("Subtitles On / Off", [("subtitles", 0)]),
-        ],
-        [
-            ("Toggle Fullscreen", [("fullscreen", 0)]),
-            ("Increase / Decrease Volume", [("volume.up", 0), ("volume.down", 0)]),
-            ("Show / Hide Queue", [("queue", 0)]),
-            ("Show / Hide File Browser", [("sidebar", 0)]),
-            ("Take a Snapshot", [("snapshot", 0)]),
-        ],
-    ];
-
-    private (string Action, (string Command, int Key)[] Keys)[][] OnboardingShortcuts =>
-        YouTubeKeys ? YouTubeOnboardingShortcuts : VlcOnboardingShortcuts;
-
-    private void ShortcutsStep(Canvas canvas)
+    private void ControlStyleStep(Canvas canvas)
     {
-        Place(canvas, Centred(Ui.Text(Root, "Learn the basic keyboard shortcuts.", "FG.A1", 24), OnboardingWidth), 0, 60);
-        var table = OnboardingShortcuts;
-        for (var column = 0; column < table.Length; column++)
-        {
-            var x = 62 + 543 * column;
-            var rows = table[column];
-            for (var row = 0; row < rows.Length; row++)
-            {
-                var (action, refs) = rows[row];
-                var keys = refs.Select(r => Command(r.Command).Keys[r.Key].Caps()).ToArray();
-                var y = 154 + 82 * row;
-                var label = Light(action, "FG.A1", 16);
-                label.Width = 220;
-                Place(canvas, label, x, y + 11);
-
-                // Alternatives are split by "/" (10px apart); keys pressed together sit 4px apart.
-                // Keys read left to right in Arabic too ("← / →", "SHIFT + S").
-                var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, FlowDirection = FlowDirection.LeftToRight };
-                for (var k = 0; k < keys.Length; k++)
-                {
-                    if (k > 0) line.Children.Add(Light("/", "FG.A1", 16));
-                    var chord = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
-                    foreach (var key in keys[k]) chord.Children.Add(KeyCap(key));
-                    line.Children.Add(chord);
-                }
-                AutomationProperties.SetName(line, $"{action}: {string.Join(" or ", keys.Select(c => string.Join(" + ", c)))}");
-                Place(canvas, line, x + 240, y);
-            }
-        }
+        Place(canvas, Centred(Ui.Text(Root, "How do you like to control playback?", "FG.A1", 24), OnboardingWidth), 0, 56);
+        Place(canvas, Centred(Ui.Text(Root, "Pick the keys you know. Every key can be changed later in Settings.", "FG.A3", 16), OnboardingWidth), 0, 100);
+        Place(canvas, StyleCard("YouTube", YouTubeKeys), 62, 190);
+        Place(canvas, StyleCard("VLC", !YouTubeKeys), 573, 190);
 
         Place(canvas, Ui.Text(Root, "Find the full list in the menu.", "FG.A3", 16), 62, 675);
-
         var back = FlowButton("Back", "BG.A3", "FG.A2");
-        back.Click += (_, _) => ShowOnboardingStep(1);
+        back.Click += (_, _) => ShowOnboardingStep(2);
         Place(canvas, back, 820, 671);
         var finish = FlowButton("Finish", "Accent.Main", "FG.B1");
         finish.Click += (_, _) =>
@@ -354,6 +349,70 @@ public sealed partial class MainWindow
             ShowSection(Section.Videos);
         };
         Place(canvas, finish, 928, 671);
+    }
+
+    /// <summary>
+    /// A 455px card for one style with its differences; picking it sets the key style (Y4) and when the
+    /// controls hide (Y2): always with YouTube, in full screen only with VLC.
+    /// </summary>
+    private Button StyleCard(string style, bool selected)
+    {
+        var youTube = style == "YouTube";
+        var rows = new StackPanel { Spacing = 14 };
+        var title = Ui.Text(Root, style, "Text.Strong", 24, semibold: true);
+        rows.Children.Add(title);
+        foreach (var (action, ytKeys, vlcKeys) in StyleDifferences)
+        {
+            var keys = youTube ? ytKeys : vlcKeys;
+            var row = new Grid { ColumnSpacing = 12, MinHeight = 46 };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(190) });
+            row.ColumnDefinitions.Add(new ColumnDefinition());
+            var label = Light(action, "FG.A1", 15);
+            label.TextWrapping = TextWrapping.Wrap;
+            label.TextTrimming = TextTrimming.None;
+            row.Children.Add(label);
+            FrameworkElement value;
+            if (keys.StartsWith('='))
+            {
+                value = Light(keys[1..], "FG.A2", 15);
+            }
+            else
+            {
+                var caps = keys.Split('/');
+                var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, FlowDirection = FlowDirection.LeftToRight, VerticalAlignment = VerticalAlignment.Center };
+                for (var k = 0; k < caps.Length; k++)
+                {
+                    if (k > 0) line.Children.Add(Light("/", "FG.A1", 15));
+                    line.Children.Add(KeyCap(caps[k]));
+                }
+                AutomationProperties.SetName(line, $"{action}: {string.Join(" or ", caps)}");
+                value = line;
+            }
+            Grid.SetColumn(value, 1);
+            row.Children.Add(value);
+            rows.Children.Add(row);
+        }
+        // The ring is drawn by an inner border: the plain button style draws none of its own.
+        var button = new Button
+        {
+            Style = Ui.S("PlainButton"), Width = 455, Height = 360, CornerRadius = new CornerRadius(16), Padding = new Thickness(0),
+            Background = null, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch,
+            Content = new Border
+            {
+                CornerRadius = new CornerRadius(16), Padding = new Thickness(28, 26, 28, 26), Background = Ui.B(Root, "BG.A3"),
+                BorderBrush = selected ? Ui.B(Root, "Accent.Main") : Ui.B(Root, "Divider.Bright"), BorderThickness = new Thickness(selected ? 3 : 1),
+                Child = rows,
+            },
+        };
+        AutomationProperties.SetName(button, $"{style} keys");
+        AutomationProperties.SetItemStatus(button, selected ? "Selected" : "");
+        button.Click += (_, _) =>
+        {
+            _settings.Set("controls/shortcut-style", style);
+            _settings.Set("interface/auto-hide-the-controls", youTube ? "Always" : "In fullscreen only");
+            RefreshOnboarding();
+        };
+        return button;
     }
 
     /// <summary>A 42px key (radius 12, #1B1B1B, 1px #373737) on a 4px darker lip, 23px either side of a word.</summary>

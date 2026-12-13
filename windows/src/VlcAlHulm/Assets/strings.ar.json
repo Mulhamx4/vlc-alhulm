@@ -899,5 +899,10 @@
   "Copyright": "حقوق النشر",
   "Publisher": "الناشر",
   "Encoded by": "رمّزه",
-  "Description": "الوصف"
+  "Description": "الوصف",
+  "How do you like to control playback?": "كيف تحب أن تتحكم في التشغيل؟",
+  "Pick the keys you know. Every key can be changed later in Settings.": "اختر المفاتيح التي تعرفها. كل مفتاح يمكن تغييره لاحقاً من الإعدادات.",
+  "The controls hide": "أدوات التحكم تختفي",
+  "While playing": "أثناء التشغيل",
+  "In full screen only": "في ملء الشاشة فقط"
 }
