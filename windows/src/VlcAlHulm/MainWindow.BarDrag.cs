@@ -76,6 +76,8 @@ public sealed partial class MainWindow
             Canvas.SetTop(_ghost, at.Y - _ghost.Height / 2);
         }
         var target = DropTarget(at);
+        // A bar item taken off the bars is removed where it is dropped: the ghost fades to say so.
+        if (_ghost is not null) _ghost.Opacity = source.Strip >= 0 && target is not { Strip: >= 0 } ? 0.5 : 1;
         if (target == _dropAt) return;
         _dropAt = target;
         ShowDropPlace(target);
@@ -87,9 +89,8 @@ public sealed partial class MainWindow
         _swallowClick = true;
         var target = DropTarget(at);
         DragFinish();
-        if (target is not { } t || _editBars is null) return;
-
-        if (t.Strip < 0)
+        if (_editBars is null) return;
+        if (target is not { Strip: >= 0 } t)
         {
             if (source.Strip >= 0) Edit(b => b.RemoveAt(source.Strip, source.Index));
             return;

@@ -23,7 +23,7 @@ public sealed partial class MainWindow
         new("Convert", "swap", "Ctrl + R", Enabled: false, Tooltip: "Not available yet"),
         new("Open Recent", "recent", Submenu: RecentMenu),
         MenuEntry.Separator,
-        new("Profile (Default)", "profile", Submenu: () => [new("Default", Checked: true)]),
+        ProfileMenu(),
         new("Keyboard Shortcuts", "hotkeys", Invoke: () => _ = ShowShortcutsAsync()),
         new("Customize Player", "paint", Invoke: () => _ = CustomizePlayerAsync()),
         CommandEntry("settings", "Settings", "settings"),

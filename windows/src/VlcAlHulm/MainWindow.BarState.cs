@@ -43,6 +43,57 @@ public sealed partial class MainWindow
     private string BarOption(string key) => _editOptions.TryGetValue(key, out var value) ? value : StoredOption(key);
 
     private string BarMode => BarOption(BarModeKey);
+
+    // ── Profiles (plan 1 notes 10 and 14): a layout each for video, music and streams. ──
+    private const string ProfileKey = "player/profile";
+    private const string Automatic = "Automatic";
+    private static readonly string[] Profiles = ["Video", "Music", "Stream"];
+
+    /// <summary>The profile the bars show now.</summary>
+    private string _profile = "Video";
+
+    private static string BarsKey(string profile) => profile switch
+    {
+        "Music" => "player/bars-music",
+        "Stream" => "player/bars-stream",
+        _ => "player/bars",
+    };
+
+    private BarLayout StoredBars(string profile)
+    {
+        var saved = _settings.String(BarsKey(profile));
+        return saved.Length > 0 ? BarLayout.Parse(saved, BarIds) : BarLayout.For(profile);
+    }
+
+    /// <summary>Automatic (the default) follows what plays; otherwise the one profile the user picked.</summary>
+    private string ProfileChoice => Profiles.Contains(_settings.String(ProfileKey)) ? _settings.String(ProfileKey) : Automatic;
+
+    private string ProfileFor(string? source)
+    {
+        if (ProfileChoice != Automatic) return ProfileChoice;
+        if (source is null) return _profile;
+        if (Uri.TryCreate(source, UriKind.Absolute, out var uri) && !uri.IsFile) return "Stream";
+        return Library.Library.IsPlayable(source) && !Library.Library.IsVideo(source) ? "Music" : "Video";
+    }
+
+    private void UseProfile(string profile)
+    {
+        if (profile == _profile || _editBars is not null) return;
+        _profile = profile;
+        _bars = StoredBars(profile);
+        _barsKey = null;
+        ApplyBars();
+    }
+
+    private void ChooseProfile(string choice)
+    {
+        _settings.Set(ProfileKey, choice);
+        UseProfile(ProfileFor(_engine.CurrentSource));
+    }
+
+    private MenuEntry ProfileMenu() =>
+        new($"{Loc.T("Profile")} ({Loc.T(_profile)})", "profile", Submenu: () =>
+            [.. new[] { Automatic }.Concat(Profiles).Select(p => new MenuEntry(p, Checked: ProfileChoice == p, Invoke: () => ChooseProfile(p)))]);
     private bool CompactButtons => BarOption(ButtonSizeKey) == "Compact";
 
     /// <summary>Whether <paramref name="id"/> can do anything for what is playing now.</summary>
@@ -96,14 +147,17 @@ public sealed partial class MainWindow
     }
 
     /// <summary>The options in Customize Player: a labelled choice each, applied to the bars at once.</summary>
-    private StackPanel BarOptionsRow(Action<string, string> pick)
+    private StackPanel BarOptionsRow(string profile, Action<string> pickProfile, Action<string, string> pick)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24, Margin = new Thickness(10, 4, 10, 0) };
-        foreach (var (key, name, choices) in BarOptions)
+        foreach (var (key, name, choices) in BarOptions.Prepend((ProfileKey, "Profile", Profiles)))
         {
             var label = Ui.Text(Root, name, "FG.A2");
             label.VerticalAlignment = VerticalAlignment.Center;
-            var choice = Kit.Segmented(Root, name, choices, BarOption(key), value => pick(key, value));
+            var choice = key == ProfileKey
+                ? Kit.Segmented(Root, name, choices, profile, pickProfile)
+                : Kit.Segmented(Root, name, choices, BarOption(key), value => pick(key, value));
+            if (key == ProfileKey) ToolTipService.SetToolTip(choice, Loc.T("The layout being edited. Each profile keeps its own; Automatic in the menu picks one by what plays."));
             choice.Width = 92 * choices.Length;
             if (key == BarModeKey) ToolTipService.SetToolTip(choice, Loc.T("Dynamic hides the items the playing file can't use; Fixed greys them out."));
             row.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { label, choice } });

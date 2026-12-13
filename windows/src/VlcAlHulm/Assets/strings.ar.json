@@ -869,5 +869,7 @@
   "Layout": "التخطيط",
   "Information": "المعلومات",
   "Tools": "أدوات",
-  "No items match the search.": "لا توجد عناصر تطابق البحث."
+  "No items match the search.": "لا توجد عناصر تطابق البحث.",
+  "Profile": "ملف التعريف",
+  "The layout being edited. Each profile keeps its own; Automatic in the menu picks one by what plays.": "التخطيط الذي تعدّله. لكل ملف تعريف تخطيطه، و«تلقائي» في القائمة يختار حسب ما يُشغَّل."
 }

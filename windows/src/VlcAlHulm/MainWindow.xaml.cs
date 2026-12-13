@@ -594,6 +594,7 @@ public sealed partial class MainWindow : Window
         LocationText.Text = MiniFolder.Text.Length > 0 ? MiniFolder.Text : _section.ToString();
         IdleLogo.Visibility = Visibility.Collapsed;
         ShowMusic(source);
+        UseProfile(ProfileFor(source));
         ShowBarInfo(source);
         SetMode(Mode.Player);
         if (_panelKind == PanelKind.Queue) _panel?.Refresh();

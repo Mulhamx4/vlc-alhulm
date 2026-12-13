@@ -89,8 +89,7 @@ public sealed partial class MainWindow
 
     private void LoadBars()
     {
-        var saved = _settings.String("player/bars");
-        _bars = saved.Length > 0 ? BarLayout.Parse(saved, BarIds) : BarLayout.Default;
+        _bars = StoredBars(_profile);
         ItemPool.Children.Clear(); // the items live in the strips from now on
         foreach (var (strip, index) in new[] { (TitleStrip, 0), (TopStrip, 1), (ControlsBar, 2) })
         {
@@ -428,6 +427,8 @@ public sealed partial class MainWindow
         HidePanel();
         var wasLibrary = _mode == Mode.Library;
         _editBars = _bars.Clone();
+        _editProfile = _profile;
+        _editProfiles.Clear();
         _editOptions.Clear();
         _undo.Clear();
         _paletteFilter = "";
@@ -478,21 +479,24 @@ public sealed partial class MainWindow
         var save = await ShowDialogAsync(dialog);
         Grid.SetRowSpan(DialogOverlay, 2);
 
-        if (save && !_editBars.SameAs(_bars))
-        {
-            _bars = _editBars;
-            _settings.Set("player/bars", _bars.Serialize());
-        }
         if (save)
         {
+            _editProfiles[_editProfile!] = _editBars;
+            foreach (var (profile, layout) in _editProfiles)
+            {
+                if (!layout.SameAs(StoredBars(profile))) _settings.Set(BarsKey(profile), layout.Serialize());
+            }
             foreach (var (key, value) in _editOptions)
             {
                 if (value != StoredOption(key)) _settings.Set(key, value);
             }
         }
         _editOptions.Clear();
+        _editProfiles.Clear();
+        _editProfile = null;
         _undo.Clear();
         _editBars = null;
+        _bars = StoredBars(_profile);
         _customizeDialog = null;
         _palette = null;
         _optionsHost = null;
@@ -521,7 +525,24 @@ public sealed partial class MainWindow
     private string _paletteFilter = "";
     private ContentControl? _optionsHost;
     private Button? _undoButton;
-    private readonly Stack<(string Bars, Dictionary<string, string> Options)> _undo = new();
+    private readonly Stack<(string Profile, string Bars, Dictionary<string, string> Options)> _undo = new();
+
+    /// <summary>The profile the dialog is editing, and the edited layouts of the others it has shown.</summary>
+    private string? _editProfile;
+    private readonly Dictionary<string, BarLayout> _editProfiles = [];
+
+    private BarLayout? EditedLayout(string profile) =>
+        profile == _editProfile ? _editBars : _editProfiles.GetValueOrDefault(profile);
+
+    private void SwitchEditProfile(string profile)
+    {
+        if (_editBars is null || _editProfile is null || profile == _editProfile) return;
+        PushUndo();
+        _editProfiles[_editProfile] = _editBars;
+        _editProfile = profile;
+        _editBars = _editProfiles.TryGetValue(profile, out var edited) ? edited : StoredBars(profile);
+        AfterEdit();
+    }
 
     private void RenderPalette()
     {
@@ -569,7 +590,7 @@ public sealed partial class MainWindow
     private void RenderOptions()
     {
         if (_optionsHost is null) return;
-        _optionsHost.Content = BarOptionsRow((key, value) =>
+        _optionsHost.Content = BarOptionsRow(_editProfile ?? _profile, SwitchEditProfile, (key, value) =>
         {
             if (BarOption(key) == value) return;
             PushUndo();
@@ -581,13 +602,15 @@ public sealed partial class MainWindow
     private void PushUndo()
     {
         if (_editBars is null) return;
-        _undo.Push((_editBars.Serialize(), new Dictionary<string, string>(_editOptions)));
+        _undo.Push((_editProfile ?? _profile, _editBars.Serialize(), new Dictionary<string, string>(_editOptions)));
         ShowUndoState();
     }
 
     private void UndoEdit()
     {
-        if (_editBars is null || !_undo.TryPop(out var step)) return;
+        if (_editBars is null || _editProfile is null || !_undo.TryPop(out var step)) return;
+        if (step.Profile != _editProfile) _editProfiles[_editProfile] = _editBars;
+        _editProfile = step.Profile;
         _editBars = BarLayout.Parse(step.Bars, BarIds);
         _editOptions.Clear();
         foreach (var (key, value) in step.Options) _editOptions[key] = value;
@@ -599,7 +622,7 @@ public sealed partial class MainWindow
     {
         if (_editBars is null) return;
         PushUndo();
-        _editBars = BarLayout.Default;
+        _editBars = BarLayout.For(_editProfile ?? _profile);
         foreach (var (key, _, choices) in BarOptions) _editOptions[key] = choices[0];
         AfterEdit();
     }
@@ -723,6 +746,7 @@ public sealed partial class MainWindow
     private void EditChanged()
     {
         if (_customizeDialog is null || _editBars is null) return;
-        _customizeDialog.PrimaryEnabled = !_editBars.SameAs(_bars) || _editOptions.Any(o => o.Value != StoredOption(o.Key));
+        _customizeDialog.PrimaryEnabled = _editOptions.Any(o => o.Value != StoredOption(o.Key))
+            || Profiles.Any(p => EditedLayout(p) is { } layout && !layout.SameAs(StoredBars(p)));
     }
 }

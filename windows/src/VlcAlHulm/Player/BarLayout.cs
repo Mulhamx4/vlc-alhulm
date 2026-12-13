@@ -4,7 +4,8 @@ namespace VlcAlHulm.Player;
 /// What the player's bars show (Figma "Player - customize" 2107:5604): the title bar after the logo,
 /// a row above the controls (empty by default) and the controls row. Each is an ordered list of item ids;
 /// "spacer" takes the free room and "divider" is a thin line, and those two may repeat.
-/// Stored as the setting "player/bars": the three lists comma-separated, joined by "|".
+/// Stored per profile ("player/bars", "player/bars-music", "player/bars-stream"): the three lists
+/// comma-separated, joined by "|".
 /// </summary>
 internal sealed class BarLayout
 {
@@ -21,6 +22,21 @@ internal sealed class BarLayout
         ["menu", "sidebar", Divider, "location", Spacer, "filename", Spacer, "fullscreen"],
         [],
         ["previous", "play", "next", "seek", "volume", "audio", "subtitles", "snapshot", "autoplay", "settings", "queue"]); // plan 1: note 6 Snapshot, Y5 Autoplay
+
+    /// <summary>A profile's layout as the app ships it (plan 1 note 10): Music trades the video tools for
+    /// shuffle and repeat, Stream drops what a live stream can't use.</summary>
+    public static BarLayout For(string profile) => profile switch
+    {
+        "Music" => new(
+            ["menu", "sidebar", Divider, "location", Spacer, "filename", "artist", Spacer, "fullscreen"],
+            [],
+            ["previous", "play", "next", "seek", "volume", "shuffle", "repeat", "autoplay", "settings", "queue"]),
+        "Stream" => new(
+            ["menu", "sidebar", Divider, "location", Spacer, "filename", Spacer, "fullscreen"],
+            [],
+            ["play", "stop", "seek", "volume", "audio", "subtitles", "snapshot", "settings", "queue"]),
+        _ => Default,
+    };
 
     public static bool Repeats(string id) => id is Spacer or Divider;
 

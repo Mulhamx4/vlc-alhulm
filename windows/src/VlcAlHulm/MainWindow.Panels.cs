@@ -199,7 +199,7 @@ public sealed partial class MainWindow
 
     private Border SettingsFooter()
     {
-        var preset = Kit.Dropdown(Root, "Preset", ["Default Preset"], "Default Preset", _ => { }, width: 360);
+        var preset = Kit.Dropdown(Root, "Profile", [Automatic, .. Profiles], ProfileChoice, ChooseProfile, width: 360);
         preset.Height = 42;
         var advanced = new Button
         {
