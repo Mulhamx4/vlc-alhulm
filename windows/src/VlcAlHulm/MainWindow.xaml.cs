@@ -13,6 +13,7 @@ using VlcAlHulm.Controls;
 using VlcAlHulm.Engine;
 using VlcAlHulm.Files;
 using VlcAlHulm.Library;
+using VlcAlHulm.Player;
 using VlcAlHulm.Settings;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
@@ -45,6 +46,7 @@ public sealed partial class MainWindow : Window
     private readonly PlayerEngine _engine;
     private readonly RecentStore _recent = new();
     private readonly SettingsStore _settings;
+    private readonly ResumePill _resume; // plan 5, C3: the Continue Watching pill
     private readonly DispatcherQueueTimer _hideControlsTimer;
     private readonly DispatcherQueueTimer _singleClickTimer;
     private readonly Stack<string> _back = new();
@@ -120,6 +122,7 @@ public sealed partial class MainWindow : Window
 
         _engine = new PlayerEngine(DispatcherQueue);
         _engine.StateChanged += Engine_StateChanged;
+        _resume = new ResumePill(Root, VideoHost, _settings, _progress, _engine, () => _mode == Mode.Player);
         _sleepTimer.OnTick(() => SleepTimer_Tick(_sleepTimer, EventArgs.Empty));
         Closed += (_, _) => { RememberProgress(); _engine.Dispose(); };
 
@@ -495,7 +498,7 @@ public sealed partial class MainWindow : Window
     {
         _mode = mode;
         var player = mode == Mode.Player;
-        if (!player) { HidePanel(); HideResume(); RefreshWatchState(); }
+        if (!player) { HidePanel(); _resume.Hide(); RefreshWatchState(); }
         var hasMedia = _engine.CurrentSource is not null;
 
         SidebarFull.Visibility = !player && !_fullscreen ? Visibility.Visible : Visibility.Collapsed;
@@ -614,7 +617,7 @@ public sealed partial class MainWindow : Window
         _queueSelection = -1;
         _recent.Add(source);
         RememberProgress();
-        OfferResume(source);
+        _resume.Offer(source);
         var subtitles = _subtitleStore.For(source);
         foreach (var file in subtitles) if (!_externalSubtitles.Contains(file, StringComparer.OrdinalIgnoreCase)) _externalSubtitles.Add(file);
         _engine.Open(source, subtitles, _audioStore.For(source));
@@ -683,12 +686,12 @@ public sealed partial class MainWindow : Window
         Seek.Value = ratio;
         MiniSeek.Value = ratio;
         MiniLineFill.Width = MiniWidth * Math.Clamp(double.IsFinite(ratio) ? ratio : 0, 0, 1);
-        ShowResumeWhenReady(t.Length);
+        _resume.ShowWhenReady(t.Length);
         EnsureStoryboard(t.Length);
         EnsureChapterMarks(t.Time, t.Length);
     }
 
-    private static string Format(long ms) => TimeSpan.FromMilliseconds(Math.Max(0, ms)).ToString(@"hh\:mm\:ss");
+    internal static string Format(long ms) => TimeSpan.FromMilliseconds(Math.Max(0, ms)).ToString(@"hh\:mm\:ss");
 
     private void PlayPause_Click(object sender, RoutedEventArgs e) => _engine.PlayPause();
     private void Previous_Click(object sender, RoutedEventArgs e) => PlayNeighbour(-1);
