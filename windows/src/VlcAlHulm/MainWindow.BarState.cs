@@ -149,9 +149,17 @@ public sealed partial class MainWindow
     /// <summary>The options in Customize Player: a labelled choice each, applied to the bars at once.</summary>
     private StackPanel BarOptionsRow(string profile, Action<string> pickProfile, Action<string, string> pick)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24, Margin = new Thickness(10, 4, 10, 0) };
+        // Two lines: the profile being edited, then that profile's options. In one line the last choice (Time)
+        // ran past the dialog's edge once the profiles came in.
+        var lines = new StackPanel { Spacing = 12, Margin = new Thickness(10, 4, 10, 0) };
+        StackPanel? row = null;
         foreach (var (key, name, choices) in BarOptions.Prepend((ProfileKey, "Profile", Profiles)))
         {
+            if (row is null || key == BarOptions[0].Key)
+            {
+                row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24 };
+                lines.Children.Add(row);
+            }
             var label = Ui.Text(Root, name, "FG.A2");
             label.VerticalAlignment = VerticalAlignment.Center;
             var choice = key == ProfileKey
@@ -162,7 +170,7 @@ public sealed partial class MainWindow
             if (key == BarModeKey) ToolTipService.SetToolTip(choice, Loc.T("Dynamic hides the items the playing file can't use; Fixed greys them out."));
             row.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { label, choice } });
         }
-        return row;
+        return lines;
     }
 
     private long _shownTime, _shownLength;
