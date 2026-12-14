@@ -112,7 +112,7 @@ public sealed partial class MainWindow
         }
     }
 
-    private static string FolderDetail(FolderSummary s)
+    internal static string FolderDetail(FolderSummary s)
     {
         if (s.Empty) return Loc.T("Empty");
         static string Count(int n, string one, string many) => string.Format(Loc.T(n == 1 ? one : many), n);

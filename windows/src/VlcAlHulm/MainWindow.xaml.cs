@@ -47,6 +47,17 @@ public sealed partial class MainWindow : Window
     private readonly RecentStore _recent = new();
     private readonly SettingsStore _settings;
     private readonly ResumePill _resume; // plan 5, C3: the Continue Watching pill
+
+    // Plan 1 note 17: picking files, with the app's own browser (Files/FileBrowser.cs) or Windows' dialog.
+    private FilePicking? _picking;
+    private FileBrowser? _browser;
+
+    private FilePicking Picking => _picking ??= new FilePicking(
+        () => WinRT.Interop.WindowNative.GetWindowHandle(this),
+        () => _settings.String("interface/choose-files-with") == "System dialog",
+        request => Browser.BrowseAsync(request));
+
+    private FileBrowser Browser => _browser ??= new FileBrowser(Root, ShowDialogAsync, request => Picking.SystemAsync(request), _folderSummaries);
     private readonly DispatcherQueueTimer _hideControlsTimer;
     private readonly DispatcherQueueTimer _singleClickTimer;
     private readonly Stack<string> _back = new();
@@ -389,38 +400,11 @@ public sealed partial class MainWindow : Window
         LibraryMoreButton.IsEnabled = _section is Section.Videos or Section.Music ? Directory.Exists(_folder) : OpenPlaylist is not null;
     }
 
-    /// <summary>The small play triangle between crumbs, like the design's separators.</summary>
-    private VIcon CrumbSeparator() => new()
-    {
-        Glyph = "crumb", // mirrors in right-to-left: points the way the crumbs read
-        Size = 10,
-        Foreground = Theme.Brush(Root, "FG.A3.Brush"),
-        VerticalAlignment = VerticalAlignment.Center,
-    };
+    private VIcon CrumbSeparator() => Crumbs.Separator(Root);
 
-    /// <summary>A crumb: goes to its folder (in the library, or by <paramref name="go"/>); the last one
-    /// (where you are) is bold and not a link.</summary>
-    private Button CrumbButton(string name, string path, bool last, double maxWidth = double.PositiveInfinity, Action<string>? go = null)
-    {
-        var crumb = new Button
-        {
-            Style = (Style)Application.Current.Resources["IconButton"],
-            Padding = new Thickness(2, 0, 2, 0),
-            Content = new TextBlock
-            {
-                Text = name,
-                FontSize = 16,
-                MaxWidth = maxWidth,
-                TextTrimming = TextTrimming.CharacterEllipsis,
-                FontFamily = AppFonts.Current,
-                FontWeight = last ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal,
-            },
-            IsHitTestVisible = !last && path.Length > 0,
-        };
-        if (last) crumb.Foreground = Theme.Brush(Root, "Text.Strong.Brush");
-        crumb.Click += (_, _) => { if (go is null) NavigateTo(path); else go(path); };
-        return crumb;
-    }
+    /// <summary>A crumb of the library's header: goes to its folder (in the library, or by <paramref name="go"/>).</summary>
+    private Button CrumbButton(string name, string path, bool last, double maxWidth = double.PositiveInfinity, Action<string>? go = null) =>
+        Crumbs.Button(Root, name, path, last, maxWidth, go ?? (p => NavigateTo(p)));
 
     /// <summary>The rows as shown (filtered and sorted): the play queue follows this order.</summary>
     private IEnumerable<MediaEntry> Shown => MediaGrid.ItemsSource as IEnumerable<MediaEntry> ?? _entries;

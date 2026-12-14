@@ -408,7 +408,7 @@ public sealed partial class MainWindow
         SetMode(Mode.Library);
     }
 
-    private static string FormatSize(long bytes) => bytes switch
+    internal static string FormatSize(long bytes) => bytes switch
     {
         >= 1L << 30 => $"{bytes / (double)(1L << 30):0.##} GB",
         >= 1L << 20 => $"{bytes / (double)(1L << 20):0.#} MB",

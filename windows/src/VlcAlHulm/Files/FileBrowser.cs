@@ -2,10 +2,11 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using VlcAlHulm.Controls;
-using VlcAlHulm.Files;
+using VlcAlHulm.Library;
 using VlcAlHulm.Settings;
+using MediaLibrary = VlcAlHulm.Library.Library;
 
-namespace VlcAlHulm;
+namespace VlcAlHulm.Files;
 
 /// <summary>
 /// Plan 1 note 17: the app's own file browser, on the dialog frame. Places on the left (Videos, Music,
@@ -14,19 +15,19 @@ namespace VlcAlHulm;
 /// pick's own type or every file, and "System dialog" hands this one pick to Windows. One file is
 /// chosen with a click (a double-click opens it at once), several by clicking each; a folder pick
 /// takes the folder shown; a save takes a name, and says so when it would replace a file.
+/// Plan 5, C3: its own class, given only what it uses.
 /// </summary>
-public sealed partial class MainWindow
+/// <param name="root">Gives the theme's brushes and hosts the dialog.</param>
+/// <param name="showDialog">Shows a dialog frame; true when its main button was chosen.</param>
+/// <param name="systemDialog">Windows' own dialog, for "System dialog".</param>
+/// <param name="summaries">The folder summaries the library's tiles share (note 21), by folder and modified time.</param>
+internal sealed class FileBrowser(FrameworkElement root, Func<DialogFrame, Task<bool>> showDialog,
+    Func<PickRequest, Task<IReadOnlyList<string>>> systemDialog, Dictionary<string, (DateTime Written, FolderSummary? Summary)> summaries)
 {
     private const int BrowserRowLimit = 3000; // a folder with more shows the first ones and says so
-    private FilePicking? _picking;
     private readonly Dictionary<PickStart, string> _lastBrowsed = [];
 
-    private FilePicking Picking => _picking ??= new FilePicking(
-        () => WinRT.Interop.WindowNative.GetWindowHandle(this),
-        () => _settings.String("interface/choose-files-with") == "System dialog",
-        BrowseAsync);
-
-    private async Task<IReadOnlyList<string>> BrowseAsync(PickRequest request)
+    public async Task<IReadOnlyList<string>> BrowseAsync(PickRequest request)
     {
         var folder = FilePicking.StartFolder(request.StartIn is null && _lastBrowsed.TryGetValue(request.Start, out var last)
             ? request with { StartIn = last } : request);
@@ -39,9 +40,9 @@ public sealed partial class MainWindow
         var crumbs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
         var rows = new StackPanel { Spacing = 2 };
         var list = new ScrollViewer { Content = rows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-        var name = Ui.Field(Root, request.SuggestedName, Loc.T("File name"));
+        var name = Ui.Field(root, request.SuggestedName, Loc.T("File name"));
         AutomationProperties.SetName(name, "File name");
-        var warning = Ui.Text(Root, "", "Accent.Main", 13);
+        var warning = Ui.Text(root, "", "Accent.Main", 13);
         warning.TextWrapping = TextWrapping.Wrap;
         warning.TextTrimming = TextTrimming.None;
 
@@ -73,9 +74,9 @@ public sealed partial class MainWindow
 
         // Toolbar: the type filter (this pick's own type, or every file) and Windows' dialog.
         var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(10, 0, 0, 0) };
-        var dialog = new DialogFrame(Root, request.Title, body, PrimaryLabel(request), 880, toolbar);
-        dialog.Height = Math.Min(640, Math.Max(380, Root.ActualHeight - 96));
-        dialog.MaxWidth = Math.Max(480, Root.ActualWidth - 48);
+        var dialog = new DialogFrame(root, request.Title, body, PrimaryLabel(request), 880, toolbar);
+        dialog.Height = Math.Min(640, Math.Max(380, root.ActualHeight - 96));
+        dialog.MaxWidth = Math.Max(480, root.ActualWidth - 48);
 
         void Refresh()
         {
@@ -121,9 +122,9 @@ public sealed partial class MainWindow
             for (var dir = new DirectoryInfo(folder); dir is not null; dir = dir.Parent) parts.Insert(0, (dir.Parent is null ? dir.FullName.TrimEnd('\\') : dir.Name, dir.FullName));
             for (var i = 0; i < parts.Count; i++)
             {
-                if (i > 0) crumbs.Children.Add(CrumbSeparator());
+                if (i > 0) crumbs.Children.Add(Crumbs.Separator(root));
                 var (crumbName, crumbPath) = parts[i];
-                var crumb = CrumbButton(crumbName, crumbPath, last: i == parts.Count - 1, maxWidth: 220, go: Go);
+                var crumb = Crumbs.Button(root, crumbName, crumbPath, last: i == parts.Count - 1, maxWidth: 220, go: Go);
                 crumbs.Children.Add(crumb);
             }
         }
@@ -143,12 +144,12 @@ public sealed partial class MainWindow
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
             {
-                rows.Children.Add(Ui.Text(Root, Loc.T("This folder can't be opened."), "FG.A3"));
+                rows.Children.Add(Ui.Text(root, Loc.T("This folder can't be opened."), "FG.A3"));
                 return;
             }
-            if (entries.Count == 0) rows.Children.Add(Ui.Text(Root, Loc.T(folders ? "No folders here." : "Nothing here."), "FG.A3"));
+            if (entries.Count == 0) rows.Children.Add(Ui.Text(root, Loc.T(folders ? "No folders here." : "Nothing here."), "FG.A3"));
             foreach (var entry in entries.Take(BrowserRowLimit)) rows.Children.Add(BrowserRow(entry));
-            if (entries.Count > BrowserRowLimit) rows.Children.Add(Ui.Text(Root, string.Format(Loc.T("Only the first {0} are shown."), BrowserRowLimit), "FG.A3"));
+            if (entries.Count > BrowserRowLimit) rows.Children.Add(Ui.Text(root, string.Format(Loc.T("Only the first {0} are shown."), BrowserRowLimit), "FG.A3"));
         }
 
         Button BrowserRow(FileSystemInfo entry)
@@ -156,8 +157,8 @@ public sealed partial class MainWindow
             var isFolder = entry is DirectoryInfo;
             var chosen = selected.Contains(entry.FullName, StringComparer.OrdinalIgnoreCase);
             var icon = new VIcon { Glyph = isFolder ? "folder" : Glyphs.ForEntry(false, entry.FullName), Size = 20 };
-            var label = Ui.Text(Root, entry.Name, chosen ? "Text.Strong" : "FG.A1");
-            var detail = Ui.Text(Root, isFolder ? "" : FormatSize(((FileInfo)entry).Length), "FG.A3", 12);
+            var label = Ui.Text(root, entry.Name, chosen ? "Text.Strong" : "FG.A1");
+            var detail = Ui.Text(root, isFolder ? "" : MainWindow.FormatSize(((FileInfo)entry).Length), "FG.A3", 12);
             var line = new Grid { ColumnSpacing = 10 };
             line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             line.ColumnDefinitions.Add(new ColumnDefinition());
@@ -171,7 +172,7 @@ public sealed partial class MainWindow
             var row = new Button
             {
                 Style = Ui.S("NavButton"), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                Content = line, Background = chosen ? Ui.B(Root, "BG.AccentBright") : null,
+                Content = line, Background = chosen ? Ui.B(root, "BG.AccentBright") : null,
             };
             AutomationProperties.SetName(row, entry.Name);
             AutomationProperties.SetItemStatus(row, chosen ? "Selected" : "");
@@ -197,8 +198,8 @@ public sealed partial class MainWindow
         // Places: the user's folders, then the drives that are ready.
         IEnumerable<(string Label, string Glyph, string Path)> Places()
         {
-            yield return ("Videos", "videos", Library.Library.Root(Library.MediaKind.Video));
-            yield return ("Music", "music", Library.Library.Root(Library.MediaKind.Music));
+            yield return ("Videos", "videos", MediaLibrary.Root(MediaKind.Video));
+            yield return ("Music", "music", MediaLibrary.Root(MediaKind.Music));
             yield return ("Downloads", "arrow.down", DownloadsFolder());
             yield return ("Desktop", "tv", Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
             yield return ("Documents", "file", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
@@ -218,7 +219,7 @@ public sealed partial class MainWindow
         foreach (var (label, glyph, path) in Places())
         {
             if (!Directory.Exists(path)) continue;
-            var text = Ui.Text(Root, Loc.T(label), "FG.A2");
+            var text = Ui.Text(root, Loc.T(label), "FG.A2");
             var place = new Button
             {
                 Style = Ui.S("NavButton"), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
@@ -239,8 +240,8 @@ public sealed partial class MainWindow
                 void Paint()
                 {
                     var on = filter == choice;
-                    chip.Background = on ? Ui.B(Root, "BG.AccentBright") : Ui.B(Root, "BG.A3");
-                    chip.Content = Ui.Text(Root, Loc.T(choice.Label), on ? "Accent.Main" : "FG.A2", 13);
+                    chip.Background = on ? Ui.B(root, "BG.AccentBright") : Ui.B(root, "BG.A3");
+                    chip.Content = Ui.Text(root, Loc.T(choice.Label), on ? "Accent.Main" : "FG.A2", 13);
                     AutomationProperties.SetItemStatus(chip, on ? "Selected" : "");
                 }
                 AutomationProperties.SetName(chip, $"Show: {choice.Label}");
@@ -255,8 +256,8 @@ public sealed partial class MainWindow
                 toolbar.Children.Add(chip);
             }
         }
-        var system = new Button { Style = Ui.S("IconButton"), Padding = new Thickness(10, 4, 10, 4), CornerRadius = new CornerRadius(6), Background = Ui.B(Root, "BG.A3") };
-        system.Content = Ui.Text(Root, Loc.T("System dialog"), "FG.A2", 13);
+        var system = new Button { Style = Ui.S("IconButton"), Padding = new Thickness(10, 4, 10, 4), CornerRadius = new CornerRadius(6), Background = Ui.B(root, "BG.A3") };
+        system.Content = Ui.Text(root, Loc.T("System dialog"), "FG.A2", 13);
         AutomationProperties.SetName(system, "System dialog");
         ToolTipService.SetToolTip(system, Loc.T("Pick with Windows' own dialog this time: for network places and OneDrive files"));
         system.Click += (_, _) => { systemAsked = true; dialog.Close(false); };
@@ -264,8 +265,8 @@ public sealed partial class MainWindow
 
         name.TextChanged += (_, _) => Validate();
         Refresh();
-        var ok = await ShowDialogAsync(dialog);
-        if (systemAsked) return await Picking.SystemAsync(request);
+        var ok = await showDialog(dialog);
+        if (systemAsked) return await systemDialog(request);
         if (!ok) return [];
         _lastBrowsed[request.Start] = folder;
         return request.Mode switch
@@ -301,13 +302,13 @@ public sealed partial class MainWindow
         DateTime written;
         try { written = Directory.GetLastWriteTimeUtc(path); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; }
-        if (!_folderSummaries.TryGetValue(path, out var known) || known.Written != written)
+        if (!summaries.TryGetValue(path, out var known) || known.Written != written)
         {
-            known = (written, await Task.Run(() => Library.Library.Summarize(path)));
-            _folderSummaries[path] = known;
+            known = (written, await Task.Run(() => MediaLibrary.Summarize(path)));
+            summaries[path] = known;
         }
         if (known.Summary is not { } summary) return;
-        detail.Text = FolderDetail(summary);
+        detail.Text = MainWindow.FolderDetail(summary);
         if (summary.Empty && row.Content is UIElement content) content.Opacity = 0.5;
     }
 }
