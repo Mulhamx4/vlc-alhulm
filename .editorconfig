@@ -38,6 +38,9 @@ dotnet_style_qualification_for_event = false:warning
 dotnet_style_predefined_type_for_locals_parameters_members = true:warning
 dotnet_style_readonly_field = true:warning
 csharp_prefer_braces = when_multiline:silent
+# Collection expressions given to an IReadOnlyList / IEnumerable: CsWinRT warns that trimming or AOT can't tell
+# their concrete type. The app is published neither trimmed nor AOT; turn this back on if it ever is.
+dotnet_diagnostic.CsWinRT1032.severity = none
 
 # Generated files are not formatted.
 [**/Generated/**.cs]
