@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using VlcAlHulm.Controls;
+using VlcAlHulm.Player;
 using Windows.Foundation;
 using Windows.Graphics;
 
@@ -28,7 +29,7 @@ public sealed partial class MainWindow
 
     private bool _miniWindow;
     private RectInt32 _beforeMiniWindow;
-    private readonly SpringMotion _windowMotion = new();
+    private readonly Spring _windowMotion = new();
     private readonly Stopwatch _windowFrameClock = new();
     private bool _windowAnimating;
     private Point _windowGrab;
@@ -81,7 +82,7 @@ public sealed partial class MainWindow
             ? Clamp(place, size, area)
             : WindowCorner(MiniWindowCorner, size, area);
         AppWindow.MoveAndResize(new RectInt32((int)at.X, (int)at.Y, size.Width, size.Height));
-        _windowMotion.Position = _windowMotion.Target = at;
+        _windowMotion.Position = _windowMotion.Target = V(at);
         _windowMotion.Velocity = default;
         HookSizing(true);
     }
@@ -184,13 +185,10 @@ public sealed partial class MainWindow
         StopWindowMotion();
         var cursor = Cursor();
         _miniDragging = true;
-        _miniMoved = false;
-        _miniPressAt = cursor;
         _windowGrab = new Point(cursor.X - AppWindow.Position.X, cursor.Y - AppWindow.Position.Y);
-        _windowMotion.Position = new Point(AppWindow.Position.X, AppWindow.Position.Y);
-        _miniTrail.Clear();
+        _windowMotion.Position = new Vec(AppWindow.Position.X, AppWindow.Position.Y);
+        _miniThrow.Begin(V(cursor));
         _miniClock.Restart();
-        _miniTrail.Add((0, cursor));
         MiniOverlay.CapturePointer(e.Pointer);
         e.Handled = true;
     }
@@ -198,15 +196,11 @@ public sealed partial class MainWindow
     private void WindowMoved()
     {
         var cursor = Cursor();
-        if (!_miniMoved && Math.Abs(cursor.X - _miniPressAt.X) + Math.Abs(cursor.Y - _miniPressAt.Y) < 5 * WindowScale) return;
-        _miniMoved = true;
-        var now = _miniClock.Elapsed.TotalSeconds;
-        _miniTrail.Add((now, cursor));
-        _miniTrail.RemoveAll(s => now - s.Time > 0.1);
+        if (!_miniThrow.Move(V(cursor), _miniClock.Elapsed.TotalSeconds, threshold: 5 * WindowScale)) return;
         var raw = new Point(cursor.X - _windowGrab.X, cursor.Y - _windowGrab.Y);
         var area = DisplayArea.GetFromPoint(new PointInt32((int)cursor.X, (int)cursor.Y), DisplayAreaFallback.Nearest).WorkArea;
-        _windowMotion.Position = WindowRubberBand(raw, Room(AppWindow.Size, area), area);
-        MoveWindowTo(_windowMotion.Position);
+        _windowMotion.Position = V(WindowRubberBand(raw, Room(AppWindow.Size, area), area));
+        MoveWindowTo(P(_windowMotion.Position));
     }
 
     /// <summary>Let go: to the corner the throw was heading for, or (Free) where it is, kept on the screen.</summary>
@@ -214,24 +208,22 @@ public sealed partial class MainWindow
     {
         if (!_miniDragging) return;
         _miniDragging = false;
-        if (!_miniMoved) return;
-        var velocity = TrailVelocity();
+        if (!_miniThrow.Moved) return;
+        var velocity = _miniThrow.Velocity(_miniClock.Elapsed.TotalSeconds);
         var size = AppWindow.Size;
-        const double Projection = 0.18;
-        var landing = new Point(_windowMotion.Position.X + velocity.X * Projection, _windowMotion.Position.Y + velocity.Y * Projection);
+        var landing = Fling.Landing(_windowMotion.Position, velocity);
         var centre = new PointInt32((int)(landing.X + size.Width / 2.0), (int)(landing.Y + size.Height / 2.0));
         var display = DisplayArea.GetFromPoint(centre, DisplayAreaFallback.Nearest);
         if (MiniWindowFree)
         {
-            _windowMotion.Target = Clamp(_windowMotion.Position, size, display.WorkArea);
+            _windowMotion.Target = V(Clamp(P(_windowMotion.Position), size, display.WorkArea));
             _windowMotion.Velocity = default; // it stays where it was let go
         }
         else
         {
-            var corner = new[] { "top-left", "top-right", "bottom-left", "bottom-right" }
-                .MinBy(c => { var p = WindowCorner(c, size, display.WorkArea); return Math.Pow(p.X - landing.X, 2) + Math.Pow(p.Y - landing.Y, 2); })!;
+            var corner = Fling.NearestCorner(landing, c => V(WindowCorner(c, size, display.WorkArea)));
             _settings.Set(MiniWindowCornerSetting, corner);
-            _windowMotion.Target = WindowCorner(corner, size, display.WorkArea);
+            _windowMotion.Target = V(WindowCorner(corner, size, display.WorkArea));
             _windowMotion.Velocity = velocity;
         }
         _settings.Set(MiniWindowDisplaySetting, $"{display.OuterBounds.X},{display.OuterBounds.Y}");
@@ -239,28 +231,8 @@ public sealed partial class MainWindow
         if (!_miniPointerOver) ShowMiniControls(false);
     }
 
-    private Point TrailVelocity()
-    {
-        if (_miniTrail.Count < 2 || _miniClock.Elapsed.TotalSeconds - _miniTrail[^1].Time >= 0.08) return default;
-        var (t0, p0) = _miniTrail[0];
-        var (t1, p1) = _miniTrail[^1];
-        var span = Math.Max(t1 - t0, 0.008);
-        return new Point((p1.X - p0.X) / span, (p1.Y - p0.Y) / span);
-    }
-
-    private static Point WindowRubberBand(Point p, (double MinX, double MinY, double MaxX, double MaxY) room, RectInt32 area)
-    {
-        return new Point(Band(p.X, room.MinX, room.MaxX, area.Width), Band(p.Y, room.MinY, room.MaxY, area.Height));
-
-        static double Band(double v, double min, double max, double dimension)
-        {
-            if (v < min) return min - Stretch(min - v, dimension);
-            if (v > max) return max + Stretch(v - max, dimension);
-            return v;
-        }
-
-        static double Stretch(double past, double dimension) => (1 - 1 / (past * 0.55 / Math.Max(dimension, 1) + 1)) * dimension;
-    }
+    private static Point WindowRubberBand(Point p, (double MinX, double MinY, double MaxX, double MaxY) room, RectInt32 area) =>
+        new(RubberBand.Band(p.X, room.MinX, room.MaxX, area.Width), RubberBand.Band(p.Y, room.MinY, room.MaxY, area.Height));
 
     private void MoveWindowTo(Point at) => AppWindow.Move(new PointInt32((int)Math.Round(at.X), (int)Math.Round(at.Y)));
 
@@ -284,7 +256,7 @@ public sealed partial class MainWindow
         var dt = _windowFrameClock.Elapsed.TotalSeconds;
         _windowFrameClock.Restart();
         var settled = _windowMotion.Step(Math.Min(dt, 0.05));
-        MoveWindowTo(_windowMotion.Position);
+        MoveWindowTo(P(_windowMotion.Position));
         if (!settled) return;
         StopWindowMotion();
         if (MiniWindowFree) _settings.Set(MiniWindowPlaceSetting, $"{(int)_windowMotion.Position.X},{(int)_windowMotion.Position.Y}");
@@ -365,11 +337,11 @@ public sealed partial class MainWindow
                 if (!_miniWindow) return;
                 _settings.Set(MiniWindowWidthSetting, AppWindow.Size.Width - _insets.Left - _insets.Right);
                 var display = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest);
-                _windowMotion.Position = new Point(AppWindow.Position.X, AppWindow.Position.Y);
+                _windowMotion.Position = new Vec(AppWindow.Position.X, AppWindow.Position.Y);
                 _windowMotion.Velocity = default;
-                _windowMotion.Target = MiniWindowFree
-                    ? Clamp(_windowMotion.Position, AppWindow.Size, display.WorkArea)
-                    : WindowCorner(MiniWindowCorner, AppWindow.Size, display.WorkArea);
+                _windowMotion.Target = V(MiniWindowFree
+                    ? Clamp(P(_windowMotion.Position), AppWindow.Size, display.WorkArea)
+                    : WindowCorner(MiniWindowCorner, AppWindow.Size, display.WorkArea));
                 StartWindowMotion();
             });
         }

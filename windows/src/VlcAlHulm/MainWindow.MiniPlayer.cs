@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using VlcAlHulm.Controls;
+using VlcAlHulm.Player;
 using Windows.Foundation;
 
 namespace VlcAlHulm;
@@ -20,12 +21,17 @@ public sealed partial class MainWindow
     private const string MiniCornerSetting = "state/mini-player-corner"; // "top-left", "bottom-right", … (physical corners)
 
     private bool _miniClosed; // × stopped playback: no mini player until something else plays
-    private readonly SpringMotion _miniMotion = new();
+    // The motion itself (the throw, the rubber band, the spring) is Core's Player/Motion.cs, shared with the
+    // floating mini window (MiniWindow.cs) and covered by MotionTests.
+    private readonly Spring _miniMotion = new();
+    private readonly DragThrow _miniThrow = new();
     private readonly Stopwatch _miniClock = new();
     private readonly Stopwatch _miniFrameClock = new();
-    private bool _miniAnimating, _miniDragging, _miniMoved, _miniPointerOver;
-    private Point _miniGrab, _miniPressAt;
-    private readonly List<(double Time, Point At)> _miniTrail = [];
+    private bool _miniAnimating, _miniDragging, _miniPointerOver;
+    private Point _miniGrab;
+
+    private static Vec V(Point p) => new(p.X, p.Y);
+    private static Point P(Vec v) => new(v.X, v.Y);
 
     private void SetUpMiniPlayer()
     {
@@ -88,9 +94,9 @@ public sealed partial class MainWindow
     private void PlaceMiniAtCorner()
     {
         StopMiniMotion();
-        _miniMotion.Position = _miniMotion.Target = CornerPoint(MiniCorner);
+        _miniMotion.Position = _miniMotion.Target = V(CornerPoint(MiniCorner));
         _miniMotion.Velocity = default;
-        PlaceMini(_miniMotion.Position);
+        PlaceMini(P(_miniMotion.Position));
     }
 
     /// <summary>The card, the video and its controls, with their top-left corner at <paramref name="at"/> (physical).</summary>
@@ -116,12 +122,9 @@ public sealed partial class MainWindow
         StopMiniMotion(); // caught while moving: it stays where it is
         var at = e.GetCurrentPoint(OsdLayer).Position;
         _miniDragging = true;
-        _miniMoved = false;
-        _miniPressAt = at;
         _miniGrab = new Point(at.X - _miniMotion.Position.X, at.Y - _miniMotion.Position.Y);
-        _miniTrail.Clear();
+        _miniThrow.Begin(V(at));
         _miniClock.Restart();
-        _miniTrail.Add((0, at));
         MiniOverlay.CapturePointer(e.Pointer);
         e.Handled = true;
     }
@@ -131,13 +134,9 @@ public sealed partial class MainWindow
         if (!_miniDragging) return;
         if (_miniWindow) { WindowMoved(); return; }
         var at = e.GetCurrentPoint(OsdLayer).Position;
-        if (!_miniMoved && Math.Abs(at.X - _miniPressAt.X) + Math.Abs(at.Y - _miniPressAt.Y) < 5) return;
-        _miniMoved = true;
-        var now = _miniClock.Elapsed.TotalSeconds;
-        _miniTrail.Add((now, at));
-        _miniTrail.RemoveAll(s => now - s.Time > 0.1); // the last 100 ms give the throw's speed
-        _miniMotion.Position = RubberBand(new Point(at.X - _miniGrab.X, at.Y - _miniGrab.Y));
-        PlaceMini(_miniMotion.Position);
+        if (!_miniThrow.Move(V(at), _miniClock.Elapsed.TotalSeconds, threshold: 5)) return;
+        _miniMotion.Position = V(KeepInArea(new Point(at.X - _miniGrab.X, at.Y - _miniGrab.Y)));
+        PlaceMini(P(_miniMotion.Position));
     }
 
     private void MiniOverlay_PointerReleased(object sender, PointerRoutedEventArgs e)
@@ -149,7 +148,7 @@ public sealed partial class MainWindow
             MiniOverlay.ReleasePointerCapture(e.Pointer);
             return;
         }
-        if (!_miniMoved)
+        if (!_miniThrow.Moved)
         {
             _miniDragging = false;
             MiniOverlay.ReleasePointerCapture(e.Pointer);
@@ -165,40 +164,20 @@ public sealed partial class MainWindow
     {
         if (!_miniDragging) return;
         _miniDragging = false;
-        var velocity = default(Point);
-        if (_miniTrail.Count >= 2 && _miniClock.Elapsed.TotalSeconds - _miniTrail[^1].Time < 0.08)
-        {
-            var (t0, p0) = _miniTrail[0];
-            var (t1, p1) = _miniTrail[^1];
-            var span = Math.Max(t1 - t0, 0.008);
-            velocity = new Point((p1.X - p0.X) / span, (p1.Y - p0.Y) / span);
-        }
-        // Where it would stop if it slid on at that speed, as Apple's picture in picture projects a throw.
-        const double Projection = 0.18;
-        var landing = new Point(_miniMotion.Position.X + velocity.X * Projection, _miniMotion.Position.Y + velocity.Y * Projection);
-        var corner = new[] { "top-left", "top-right", "bottom-left", "bottom-right" }
-            .MinBy(c => { var p = CornerPoint(c); return Math.Pow(p.X - landing.X, 2) + Math.Pow(p.Y - landing.Y, 2); })!;
+        var velocity = _miniThrow.Velocity(_miniClock.Elapsed.TotalSeconds);
+        var corner = Fling.NearestCorner(Fling.Landing(_miniMotion.Position, velocity), c => V(CornerPoint(c)));
         _settings.Set(MiniCornerSetting, corner);
-        _miniMotion.Target = CornerPoint(corner);
+        _miniMotion.Target = V(CornerPoint(corner));
         _miniMotion.Velocity = velocity;
         StartMiniMotion();
         if (!_miniPointerOver) ShowMiniControls(false);
     }
 
-    /// <summary>Past the edges it follows less and less (iOS's rubber band: 0.55 of the distance, easing off).</summary>
-    private Point RubberBand(Point p)
+    /// <summary>Past the edges of the page it follows less and less (the rubber band).</summary>
+    private Point KeepInArea(Point p)
     {
         var area = MiniArea;
-        return new Point(Band(p.X, area.Width - MiniWidth, area.Width), Band(p.Y, area.Height - MiniHeight, area.Height));
-
-        static double Band(double v, double max, double dimension)
-        {
-            if (v < 0) return -Stretch(-v, dimension);
-            if (v > max) return max + Stretch(v - max, dimension);
-            return v;
-        }
-
-        static double Stretch(double past, double dimension) => (1 - 1 / (past * 0.55 / Math.Max(dimension, 1) + 1)) * dimension;
+        return new Point(RubberBand.Band(p.X, 0, area.Width - MiniWidth, area.Width), RubberBand.Band(p.Y, 0, area.Height - MiniHeight, area.Height));
     }
 
     private void StartMiniMotion()
@@ -221,39 +200,7 @@ public sealed partial class MainWindow
         var dt = _miniFrameClock.Elapsed.TotalSeconds;
         _miniFrameClock.Restart();
         var settled = _miniMotion.Step(Math.Min(dt, 0.05));
-        PlaceMini(_miniMotion.Position);
+        PlaceMini(P(_miniMotion.Position));
         if (settled) StopMiniMotion();
-    }
-
-    /// <summary>
-    /// A damped spring in two dimensions, stepped each frame. Plan 4 (U4): settles softly without a big bounce,
-    /// starts at the throw's speed, and can be caught at any moment (Position is always where it is drawn).
-    /// </summary>
-    private sealed class SpringMotion
-    {
-        private const double Stiffness = 280;     // per second squared
-        private const double DampingRatio = 0.86; // under 1: a small settle, no wobble
-
-        public Point Position;
-        public Point Target;
-        public Point Velocity;
-
-        /// <summary>Moves on by <paramref name="dt"/> seconds; true once it has come to rest on the target.</summary>
-        public bool Step(double dt)
-        {
-            var damping = 2 * DampingRatio * Math.Sqrt(Stiffness);
-            for (var left = dt; left > 1e-9; left -= 1.0 / 240)
-            {
-                var h = Math.Min(left, 1.0 / 240);
-                var ax = -Stiffness * (Position.X - Target.X) - damping * Velocity.X;
-                var ay = -Stiffness * (Position.Y - Target.Y) - damping * Velocity.Y;
-                Velocity = new Point(Velocity.X + ax * h, Velocity.Y + ay * h);
-                Position = new Point(Position.X + Velocity.X * h, Position.Y + Velocity.Y * h);
-            }
-            var rest = Math.Abs(Position.X - Target.X) < 0.5 && Math.Abs(Position.Y - Target.Y) < 0.5
-                && Math.Abs(Velocity.X) < 8 && Math.Abs(Velocity.Y) < 8;
-            if (rest) { Position = Target; Velocity = default; }
-            return rest;
-        }
     }
 }
