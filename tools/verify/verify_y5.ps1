@@ -1,5 +1,5 @@
 ﻿#Requires -Version 7.4
-# Note 3: a storyboard per file; hovering the seek bar shows the picture and time; reopening reads it again.
+# Plan 1 Y5: the Up next card near the end — autoplay after the countdown, Cancel, Play now, and autoplay off.
 param([string]$Exe = (Join-Path $PSScriptRoot '..\..\windows\src\VlcAlHulm\bin\x64\Debug\net10.0-windows10.0.19041.0\VlcAlHulm.exe'),
       [string]$Out = $PSScriptRoot)
 $ErrorActionPreference = 'Stop'
