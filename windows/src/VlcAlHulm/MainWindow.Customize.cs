@@ -4,10 +4,12 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Shapes;
 using VlcAlHulm.Controls;
 using VlcAlHulm.Engine;
+using VlcAlHulm.Motion;
 using VlcAlHulm.Player;
 using VlcAlHulm.Settings;
 using Windows.Storage;
@@ -656,10 +658,10 @@ public sealed partial class MainWindow
             Content = new StackPanel { Spacing = 18, Children = { box, label } },
         };
         AutomationProperties.SetName(tile, item.Label);
-        MakeDraggable(tile, new DragSource(item.Id, -1, 0));
+        Drag.MakeDraggable(tile, new DragSource(item.Id, -1, 0));
         tile.Click += (_, _) =>
         {
-            if (SwallowClick()) return;
+            if (Drag.SwallowClick()) return;
             MenuSheet.ShowAt(Root, tile,
                 BarLayout.StripNames.Select((name, strip) => new MenuEntry($"Add to {name}", "add",
                     Invoke: () => Edit(bars => bars.Insert(item.Id, strip, bars[strip].Count)))).ToList(), 265);
@@ -691,10 +693,10 @@ public sealed partial class MainWindow
             Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
         };
         AutomationProperties.SetName(handle, $"{Item(id).Label}, {BarLayout.StripNames[strip]} {index + 1}");
-        MakeDraggable(handle, new DragSource(id, strip, index));
+        Drag.MakeDraggable(handle, new DragSource(id, strip, index));
         handle.Click += (_, _) =>
         {
-            if (!SwallowClick()) MenuSheet.ShowAt(Root, handle, SlotMenu(strip, index), 265);
+            if (!Drag.SwallowClick()) MenuSheet.ShowAt(Root, handle, SlotMenu(strip, index), 265);
         };
         slot.Children.Add(handle);
         _barSlots.Add((slot, strip));
@@ -725,6 +727,33 @@ public sealed partial class MainWindow
         Stroke = Ui.B(Root, "FG.A3"), StrokeThickness = 1, StrokeDashArray = [3, 3],
         RadiusX = 4, RadiusY = 4, Margin = new Thickness(margin), IsHitTestVisible = false,
     };
+
+    // Plan 1 note 14: dragging items (Player/BarDrag.cs).
+    private BarDrag? _drag;
+    private BarDrag Drag => _drag ??= new BarDrag(Root, () => _editBars is not null, () => _palette,
+        [TitleStrip, TopStrip, ControlsBar], _barSlots, id => (Item(id).Label, Item(id).Glyph), Dropped);
+
+    /// <summary>A drag ended: on a bar the item goes there; a bar item dropped anywhere else is removed.</summary>
+    private void Dropped(DragSource source, (int Strip, int Index)? target)
+    {
+        if (target is not { } t)
+        {
+            if (source.Strip >= 0) Edit(b => b.RemoveAt(source.Strip, source.Index));
+            return;
+        }
+        if (source.Strip < 0) Edit(b => b.Insert(source.Id, t.Strip, t.Index));
+        else Edit(b => b.Move(source.Strip, source.Index, t.Strip, t.Index));
+        Settle(source.Id);
+    }
+
+    /// <summary>The dropped item fades in where it landed rather than jumping there.</summary>
+    private void Settle(string id)
+    {
+        if (!_holders.TryGetValue(BarElement(id), out var slot)) return;
+        var board = new Storyboard();
+        MotionTokens.Add(board, slot, "Opacity", 0, 1, MotionTokens.Normal, entering: true);
+        board.Begin();
+    }
 
     private void Edit(Action<BarLayout> change)
     {
