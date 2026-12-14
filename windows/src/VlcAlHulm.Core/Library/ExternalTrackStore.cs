@@ -12,9 +12,10 @@ public sealed class ExternalTrackStore
     private readonly string _file;
     private readonly Dictionary<string, List<string>> _items;
 
-    public ExternalTrackStore(string fileName)
+    /// <param name="folder">The app's data folder unless a test gives its own.</param>
+    public ExternalTrackStore(string fileName, string? folder = null)
     {
-        _file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VlcAlHulm", fileName);
+        _file = Path.Combine(folder ?? AppData.Folder, fileName);
         try
         {
             var saved = File.Exists(_file) ? JsonSerializer.Deserialize<Dictionary<string, List<string>>>(File.ReadAllText(_file)) : null;

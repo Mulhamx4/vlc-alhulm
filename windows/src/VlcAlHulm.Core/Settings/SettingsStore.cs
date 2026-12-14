@@ -67,19 +67,23 @@ public sealed class SettingsStore
     private readonly Dictionary<string, JsonElement> _values;
     private readonly Dictionary<string, SettingRow> _rows = new(StringComparer.Ordinal);
 
-    public static string Folder { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VlcAlHulm");
+    /// <summary>The app's data folder, which also holds storyboards, extensions and logs.</summary>
+    public static string Folder => AppData.Folder;
 
-    private static string FilePath => Path.Combine(Folder, "settings.json");
+    private readonly string _folder;
+    private string FilePath => Path.Combine(_folder, "settings.json");
 
     public SettingsModel Model { get; }
 
     /// <summary>Raised with the id of the setting that changed, or "*" after a reset.</summary>
     public event EventHandler<string>? Changed;
 
-    public SettingsStore()
+    /// <param name="folder">Where settings.json is kept; the app's data folder unless a test gives its own.</param>
+    /// <param name="modelPath">The settings model; Assets\settings.json next to the app unless given.</param>
+    public SettingsStore(string? folder = null, string? modelPath = null)
     {
-        var modelPath = Path.Combine(AppContext.BaseDirectory, "Assets", "settings.json");
+        _folder = folder ?? AppData.Folder;
+        modelPath ??= Path.Combine(AppContext.BaseDirectory, "Assets", "settings.json");
         Model = File.Exists(modelPath)
             ? JsonSerializer.Deserialize<SettingsModel>(File.ReadAllText(modelPath), ModelOptions) ?? new()
             : new();
@@ -136,7 +140,7 @@ public sealed class SettingsStore
 
     private void Save()
     {
-        Directory.CreateDirectory(Folder);
+        Directory.CreateDirectory(_folder);
         File.WriteAllText(FilePath, JsonSerializer.Serialize(_values, SaveOptions));
     }
 }

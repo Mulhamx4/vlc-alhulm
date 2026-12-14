@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Plan 5, C7: the app's logic with no WinUI in it (the library's stores, settings, bar layouts, the log),
+    so tests run on any machine and the macOS app can share it. windows/tests/VlcAlHulm.Tests tests it.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>VlcAlHulm</RootNamespace>
+    <AssemblyName>VlcAlHulm.Core</AssemblyName>
+    <Nullable>enable</Nullable>
+    <WarningsAsErrors>$(WarningsAsErrors);nullable</WarningsAsErrors>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="VlcAlHulm.Tests" />
+  </ItemGroup>
+
+</Project>

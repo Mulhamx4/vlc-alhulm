@@ -19,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "windows" / "src" / "VlcAlHulm"
+CORE = ROOT / "windows" / "src" / "VlcAlHulm.Core"  # the logic without WinUI (bar names, the default playlist name …)
 STRINGS = APP / "Assets" / "strings.ar.json"
 SETTINGS = APP / "Assets" / "settings.json"
 
@@ -68,7 +69,8 @@ def unescape(text: str) -> str:
 
 def sources():
     # Generated/ holds icon path data, not text.
-    return [p for p in APP.rglob("*.cs") if not {"obj", "bin", "Generated"} & set(p.parts)]
+    files = list(APP.rglob("*.cs")) + list(CORE.rglob("*.cs"))
+    return [p for p in files if not {"obj", "bin", "Generated"} & set(p.parts)]
 
 
 def shown_texts():
@@ -84,7 +86,7 @@ def shown_texts():
         source = path.read_text(encoding="utf-8-sig")
         # Interpolated strings ($"…") are built at run time: Loc matches them by pattern keys, not checked here.
         source = re.sub(r"\$@?\"(?:[^\"\\]|\\.)*\"", '""', source)
-        rel = path.relative_to(APP).as_posix()
+        rel = path.relative_to(APP.parent).as_posix()
         for m in CALL.finditer(source):
             add(m.group(1), rel)
         for m in SECOND.finditer(source):

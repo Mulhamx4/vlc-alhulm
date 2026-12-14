@@ -9,12 +9,13 @@ namespace VlcAlHulm.Library;
 public sealed class RecentStore
 {
     private const int Limit = 100;
-    private readonly string _file = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VlcAlHulm", "recent.json");
+    private readonly string _file;
     private readonly List<string> _items;
 
-    public RecentStore()
+    /// <param name="folder">Where recent.json is; the app's data folder unless a test gives its own.</param>
+    public RecentStore(string? folder = null)
     {
+        _file = Path.Combine(folder ?? AppData.Folder, "recent.json");
         try
         {
             _items = File.Exists(_file) ? JsonSerializer.Deserialize<List<string>>(File.ReadAllText(_file)) ?? [] : [];

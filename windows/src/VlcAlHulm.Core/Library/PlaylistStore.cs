@@ -19,12 +19,13 @@ public sealed class Playlist
 public sealed class PlaylistStore
 {
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
-    private readonly string _file = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VlcAlHulm", "playlists.json");
+    private readonly string _file;
     private readonly List<Playlist> _items;
 
-    public PlaylistStore()
+    /// <param name="folder">Where playlists.json is; the app's data folder unless a test gives its own.</param>
+    public PlaylistStore(string? folder = null)
     {
+        _file = Path.Combine(folder ?? AppData.Folder, "playlists.json");
         try
         {
             _items = File.Exists(_file) ? JsonSerializer.Deserialize<List<Playlist>>(File.ReadAllText(_file)) ?? [] : [];

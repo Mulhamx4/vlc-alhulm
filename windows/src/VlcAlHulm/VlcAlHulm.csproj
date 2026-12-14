@@ -32,6 +32,10 @@
     <PackageReference Include="LibVLCSharp.WinUI" Version="3.10.2" />
   </ItemGroup>
 
+  <ItemGroup Label="Logic without WinUI (plan 5, C7)">
+    <ProjectReference Include="..\VlcAlHulm.Core\VlcAlHulm.Core.csproj" />
+  </ItemGroup>
+
   <ItemGroup Label="Settings model">
     <!-- Written by tools/gen_settings.py from the Figma "Settings - *" frames. -->
     <Content Include="Assets\settings.json" CopyToOutputDirectory="PreserveNewest" />

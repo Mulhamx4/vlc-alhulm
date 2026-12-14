@@ -17,8 +17,7 @@ public static partial class Log
     private const int Kept = 2; // app.1.log, app.2.log besides app.log
 
     // Before _path: static fields start in the order they are written.
-    public static string DefaultFolder { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VlcAlHulm", "logs");
+    public static string DefaultFolder { get; } = Path.Combine(AppData.Folder, "logs");
 
     public static string DefaultFile => Path.Combine(DefaultFolder, "app.log");
 

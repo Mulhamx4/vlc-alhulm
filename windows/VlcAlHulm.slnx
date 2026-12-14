@@ -1,5 +1,9 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/VlcAlHulm/VlcAlHulm.csproj" />
+    <Project Path="src/VlcAlHulm.Core/VlcAlHulm.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VlcAlHulm.Tests/VlcAlHulm.Tests.csproj" />
   </Folder>
 </Solution>

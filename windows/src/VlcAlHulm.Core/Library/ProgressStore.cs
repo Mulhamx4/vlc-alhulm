@@ -12,12 +12,13 @@ namespace VlcAlHulm.Library;
 public sealed class ProgressStore
 {
     private const int Limit = 500;
-    private readonly string _file = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VlcAlHulm", "progress.json");
+    private readonly string _file;
     private readonly OrderedDictionary<string, double> _items; // kept in the order files were stopped
 
-    public ProgressStore()
+    /// <param name="folder">Where progress.json is; the app's data folder unless a test gives its own.</param>
+    public ProgressStore(string? folder = null)
     {
+        _file = Path.Combine(folder ?? AppData.Folder, "progress.json");
         try
         {
             var saved = File.Exists(_file) ? JsonSerializer.Deserialize<Dictionary<string, double>>(File.ReadAllText(_file)) : null;

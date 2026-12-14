@@ -7,7 +7,7 @@ namespace VlcAlHulm.Player;
 /// Stored per profile ("player/bars", "player/bars-music", "player/bars-stream"): the three lists
 /// comma-separated, joined by "|".
 /// </summary>
-internal sealed class BarLayout
+public sealed class BarLayout
 {
     public const string Spacer = "spacer";
     public const string Divider = "divider";
