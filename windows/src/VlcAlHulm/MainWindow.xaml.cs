@@ -47,6 +47,7 @@ public sealed partial class MainWindow : Window
     private readonly RecentStore _recent = new();
     private readonly SettingsStore _settings;
     private readonly ResumePill _resume; // plan 5, C3: the Continue Watching pill
+    private readonly SeekPreview _seekPreview; // plan 1 note 3 / Y3: the picture, time and chapter over the seek bars
 
     // Plan 1 note 17: picking files, with the app's own browser (Files/FileBrowser.cs) or Windows' dialog.
     private FilePicking? _picking;
@@ -111,7 +112,6 @@ public sealed partial class MainWindow : Window
         _settings = settings;
         AppFonts.Set(_settings.String(AppFonts.Setting), null); // before any text is built
         InitializeComponent();
-        WireStoryboard();
         Title = "VLC الحلم";
 
         // Our own title bar content, but the real Windows caption buttons.
@@ -134,6 +134,8 @@ public sealed partial class MainWindow : Window
         _engine = new PlayerEngine(DispatcherQueue);
         _engine.StateChanged += Engine_StateChanged;
         _resume = new ResumePill(Root, VideoHost, _settings, _progress, _engine, () => _mode == Mode.Player);
+        _seekPreview = new SeekPreview(Root, _engine, Seek, MiniSeek);
+        _seekPreview.Wire();
         _sleepTimer.OnTick(() => SleepTimer_Tick(_sleepTimer, EventArgs.Empty));
         Closed += (_, _) => { RememberProgress(); _engine.Dispose(); };
 
@@ -675,8 +677,8 @@ public sealed partial class MainWindow : Window
         MiniSeek.Value = ratio;
         MiniLineFill.Width = MiniWidth * Math.Clamp(double.IsFinite(ratio) ? ratio : 0, 0, 1);
         _resume.ShowWhenReady(t.Length);
-        EnsureStoryboard(t.Length);
-        EnsureChapterMarks(t.Time, t.Length);
+        _seekPreview.EnsureStoryboard(t.Length);
+        _seekPreview.EnsureChapterMarks(t.Time, t.Length);
     }
 
     internal static string Format(long ms) => TimeSpan.FromMilliseconds(Math.Max(0, ms)).ToString(@"hh\:mm\:ss");
