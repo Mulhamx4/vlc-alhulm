@@ -3,9 +3,9 @@ name: Windows
 on:
   push:
     branches: [main]
-    paths: ["windows/**", "tools/audit_settings.py", ".github/workflows/windows.yml"]
+    paths: ["windows/**", "tools/audit_settings.py", "tools/check_strings.py", ".github/workflows/windows.yml"]
   pull_request:
-    paths: ["windows/**", "tools/audit_settings.py", ".github/workflows/windows.yml"]
+    paths: ["windows/**", "tools/audit_settings.py", "tools/check_strings.py", ".github/workflows/windows.yml"]
   workflow_dispatch:
 
 permissions:
@@ -28,6 +28,12 @@ jobs:
       # Every setting the app does not apply yet is shaded as incomplete; this fails when a stamp is stale.
       - name: Settings wired stamps match the code
         run: python tools/audit_settings.py --check
+
+      # Every text the app shows has an Arabic line, and no Arabic line is left over (plan 5, C8).
+      - name: Arabic strings match the code
+        run: python tools/check_strings.py
+        env:
+          PYTHONIOENCODING: utf-8
 
       - name: Build
         run: dotnet publish windows/src/VlcAlHulm/VlcAlHulm.csproj -c Release -p:Platform=${{ matrix.platform }} -o out/${{ matrix.platform }}
