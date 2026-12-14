@@ -21,10 +21,6 @@ public sealed partial class MainWindow
 {
     private const string PlaylistsRoot = "vlc-playlists:";
     private readonly PlaylistStore _playlists = new();
-    private TaskCompletionSource<bool>? _dialogResult;
-
-    /// <summary>Dialogs under the one on top (a message over the dialog that raised it); each comes back when the top one closes.</summary>
-    private readonly Stack<(UIElement Dialog, TaskCompletionSource<bool> Result)> _dialogsBelow = new();
 
     // ───────────────────────────── Section ─────────────────────────────
 
@@ -61,79 +57,18 @@ public sealed partial class MainWindow
         if (_section == Section.Playlists) ShowPlaylistLocation(_folder);
     }
 
-    // ───────────────────────────── Dialog host ─────────────────────────────
+    // ───────────────────────────── Dialog host (Controls/Dialogs.cs) ─────────────────────────────
 
-    /// <summary>
-    /// Shows a dialog over the dimmed window; true when its action was chosen. A dialog opened while
-    /// another is up goes on top of it, and the one below returns when it closes.
-    /// </summary>
-    private Task<bool> ShowDialogAsync(DialogFrame dialog)
-    {
-        if (DialogHost.Child is UIElement open && _dialogResult is { } openResult) _dialogsBelow.Push((open, openResult));
-        var result = _dialogResult = new TaskCompletionSource<bool>();
-        dialog.Done += (_, ok) =>
-        {
-            if (!ReferenceEquals(DialogHost.Child, dialog)) return;
-            CloseTopDialog();
-            result.TrySetResult(ok);
-        };
-        _dialogExit?.Stop();
-        _dialogExit = null;
-        var first = DialogOverlay.Visibility != Visibility.Visible;
-        DialogHost.Child = dialog;
-        DialogOverlay.Visibility = Visibility.Visible;
-        DialogOverlay.IsHitTestVisible = true;
-        // Plan 4, U3/U4: the dimmed window fades in, the dialog fades in from 96 %.
-        var board = new Storyboard();
-        if (first) MotionTokens.Add(board, DialogOverlay, "Opacity", 0, 1, MotionTokens.Normal, entering: true);
-        else DialogOverlay.Opacity = 1;
-        DialogHost.RenderTransformOrigin = new Windows.Foundation.Point(0.5, 0.5);
-        DialogHost.RenderTransform = new ScaleTransform();
-        MotionTokens.Add(board, DialogHost, "Opacity", 0, 1, MotionTokens.Normal, entering: true);
-        MotionTokens.Add(board, DialogHost, "(UIElement.RenderTransform).(ScaleTransform.ScaleX)", 0.96, 1, MotionTokens.Normal, entering: true);
-        MotionTokens.Add(board, DialogHost, "(UIElement.RenderTransform).(ScaleTransform.ScaleY)", 0.96, 1, MotionTokens.Normal, entering: true);
-        board.Begin();
-        return result.Task;
-    }
+    private Dialogs? _dialogs;
+    private Dialogs DialogStack => _dialogs ??= new Dialogs(Root, DialogOverlay, DialogHost);
 
-    private Storyboard? _dialogExit; // the last dialog fading out
+    private Task<bool> ShowDialogAsync(DialogFrame dialog) => DialogStack.ShowAsync(dialog);
 
-    private void CloseTopDialog()
-    {
-        if (_dialogsBelow.TryPop(out var below))
-        {
-            DialogHost.Child = below.Dialog;
-            _dialogResult = below.Result;
-            (below.Dialog as DialogFrame)?.FocusFirst();
-            return;
-        }
-        _dialogResult = null;
-        Root.Focus(FocusState.Programmatic);
-        // The last one fades out with the dimming (clicks pass through meanwhile), then the overlay goes.
-        DialogOverlay.IsHitTestVisible = false;
-        var board = _dialogExit = new Storyboard();
-        MotionTokens.Add(board, DialogOverlay, "Opacity", 1, 0, MotionTokens.Fast, entering: false);
-        board.Completed += (_, _) =>
-        {
-            if (!ReferenceEquals(_dialogExit, board)) return;
-            _dialogExit = null;
-            DialogOverlay.Visibility = Visibility.Collapsed;
-            DialogOverlay.Opacity = 1;
-            DialogHost.Child = null;
-        };
-        board.Begin();
-    }
+    private void CancelDialog() => DialogStack.Cancel();
 
     private void DialogOverlay_Tapped(object sender, TappedRoutedEventArgs e)
     {
         if (ReferenceEquals(e.OriginalSource, DialogOverlay)) CancelDialog();
-    }
-
-    private void CancelDialog()
-    {
-        var result = _dialogResult;
-        CloseTopDialog();
-        result?.TrySetResult(false);
     }
 
     // ───────────────────────────── New Playlist (Figma "new playlist") ─────────────────────────────
