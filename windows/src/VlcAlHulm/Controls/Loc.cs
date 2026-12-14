@@ -1,9 +1,8 @@
-using System.Text.Json;
-using System.Text.RegularExpressions;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using VlcAlHulm.Text;
 
 namespace VlcAlHulm.Controls;
 
@@ -15,17 +14,13 @@ namespace VlcAlHulm.Controls;
 /// <see cref="Apply"/> walks a tree (and the open popups: menus, flyouts, dialogs) and translates
 /// TextBlock text, tooltips, placeholders and automation names. It remembers what it wrote, so text
 /// the code sets again is translated again, and switching back to English restores every original.
-/// A key may hold {0}, {1} … for the parts that vary ("{0} items"); those parts are translated too
-/// when they are themselves keys ("Repeat: {0}" with "All").
+/// The lookup itself (exact lines, lines ending in dots, {0} / {n} patterns) is Core's Translator.
 /// </summary>
 internal static class Loc
 {
     public const string ArabicName = "العربية";
 
     public static bool Arabic { get; private set; }
-
-    private static Dictionary<string, string> _exact = [];
-    private static List<(Regex Pattern, string Target)> _patterns = [];
 
     /// <summary>
     /// The English and the shown text per slot (text, placeholder, name, tooltip), kept on the element
@@ -38,54 +33,15 @@ internal static class Loc
         .Select(i => DependencyProperty.RegisterAttached($"Loc{name}{i}", typeof(string), typeof(Loc), new PropertyMetadata(null)))
         .ToArray();
 
-    public static void Load()
-    {
-        var path = Path.Combine(AppContext.BaseDirectory, "Assets", "strings.ar.json");
-        if (!File.Exists(path)) return;
-        var all = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(path)) ?? [];
-        static bool IsPattern(string key) => key.Contains("{0}") || key.Contains("{n}");
-        _exact = all.Where(p => !IsPattern(p.Key)).ToDictionary(p => p.Key, p => p.Value);
-        // {0} … {3} stand for any text, {n} for a number ("{n} items" must not catch "Player items").
-        _patterns = all.Where(p => IsPattern(p.Key))
-            .OrderByDescending(p => p.Key.Length)
-            .Select(p => (new Regex("^" + Regex.Replace(Regex.Escape(p.Key), @"\\\{(\d|n)}",
-                              m => m.Groups[1].Value == "n" ? @"(?<n>\d[\d.,:]*)" : $"(?<a{m.Groups[1].Value}>.+?)") + "$",
-                              RegexOptions.Singleline), p.Value))
-            .ToList();
-    }
+    /// <summary>The English → Arabic lookup (Core's Text/Translator.cs, covered by TranslatorTests).</summary>
+    private static Translator _arabic = Translator.Empty;
+
+    public static void Load() => _arabic = Translator.FromFile(Path.Combine(AppContext.BaseDirectory, "Assets", "strings.ar.json"));
 
     public static void SetArabic(bool arabic) => Arabic = arabic;
 
     /// <summary>The text as shown in the current language (line by line).</summary>
-    public static string T(string english)
-    {
-        if (!Arabic || english.Length == 0) return english;
-        return english.Contains('\n') ? string.Join("\n", english.Split('\n').Select(Line)) : Line(english);
-    }
-
-    private static string Line(string english)
-    {
-        if (_exact.TryGetValue(english, out var exact)) return exact;
-        // "Add Subtitle File…", "Search…": the key without its trailing dots.
-        var trimmed = english.TrimEnd('…', '.', ' ');
-        if (trimmed.Length != english.Length && trimmed.Length > 0 && _exact.TryGetValue(trimmed, out var stem))
-        {
-            return stem + english[trimmed.Length..];
-        }
-        foreach (var (pattern, target) in _patterns)
-        {
-            var match = pattern.Match(english);
-            if (!match.Success) continue;
-            var result = match.Groups["n"].Success ? target.Replace("{n}", match.Groups["n"].Value) : target;
-            for (var i = 0; i < 4; i++)
-            {
-                var group = match.Groups["a" + i];
-                if (group.Success) result = result.Replace("{" + i + "}", _exact.GetValueOrDefault(group.Value, group.Value));
-            }
-            return result;
-        }
-        return english;
-    }
+    public static string T(string english) => Arabic ? _arabic.Translate(english) : english;
 
     /// <summary>Translates (or restores) <paramref name="root"/>, its subtree and the window's open popups.</summary>
     public static void Apply(FrameworkElement root)

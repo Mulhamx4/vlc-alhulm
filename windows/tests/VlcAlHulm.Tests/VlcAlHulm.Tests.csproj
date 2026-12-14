@@ -23,6 +23,7 @@
   <ItemGroup>
     <!-- The real settings model, so the defaults tested are the ones the app ships. -->
     <Content Include="..\..\src\VlcAlHulm\Assets\settings.json" Link="Assets\settings.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\src\VlcAlHulm\Assets\strings.ar.json" Link="Assets\strings.ar.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
