@@ -63,6 +63,11 @@ public sealed partial class MainWindow
     {
         switch (id)
         {
+            case "global/open-logs-folder":
+                var logs = Path.GetDirectoryName(Path.GetFullPath(Log.FilePath))!;
+                Directory.CreateDirectory(logs);
+                await Launcher.LaunchFolderPathAsync(logs);
+                break;
             case "global/open-configurations-folder":
                 Directory.CreateDirectory(SettingsStore.Folder);
                 await Launcher.LaunchFolderPathAsync(SettingsStore.Folder);
@@ -108,6 +113,10 @@ public sealed partial class MainWindow
 
     // ───────────────────────────── Applying settings ─────────────────────────────
 
+    /// <summary>Settings › General › Diagnostics to the log (plan 5, C6).</summary>
+    internal static void ApplyLogSettings(SettingsStore settings) =>
+        Log.Configure(settings.Bool("global/save-a-log"), settings.String("global/log-file"), settings.String("global/log-details"));
+
     /// <summary>Applies one setting (or all of them, for "*") to the window and the engine.</summary>
     private void ApplySetting(string id)
     {
@@ -116,6 +125,7 @@ public sealed partial class MainWindow
         if (all || id == "global/theme") ApplyTheme();
         if (id == AppFonts.Setting) AppFonts.Set(_settings.String(AppFonts.Setting), Root);
         if (id == "controls/shortcut-style") AddShortcuts();
+        if (all || id is "global/save-a-log" or "global/log-file" or "global/log-details") ApplyLogSettings(_settings);
         if (id == RailSetting) SetMode(_mode);
         if (all || id == "global/accent-color")
         {
@@ -214,7 +224,7 @@ public sealed partial class MainWindow
     {
         if (_translatePending) return;
         _translatePending = true;
-        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        DispatcherQueue.EnqueueGuarded(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
             _translatePending = false;
             Loc.Apply(Root);
@@ -248,7 +258,7 @@ public sealed partial class MainWindow
         ApplyFilter();
         // Rebuild after the click that changed the theme has finished (it lives in the old panel),
         // and once the new theme has reached the panel's elements.
-        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        DispatcherQueue.EnqueueGuarded(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
             if (_settingsView is not null && SettingsOverlay.Visibility == Visibility.Visible) _settingsView.Open();
         });

@@ -25,6 +25,7 @@ public sealed class ProgressStore
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
         {
+            Log.Warn("store", "The resume positions could not be read; starting empty.", e);
             _items = new OrderedDictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         }
     }
@@ -72,6 +73,7 @@ public sealed class ProgressStore
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
+            Log.Warn("store", "A resume position could not be saved.", e);
             // Losing a progress mark must never stop playback.
         }
     }

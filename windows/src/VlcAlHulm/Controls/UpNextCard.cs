@@ -73,13 +73,13 @@ internal sealed partial class UpNextCard : Grid
         Children.Add(actions);
 
         AutomationProperties.SetLiveSetting(this, AutomationLiveSetting.Polite);
-        _tick.Tick += (_, _) =>
+        _tick.OnTick(() =>
         {
             _left--;
             if (_left > 0) { ShowCount(); return; }
             Hide();
             PlayNow?.Invoke(this, EventArgs.Empty);
-        };
+        });
     }
 
     private Button Action(bool primary, Action click)

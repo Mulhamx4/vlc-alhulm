@@ -83,7 +83,7 @@ public sealed partial class MainWindow
         var timer = DispatcherQueue.CreateTimer();
         timer.Interval = ResumeShownFor;
         timer.IsRepeating = false;
-        timer.Tick += (_, _) => HideResume();
+        timer.OnTick(() => HideResume());
         return timer;
     }
 

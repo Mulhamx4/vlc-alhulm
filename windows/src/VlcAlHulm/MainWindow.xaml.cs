@@ -44,7 +44,7 @@ public sealed partial class MainWindow : Window
 
     private readonly PlayerEngine _engine;
     private readonly RecentStore _recent = new();
-    private readonly SettingsStore _settings = new();
+    private readonly SettingsStore _settings;
     private readonly DispatcherQueueTimer _hideControlsTimer;
     private readonly DispatcherQueueTimer _singleClickTimer;
     private readonly Stack<string> _back = new();
@@ -92,8 +92,10 @@ public sealed partial class MainWindow : Window
             area.X + (area.Width - width) / 2, area.Y + (area.Height - height) / 2, width, height));
     }
 
-    public MainWindow(string? fileToPlay)
+    /// <param name="settings">Read by App first, so the log follows them before the stores load.</param>
+    public MainWindow(string? fileToPlay, SettingsStore settings)
     {
+        _settings = settings;
         AppFonts.Set(_settings.String(AppFonts.Setting), null); // before any text is built
         InitializeComponent();
         WireStoryboard();
@@ -120,7 +122,7 @@ public sealed partial class MainWindow : Window
         _engine.StateChanged += Engine_StateChanged;
         _engine.TimeChanged += Engine_TimeChanged;
         _engine.TracksChanged += Engine_TracksChanged;
-        _sleepTimer.Tick += SleepTimer_Tick;
+        _sleepTimer.OnTick(() => SleepTimer_Tick(_sleepTimer, EventArgs.Empty));
         Closed += (_, _) => { RememberProgress(); _engine.Dispose(); };
 
         _hideControlsTimer = DispatcherQueue.CreateTimer();
@@ -131,7 +133,7 @@ public sealed partial class MainWindow : Window
         _singleClickTimer = DispatcherQueue.CreateTimer();
         _singleClickTimer.Interval = TimeSpan.FromMilliseconds(280);
         _singleClickTimer.IsRepeating = false;
-        _singleClickTimer.Tick += (_, _) => _engine.PlayPause();
+        _singleClickTimer.OnTick(() => _engine.PlayPause());
         VideoHost.PointerWheelChanged += Video_PointerWheelChanged;
         VideoHost.RightTapped += Video_RightTapped;
         SetUpMiniPlayer();
@@ -141,6 +143,29 @@ public sealed partial class MainWindow : Window
         Root.LayoutUpdated += (_, _) => { if (Loc.Arabic) TranslateSoon(); };
         _settings.Changed += (_, id) => ApplySetting(id);
         ApplySetting("*");
+#if DEBUG
+        // Checks only (tools/verify/verify_c5.ps1): an error in an event handler, then one in an async void
+        // after its await, to show they are logged and shown and the app goes on.
+        if (Environment.GetEnvironmentVariable("VLCALHULM_TEST_ERROR") == "1")
+        {
+            var first = DispatcherQueue.CreateTimer();
+            first.Interval = TimeSpan.FromSeconds(4);
+            first.IsRepeating = false;
+            first.OnTick(() => throw new InvalidOperationException(
+                $"Test error in an event handler, about {Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "Private folder", "test clip.mp4")}"));
+            first.Start();
+            var second = DispatcherQueue.CreateTimer();
+            second.Interval = TimeSpan.FromSeconds(5);
+            second.IsRepeating = false;
+            second.Tick += async (_, _) =>
+            {
+                await Task.Delay(50);
+                throw new InvalidOperationException("Test error in an async void, after its await");
+            };
+            second.Start();
+            _testTimers = [first, second]; // held: a timer nothing refers to can be collected before it fires
+        }
+#endif
 
         MediaGrid.ElementPrepared += (_, e) => { StyleMediaItem((Button)e.Element); DecorateMediaItem((Button)e.Element); };
         ContinueItems.ItemTemplate = (DataTemplate)MediaGrid.Resources["GridItem"];
@@ -780,6 +805,9 @@ public sealed partial class MainWindow : Window
     // ───────────────────────────── Keyboard ─────────────────────────────
 
     private readonly List<KeyboardAccelerator> _shortcuts = [];
+#if DEBUG
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer[]? _testTimers;
+#endif
     private Action? _spaceAction; // what plain Space does (play / pause); see SpaceToPlayer
 
     /// <summary>

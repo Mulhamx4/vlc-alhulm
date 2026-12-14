@@ -74,6 +74,7 @@ public sealed partial class MainWindow
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
+            Log.Warn("library", "Copying into the library stopped.", e);
             await ShowMessageAsync(folders ? "Add Folder" : "Add File", $"Copying stopped: {e.Message}");
         }
         if (string.Equals(_folder, folder, StringComparison.OrdinalIgnoreCase)) Resync(folder);

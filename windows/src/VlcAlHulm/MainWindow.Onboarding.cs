@@ -58,7 +58,7 @@ public sealed partial class MainWindow
 
     /// <summary>Rebuilt after the click that changed the theme or accent has finished (it lives in the old canvas).</summary>
     private void RefreshOnboarding() =>
-        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        DispatcherQueue.EnqueueGuarded(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
             if (OnboardingOverlay.Visibility == Visibility.Visible) ShowOnboardingStep(_onboardingStep);
         });

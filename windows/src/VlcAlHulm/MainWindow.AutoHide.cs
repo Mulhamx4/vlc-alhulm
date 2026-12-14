@@ -32,7 +32,7 @@ public sealed partial class MainWindow
 
     private void WireAutoHide()
     {
-        _hideControlsTimer.Tick += (_, _) => HideBarsIfIdle();
+        _hideControlsTimer.OnTick(() => HideBarsIfIdle());
         BottomBars.PointerEntered += (_, _) => { _pointerOnBars = true; ShowBars(); };
         BottomBars.PointerExited += (_, _) => { _pointerOnBars = false; ShowBars(); };
     }

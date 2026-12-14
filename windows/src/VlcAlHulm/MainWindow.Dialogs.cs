@@ -65,6 +65,30 @@ public sealed partial class MainWindow
         .Distinct(StringComparer.OrdinalIgnoreCase)
         .ToList();
 
+    // ───────────────────────────── Errors (plan 5, C5) ─────────────────────────────
+
+    private bool _showingError; // one error dialog at a time: a burst of errors is in the log
+
+    /// <summary>An error nobody caught (App.UnhandledException): already logged; said here, and the app goes on.</summary>
+    internal void ShowError(Exception error) => DispatcherQueue.EnqueueGuarded(async () =>
+    {
+        if (_showingError) return;
+        _showingError = true;
+        try
+        {
+            var message = Loc.T("VLC الحلم ran into a problem and carried on. The details are in the log.")
+                + Environment.NewLine + Environment.NewLine + error.Message;
+            var dialog = new DialogFrame(Root, "Something went wrong", MessageText(message), "Open logs folder", 520, cancel: "Close");
+            if (await ShowDialogAsync(dialog))
+            {
+                var logs = Path.GetDirectoryName(Path.GetFullPath(Log.FilePath))!;
+                Directory.CreateDirectory(logs);
+                await Launcher.LaunchFolderPathAsync(logs);
+            }
+        }
+        finally { _showingError = false; }
+    });
+
     // ───────────────────────────── Keyboard Shortcuts ─────────────────────────────
 
     /// <summary>What the player answers to, by section: every command that has keys or can be given one.</summary>
@@ -142,7 +166,7 @@ public sealed partial class MainWindow
         {
             recording = null;
             // Esc goes on to the dialog's own key handler after this one: it is let go once that has run.
-            DispatcherQueue.TryEnqueue(() =>
+            DispatcherQueue.EnqueueGuarded(() =>
             {
                 _recordingKey = false;
                 if (dialog is not null) dialog.KeepsEscape = false;

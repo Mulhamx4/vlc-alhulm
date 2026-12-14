@@ -21,6 +21,7 @@ public sealed class RecentStore
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
         {
+            Log.Warn("store", "The Recent list could not be read; starting empty.", e);
             _items = [];
         }
     }
@@ -59,6 +60,7 @@ public sealed class RecentStore
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
+            Log.Warn("store", "The Recent list could not be saved.", e);
             // Not being able to save history must never stop playback.
         }
     }

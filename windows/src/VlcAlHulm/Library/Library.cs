@@ -51,6 +51,7 @@ public static class Library
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
+            Log.Debug("library", $"The folder {Log.Name(folder)} could not be read: {e.Message}");
             return null;
         }
     }

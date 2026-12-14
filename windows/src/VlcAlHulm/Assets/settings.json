@@ -99,7 +99,7 @@
          "type": "toggle",
          "value": true,
          "id": "global/save-a-log",
-         "wired": false
+         "wired": true
         },
         {
          "label": "Log file",
@@ -107,7 +107,7 @@
          "type": "browse",
          "value": "",
          "id": "global/log-file",
-         "wired": false
+         "wired": true
         },
         {
          "label": "Log details",
@@ -120,7 +120,15 @@
           "Errors and warnings",
           "Everything (debug)"
          ],
-         "wired": false
+         "wired": true
+        },
+        {
+         "label": "Open logs folder",
+         "info": false,
+         "type": "button",
+         "caption": "Open",
+         "id": "global/open-logs-folder",
+         "wired": true
         }
        ]
       },

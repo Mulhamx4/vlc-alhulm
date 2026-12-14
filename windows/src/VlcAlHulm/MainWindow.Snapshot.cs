@@ -41,6 +41,7 @@ public sealed partial class MainWindow
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
             {
+                Log.Warn("snapshot", "A snapshot could not be saved.", e);
                 await ShowMessageAsync("Snapshot", $"{Loc.T("The snapshot could not be saved in this folder.")}\n{folder}\n{e.Message}");
                 return;
             }

@@ -315,7 +315,7 @@ public sealed partial class MainWindow
     {
         // Thumbnail and Artist Name added while something plays: fill them once they exist.
         if (id is "thumbnail" or "artist" && _engine.CurrentSource is { } playing && File.Exists(playing))
-            DispatcherQueue.TryEnqueue(() => _ = LoadBarInfoAsync(playing));
+            DispatcherQueue.EnqueueGuarded(() => _ = LoadBarInfoAsync(playing));
         switch (id)
         {
             case "autoplay":

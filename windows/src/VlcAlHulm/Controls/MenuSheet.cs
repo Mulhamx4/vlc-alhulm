@@ -69,7 +69,7 @@ internal sealed class MenuSheet
         // closes, Esc included (plan 1, note 7: the ring stayed on and looked like a lit button).
         if (target is Control { FocusState: FocusState.Pointer } button)
         {
-            sheet._flyout.Closed += (_, _) => button.DispatcherQueue.TryEnqueue(() =>
+            sheet._flyout.Closed += (_, _) => button.DispatcherQueue.EnqueueGuarded(() =>
             {
                 if (button.FocusState == FocusState.Keyboard) button.Focus(FocusState.Pointer);
             });

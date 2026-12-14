@@ -50,7 +50,7 @@ internal sealed partial class Osd : Grid
         _row.Children.Add(_text);
         Children.Add(_row);
         AutomationProperties.SetLiveSetting(this, AutomationLiveSetting.Polite);
-        _hold.Tick += (_, _) => { _hold.Stop(); Hide(); };
+        _hold.OnTick(() => { _hold.Stop(); Hide(); });
     }
 
     private static bool HasArabic(string text) => text.Any(c => c is >= '؀' and <= 'ۿ' or >= 'ݐ' and <= 'ݿ' or >= 'ﭐ' and <= '﻿');

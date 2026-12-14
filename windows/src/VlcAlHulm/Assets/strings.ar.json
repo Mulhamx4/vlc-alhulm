@@ -931,5 +931,8 @@
   "\"{0}\" is now {1}.": "«{0}» صار مفتاحه {1}.",
   "\"{0}\" is now {1}; \"{2}\" lost it.": "«{0}» صار مفتاحه {1}، وأُزيل من «{2}».",
   "Reset all shortcuts?": "إعادة ضبط كل الاختصارات؟",
-  "Every key you changed goes back to its default, in both shortcut styles.": "كل مفتاح غيّرته يرجع لوضعه الافتراضي، في نمطي الاختصارات."
+  "Every key you changed goes back to its default, in both shortcut styles.": "كل مفتاح غيّرته يرجع لوضعه الافتراضي، في نمطي الاختصارات.",
+  "Something went wrong": "حدث خطأ",
+  "VLC الحلم ran into a problem and carried on. The details are in the log.": "واجه VLC الحلم مشكلة وتابع العمل. التفاصيل في السجل.",
+  "Open logs folder": "فتح مجلد السجلات"
 }

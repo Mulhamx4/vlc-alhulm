@@ -97,6 +97,10 @@ EXTRA_ROWS_LAST = {
     ("video", "Snapshots"): [
         {"label": "Also copy to clipboard", "info": False, "type": "toggle", "value": False},
     ],
+    # Plan 5, C6: the folder of app.log.
+    ("global", "Diagnostics"): [
+        {"label": "Open logs folder", "info": False, "type": "button", "caption": "Open"},
+    ],
 }
 
 OPTIONS = {

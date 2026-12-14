@@ -74,7 +74,7 @@ public sealed partial class VolumeBar : Grid
         };
         _bubble.SizeChanged += (_, _) => UpdateBubble();
         Children.Add(_bubble);
-        _bubbleTimer.Tick += (_, _) => { _bubbleTimer.Stop(); _bubble.Visibility = Visibility.Collapsed; };
+        _bubbleTimer.OnTick(() => { _bubbleTimer.Stop(); _bubble.Visibility = Visibility.Collapsed; });
         PointerEntered += (_, _) => ShowBubble();
         PointerExited += (_, e) => { if (!e.Pointer.IsInContact) _bubbleTimer.Start(); };
         PointerCaptureLost += (_, _) => _bubbleTimer.Start();

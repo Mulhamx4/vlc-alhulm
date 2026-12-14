@@ -360,7 +360,7 @@ public sealed partial class MainWindow
         }
         if (message == WmExitSizeMove && _miniWindow && !_miniDragging)
         {
-            DispatcherQueue.TryEnqueue(() =>
+            DispatcherQueue.EnqueueGuarded(() =>
             {
                 if (!_miniWindow) return;
                 _settings.Set(MiniWindowWidthSetting, AppWindow.Size.Width - _insets.Left - _insets.Right);

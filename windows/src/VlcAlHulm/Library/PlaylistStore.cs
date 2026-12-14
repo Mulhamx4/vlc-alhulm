@@ -31,6 +31,7 @@ public sealed class PlaylistStore
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
         {
+            Log.Warn("store", "The playlists could not be read; starting empty.", e);
             _items = [];
         }
     }
@@ -106,6 +107,7 @@ public sealed class PlaylistStore
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
+            Log.Warn("store", "The playlists could not be saved.", e);
             // Not fatal: the playlists stay in memory for this session.
         }
     }

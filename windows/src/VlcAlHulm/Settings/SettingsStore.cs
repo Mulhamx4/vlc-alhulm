@@ -96,9 +96,10 @@ public sealed class SettingsStore
                 _values = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(File.ReadAllText(FilePath)) ?? [];
             }
         }
-        catch (JsonException)
+        catch (JsonException e)
         {
             // A damaged file just means defaults; it is rewritten on the next change.
+            Log.Warn("settings", "settings.json is damaged: the defaults are used until the next change.", e);
         }
     }
 

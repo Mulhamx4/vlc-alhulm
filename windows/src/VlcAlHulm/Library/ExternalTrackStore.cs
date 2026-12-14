@@ -22,6 +22,7 @@ public sealed class ExternalTrackStore
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
         {
+            Log.Warn("store", "The added subtitle and audio files could not be read; starting empty.", e);
             _items = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         }
     }
@@ -50,6 +51,7 @@ public sealed class ExternalTrackStore
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
+            Log.Warn("store", "The added subtitle and audio files could not be saved.", e);
             // The choice stays for this session; playback is never blocked by it.
         }
     }

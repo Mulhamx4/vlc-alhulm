@@ -148,7 +148,7 @@ internal sealed class DialogFrame : Grid
         return new Button
         {
             Style = Ui.S("PlainButton"),
-            Width = 100, Height = 32,
+            MinWidth = 100, Height = 32, Padding = new Thickness(14, 0, 14, 0), // 100 wide, wider for a longer label
             CornerRadius = new CornerRadius(6),
             Background = Ui.B(_owner, background),
             Content = label,

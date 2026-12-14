@@ -66,7 +66,7 @@ internal sealed partial class SnapshotCard : Grid
         Children.Add(actions);
 
         AutomationProperties.SetLiveSetting(this, AutomationLiveSetting.Polite);
-        _hold.Tick += (_, _) => { _hold.Stop(); Hide(); };
+        _hold.OnTick(() => { _hold.Stop(); Hide(); });
         PointerEntered += (_, _) => _hold.Stop();
         PointerExited += (_, _) => { if (Visibility == Visibility.Visible) _hold.Start(); };
     }

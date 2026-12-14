@@ -425,6 +425,7 @@ public sealed partial class MainWindow
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
+            Log.Warn("playlists", "A playlist could not be exported.", e);
             await ShowMessageAsync("Export Playlist", $"The playlist couldn't be saved: {e.Message}");
         }
     }

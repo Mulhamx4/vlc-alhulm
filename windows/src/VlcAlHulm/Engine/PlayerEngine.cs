@@ -57,6 +57,8 @@ public sealed class PlayerEngine : IDisposable
         // Developers: VLCALHULM_LIBVLC_LOG=<file> writes libvlc's own log there (which decoder, D3D11VA or not).
         var logPath = Environment.GetEnvironmentVariable("VLCALHULM_LIBVLC_LOG");
         _libVlc = new LibVLC(enableDebugLogs: !string.IsNullOrEmpty(logPath), [.. swapChainOptions, .. StartupOptions]);
+        // Plan 5, C6: libvlc's messages join the app's log, as far down as Settings › Log details asks.
+        _libVlc.Log += (_, e) => Log.FromLibVlc((int)e.Level, e.Module, e.Message);
         if (!string.IsNullOrEmpty(logPath))
         {
             _log = new StreamWriter(logPath, append: false) { AutoFlush = true };
@@ -70,7 +72,7 @@ public sealed class PlayerEngine : IDisposable
         {
             // libvlc must not be called back from inside its own event callbacks (it can deadlock), so the
             // per-media fix-ups run on the UI thread.
-            _ui.TryEnqueue(() =>
+            _ui.EnqueueGuarded(() =>
             {
                 _player?.SetRate(_rate); // libvlc resets the rate for each new media
                 if (_resumeAt > 0 && _player is { } p)
@@ -85,7 +87,11 @@ public sealed class PlayerEngine : IDisposable
         _player.Paused += (_, _) => Post(PlaybackState.Paused);
         _player.Stopped += (_, _) => Post(PlaybackState.Idle);
         _player.EndReached += (_, _) => Post(PlaybackState.Ended);
-        _player.EncounteredError += (_, _) => Post(PlaybackState.Error);
+        _player.EncounteredError += (_, _) =>
+        {
+            Log.Error("player", $"Could not play {Log.Name(CurrentSource)}.");
+            Post(PlaybackState.Error);
+        };
         _player.TimeChanged += (_, e) => PostTime(e.Time);
         _player.LengthChanged += (_, _) => PostTime(_player.Time);
         _player.ESAdded += (_, _) => PostTracks();
@@ -94,7 +100,7 @@ public sealed class PlayerEngine : IDisposable
         _player.Vout += (_, _) =>
         {
             Perf.Mark("video-out");
-            _ui.TryEnqueue(ApplyAdjust); // adjustments need a video output
+            _ui.EnqueueGuarded(ApplyAdjust); // adjustments need a video output
         };
 
         ApplyEqualizer();
@@ -263,8 +269,9 @@ public sealed class PlayerEngine : IDisposable
             using var eq = new Equalizer();
             return Enumerable.Range(0, (int)eq.PresetCount).Select(i => eq.PresetName((uint)i) ?? $"Preset {i + 1}").ToList();
         }
-        catch (Exception)
+        catch (Exception e)
         {
+            Log.Error("player", "libvlc could not list the audio devices.", e);
             return []; // libvlc missing: the dropdown just offers "None"
         }
     }
@@ -604,18 +611,18 @@ public sealed class PlayerEngine : IDisposable
         }
     }
 
-    private void Post(PlaybackState state) => _ui.TryEnqueue(() =>
+    private void Post(PlaybackState state) => _ui.EnqueueGuarded(() =>
     {
         State = state;
         StateChanged?.Invoke(this, state);
     });
 
-    private void PostTracks() => _ui.TryEnqueue(() => TracksChanged?.Invoke(this, EventArgs.Empty));
+    private void PostTracks() => _ui.EnqueueGuarded(() => TracksChanged?.Invoke(this, EventArgs.Empty));
 
     private void PostTime(long time)
     {
         var length = _player?.Length ?? 0;
-        _ui.TryEnqueue(() => TimeChanged?.Invoke(this, (time, length)));
+        _ui.EnqueueGuarded(() => TimeChanged?.Invoke(this, (time, length)));
     }
 
     private StreamWriter? _log;
