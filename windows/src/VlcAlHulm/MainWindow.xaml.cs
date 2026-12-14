@@ -836,7 +836,7 @@ public sealed partial class MainWindow : Window
                 // A dialog keeps every key; Esc cancels it.
                 if (DialogOverlay.Visibility == Visibility.Visible)
                 {
-                    if (key != VirtualKey.Escape || _recordingKey) return;
+                    if (key != VirtualKey.Escape || RecordingKey) return;
                     CancelDialog();
                     args.Handled = true;
                     return;
