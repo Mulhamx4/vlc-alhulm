@@ -20,6 +20,9 @@ internal sealed class DialogFrame : Grid
     private readonly TextBlock? _primaryText;
     private readonly FrameworkElement _owner;
 
+    /// <summary>While true, Esc stays with the body (a key being recorded in the Keyboard Shortcuts dialog).</summary>
+    public bool KeepsEscape { get; set; }
+
     /// <summary>True for the primary action, false for Cancel, the close button or Esc.</summary>
     public event EventHandler<bool>? Done;
 
@@ -93,7 +96,7 @@ internal sealed class DialogFrame : Grid
         // stays inside the dialog.
         AddHandler(KeyDownEvent, new KeyEventHandler((_, e) =>
         {
-            if (e.Key == VirtualKey.Escape) { Done?.Invoke(this, false); e.Handled = true; }
+            if (e.Key == VirtualKey.Escape && !KeepsEscape) { Done?.Invoke(this, false); e.Handled = true; }
             else if (e.Key == VirtualKey.Enter && !e.Handled && _primary is { IsEnabled: true } && e.OriginalSource is not ButtonBase)
             {
                 Done?.Invoke(this, true);

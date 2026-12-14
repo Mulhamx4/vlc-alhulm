@@ -426,7 +426,6 @@
   "Preamp": "المضخم المسبق",
   "Close Equalizer": "إغلاق المعادل",
   "Open Equalizer": "فتح المعادل",
-
   "Home": "الرئيسية",
   "Videos": "الفيديوهات",
   "Recent": "الأخيرة",
@@ -482,7 +481,6 @@
   "Browse": "استعراض",
   "Finish": "إنهاء",
   "Selected": "محدد",
-
   "Playback Speed": "سرعة التشغيل",
   "Forward 10s": "تقديم 10 ث",
   "Backward 10s": "ترجيع 10 ث",
@@ -518,7 +516,6 @@
   "Title Bar": "شريط العنوان",
   "Top Row": "الصف العلوي",
   "Controls Bar": "شريط التحكم",
-
   "e.g., https://www.example.com/stream.avi": "مثال: https://www.example.com/stream.avi",
   "Network URL": "عنوان الشبكة",
   "e.g., Favorite TV Channels": "مثال: القنوات المفضلة",
@@ -561,7 +558,6 @@
   "Global Hotkey": "اختصار عام",
   "No shortcuts match.": "لا توجد اختصارات مطابقة.",
   "Keyboard shortcuts": "اختصارات لوحة المفاتيح",
-
   "Add File": "إضافة ملف",
   "Add Folder": "إضافة مجلد",
   "Edit Subtitle Tracks": "تعديل مسارات الترجمة",
@@ -593,7 +589,6 @@
   "Track Number Descending": "رقم المقطع تنازليًا",
   "Disc Number Ascending": "رقم القرص تصاعديًا",
   "Disc Number Descending": "رقم القرص تنازليًا",
-
   "Not available with this version of VLC": "غير متاح في هذا الإصدار من VLC",
   "Convert": "تحويل",
   "Not available yet": "غير متاح بعد",
@@ -626,7 +621,6 @@
   "There is no disc in a disc drive.": "لا يوجد قرص في محرك الأقراص.",
   "Stream": "بث",
   "{n}x": "{n}×",
-
   "Orange": "برتقالي",
   "Red": "أحمر",
   "Yellow": "أصفر",
@@ -655,7 +649,6 @@
   "Take a Snapshot": "التقاط لقطة",
   "Learn the basic keyboard shortcuts.": "تعرّف على اختصارات لوحة المفاتيح الأساسية.",
   "Find the full list in the menu.": "تجد القائمة الكاملة في القائمة الرئيسية.",
-
   "15 minutes": "15 دقيقة",
   "30 minutes": "30 دقيقة",
   "45 minutes": "45 دقيقة",
@@ -725,7 +718,6 @@
   "Preset {n}": "إعداد مسبق {n}",
   "Track {n}": "المسار {n}",
   "Chapter {n}": "الفصل {n}",
-
   "This playlist is empty. Right-click a file anywhere in the library to add it.": "قائمة التشغيل هذه فارغة. انقر بزر الفأرة الأيمن على أي ملف في المكتبة لإضافته.",
   "Create playlist": "إنشاء قائمة تشغيل",
   "e.g., Favorite Videos": "مثال: الفيديوهات المفضلة",
@@ -777,7 +769,6 @@
   "The shortcuts are the defaults; there is nothing to reset yet.": "الاختصارات هي الافتراضية، ولا يوجد ما يُعاد ضبطه بعد.",
   "VLC plugins": "إضافات VLC",
   "VLC looks for plugins each time the player starts. Restart VLC الحلم to pick up new ones.": "يبحث VLC عن الإضافات في كل مرة يبدأ فيها المشغّل. أعد تشغيل VLC الحلم لتحميل الجديدة.",
-
   "Target": "الهدف",
   "From Computer": "من الكمبيوتر",
   "Origin": "المصدر",
@@ -792,13 +783,10 @@
   "Open this from a file's menu": "افتح هذا من قائمة ملف",
   "From OpenSubtitles": "من OpenSubtitles",
   "Needs an OpenSubtitles account and API key; not set up": "يتطلب حساب OpenSubtitles ومفتاح API، ولم يُعدّ بعد",
-
   "Continue Watching": "متابعة المشاهدة",
   "You’ve watched till {n} already.": "لقد شاهدت حتى {n} من قبل.",
-
   "Open in library": "فتح في المكتبة",
   "Library beside the player": "المكتبة بجانب المشغّل",
-
   "Incomplete": "غير مكتمل",
   "This setting doesn't work yet.": "هذا الإعداد لا يعمل بعد.",
   "Exit fullscreen / close panel": "الخروج من ملء الشاشة / إغلاق اللوحة",
@@ -848,7 +836,6 @@
   "The snapshot could not be saved in this folder.": "تعذّر حفظ اللقطة في هذا المجلد.",
   "Not copied: the clipboard is busy": "لم يُنسخ: الحافظة مشغولة",
   "Clipboard busy": "الحافظة مشغولة",
-
   "Up next": "التالي",
   "Play now": "شغّل الآن",
   "Autoplay": "تشغيل تلقائي",
@@ -934,5 +921,15 @@
   "Free": "حر",
   "Mini player": "المشغل المصغّر",
   "Close mini player": "إغلاق المشغل المصغّر",
-  "Expand": "تكبير"
+  "Expand": "تكبير",
+  "No key": "بدون مفتاح",
+  "Press a key": "اضغط مفتاحاً",
+  "Click a key to change it.": "انقر على مفتاح لتغييره.",
+  "Press the new key. Backspace removes the key; Esc keeps it.": "اضغط المفتاح الجديد. Backspace يزيل المفتاح، وEsc يبقيه كما هو.",
+  "The key stays as it was.": "بقي المفتاح كما كان.",
+  "\"{0}\" has no key now.": "«{0}» صار بدون مفتاح.",
+  "\"{0}\" is now {1}.": "«{0}» صار مفتاحه {1}.",
+  "\"{0}\" is now {1}; \"{2}\" lost it.": "«{0}» صار مفتاحه {1}، وأُزيل من «{2}».",
+  "Reset all shortcuts?": "إعادة ضبط كل الاختصارات؟",
+  "Every key you changed goes back to its default, in both shortcut styles.": "كل مفتاح غيّرته يرجع لوضعه الافتراضي، في نمطي الاختصارات."
 }

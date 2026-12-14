@@ -1,8 +1,11 @@
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using VlcAlHulm.Controls;
+using VlcAlHulm.Player;
 using VlcAlHulm.Settings;
+using Windows.System;
 
 namespace VlcAlHulm;
 
@@ -64,12 +67,25 @@ public sealed partial class MainWindow
 
     // ───────────────────────────── Keyboard Shortcuts ─────────────────────────────
 
-    /// <summary>What the player answers to, by section: every command that has keys.</summary>
-    private List<(string Section, (string Action, string Keys)[] Rows)> ShortcutTable =>
-        Commands.Where(c => c.Keys.Length > 0)
+    /// <summary>What the player answers to, by section: every command that has keys or can be given one.</summary>
+    private List<(string Section, (string Id, string Action, string Keys, bool CanChange)[] Rows)> ShortcutTable =>
+        Commands.Where(c => c.Keys.Length > 0 || KeysCanChange(c))
             .GroupBy(c => c.Section)
-            .Select(g => (g.Key, g.Select(c => (c.Name, c.AllKeys)).ToArray()))
+            .Select(g => (g.Key, g.Select(c => (c.Id, c.Name, c.AllKeys, KeysCanChange(c))).ToArray()))
             .ToList();
+
+    private bool _recordingKey; // a key box is waiting for its new key: Esc is for it, not the dialog
+
+    /// <summary>The modifiers held now, for the key being recorded.</summary>
+    private static VirtualKeyModifiers HeldModifiers()
+    {
+        var held = VirtualKeyModifiers.None;
+        bool Down(VirtualKey key) => InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
+        if (Down(VirtualKey.Control)) held |= VirtualKeyModifiers.Control;
+        if (Down(VirtualKey.Menu)) held |= VirtualKeyModifiers.Menu;
+        if (Down(VirtualKey.Shift)) held |= VirtualKeyModifiers.Shift;
+        return held;
+    }
 
     private async Task ShowShortcutsAsync()
     {
@@ -115,9 +131,81 @@ public sealed partial class MainWindow
 
         var table = ShortcutTable;
         var list = new StackPanel();
+        DialogFrame? dialog = null;
+        string? recording = null; // the command whose key box waits for a key
+        var status = Ui.Text(Root, "Click a key to change it.", "FG.A3");
+        status.TextWrapping = TextWrapping.Wrap;
+        status.Margin = new Thickness(0, 0, 0, 16);
+        AutomationProperties.SetAutomationId(status, "ShortcutStatus");
+
+        void StopRecording()
+        {
+            recording = null;
+            // Esc goes on to the dialog's own key handler after this one: it is let go once that has run.
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                _recordingKey = false;
+                if (dialog is not null) dialog.KeepsEscape = false;
+            });
+        }
+
+        // A key box: click it, then press the new key (Backspace removes the key, Esc keeps the old one).
+        FrameworkElement KeyCell(string id, string action, string keys, bool canChange)
+        {
+            var box = KeyBox(keys);
+            if (!canChange) return box;
+            var button = new Button
+            {
+                Style = Ui.S("PlainButton"), Padding = new Thickness(0), CornerRadius = new CornerRadius(6),
+                HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                VerticalContentAlignment = VerticalAlignment.Stretch, Content = box,
+            };
+            AutomationProperties.SetAutomationId(button, "key:" + id);
+            AutomationProperties.SetName(button, keys.Length > 0 ? keys : Loc.T("No key"));
+            AutomationProperties.SetHelpText(button, Loc.T(action));
+            button.Click += (_, _) =>
+            {
+                if (recording is not null) { Fill(); }
+                recording = id;
+                _recordingKey = true;
+                if (dialog is not null) dialog.KeepsEscape = true;
+                ((TextBlock)box.Child).Text = Loc.T("Press a key");
+                box.Background = Ui.B(Root, "Accent.Main");
+                status.Text = Loc.T("Press the new key. Backspace removes the key; Esc keeps it.");
+                button.Focus(FocusState.Programmatic);
+            };
+            button.PreviewKeyDown += (_, e) =>
+            {
+                if (recording != id) return;
+                var key = e.Key;
+                if (key is VirtualKey.Shift or VirtualKey.Control or VirtualKey.Menu or VirtualKey.LeftShift or VirtualKey.RightShift
+                    or VirtualKey.LeftControl or VirtualKey.RightControl or VirtualKey.LeftMenu or VirtualKey.RightMenu
+                    or VirtualKey.LeftWindows or VirtualKey.RightWindows) return; // wait for the key itself
+                e.Handled = true;
+                if (key == VirtualKey.Tab) { StopRecording(); Fill(); return; }
+                if (key == VirtualKey.Escape)
+                {
+                    StopRecording();
+                    status.Text = Loc.T("The key stays as it was.");
+                    Fill();
+                    return;
+                }
+                KeyChord? chord = key == VirtualKey.Back ? null : new KeyChord(key, HeldModifiers());
+                StopRecording();
+                var from = SetCustomKey(id, chord);
+                table = ShortcutTable;
+                status.Text = chord is not { } given ? string.Format(Loc.T("\"{0}\" has no key now."), Loc.T(action))
+                    : from is null ? string.Format(Loc.T("\"{0}\" is now {1}."), Loc.T(action), given)
+                    : string.Format(Loc.T("\"{0}\" is now {1}; \"{2}\" lost it."), Loc.T(action), given, Loc.T(from));
+                Fill();
+            };
+            return button;
+        }
+
         void Fill()
         {
             list.Children.Clear();
+            list.Children.Add(status);
             var query = search.Text.Trim();
             list.Children.Add(ShortcutRow(Ui.Text(Root, "Action", "FG.A3"), Ui.Text(Root, "Hotkey", "FG.A3"), Ui.Text(Root, "Global Hotkey", "FG.A3"), header: true));
             var any = false;
@@ -134,9 +222,9 @@ public sealed partial class MainWindow
                 title.Margin = new Thickness(0, 40, 0, 20);
                 list.Children.Add(title);
                 var group = new StackPanel { Spacing = 14 };
-                foreach (var (action, keys) in shown)
+                foreach (var (id, action, keys, canChange) in shown)
                 {
-                    group.Children.Add(ShortcutRow(Ui.Text(Root, action, "Text.Heading"), KeyBox(keys), KeyBox(""), header: false));
+                    group.Children.Add(ShortcutRow(Ui.Text(Root, action, "Text.Heading"), KeyCell(id, action, keys, canChange), KeyBox(""), header: false));
                 }
                 list.Children.Add(group);
             }
@@ -154,11 +242,12 @@ public sealed partial class MainWindow
                 .ToList(), 200);
         Fill();
 
-        var dialog = new DialogFrame(Root, "Keyboard Shortcuts", list, null, 1048, toolbar, cancel: "Close", scroll: true);
+        dialog = new DialogFrame(Root, "Keyboard Shortcuts", list, null, 1048, toolbar, cancel: "Close", scroll: true);
         dialog.MaxWidth = Math.Max(400, Root.ActualWidth - 48);
         dialog.Height = Math.Min(800, Math.Max(360, Root.ActualHeight - 96));
         dialog.Loaded += (_, _) => search.Focus(FocusState.Programmatic);
         await ShowDialogAsync(dialog);
+        _recordingKey = false;
     }
 
     /// <summary>Action, then the two 270px key boxes (Figma: at 379 and 738 of 1008).</summary>

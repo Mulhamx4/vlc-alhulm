@@ -91,7 +91,14 @@ public sealed partial class MainWindow
                 await ShowShortcutsAsync();
                 break;
             case "controls/reset-all-shortcuts":
-                await ShowMessageAsync("Keyboard shortcuts", "The shortcuts are the defaults; there is nothing to reset yet.");
+                if (CustomKeysSettings.All(s => _settings.String(s).Length == 0))
+                {
+                    await ShowMessageAsync("Keyboard shortcuts", "The shortcuts are the defaults; there is nothing to reset yet.");
+                }
+                else if (await ConfirmAsync("Reset all shortcuts?", "Every key you changed goes back to its default, in both shortcut styles.", "Reset"))
+                {
+                    ResetCustomKeys();
+                }
                 break;
             case "performance/rescan-plugins":
                 await ShowMessageAsync("VLC plugins", "VLC looks for plugins each time the player starts. Restart VLC الحلم to pick up new ones.");
