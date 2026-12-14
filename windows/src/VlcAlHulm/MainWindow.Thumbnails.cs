@@ -54,7 +54,7 @@ public sealed partial class MainWindow
 
     /// <summary>A frame of the video or the album art from the Windows thumbnail cache; null when Windows
     /// has only an icon for the file.</summary>
-    private static async Task<ImageSource?> ShellPictureAsync(string path, uint size)
+    internal static async Task<ImageSource?> ShellPictureAsync(string path, uint size)
     {
         try
         {

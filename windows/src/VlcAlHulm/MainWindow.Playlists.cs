@@ -66,6 +66,12 @@ public sealed partial class MainWindow
 
     private void CancelDialog() => DialogStack.Cancel();
 
+    // Plan 1 note 18: Info and Properties (Files/InfoSheet.cs).
+    private InfoSheet? _info;
+    private InfoSheet Info => _info ??= new InfoSheet(Root, _engine, DialogStack);
+    private Task ShowFolderInfoAsync(string folder) => Info.ShowFolderInfoAsync(folder);
+    private Task ShowPropertiesAsync(string path) => Info.ShowPropertiesAsync(path);
+
     private void DialogOverlay_Tapped(object sender, TappedRoutedEventArgs e)
     {
         if (ReferenceEquals(e.OriginalSource, DialogOverlay)) CancelDialog();

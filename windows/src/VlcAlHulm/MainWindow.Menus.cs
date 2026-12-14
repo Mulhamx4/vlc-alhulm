@@ -55,7 +55,7 @@ public sealed partial class MainWindow
         return items;
     }
 
-    private static string DisplayName(string source) =>
+    internal static string DisplayName(string source) =>
         Uri.TryCreate(source, UriKind.Absolute, out var uri) && !uri.IsFile ? source : Path.GetFileName(source);
 
     // ───────────────────────────── Right-click menu (Figma "right-click menu") ─────────────────────────────

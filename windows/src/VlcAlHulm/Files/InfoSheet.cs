@@ -9,19 +9,24 @@ using VlcAlHulm.Engine;
 using VlcAlHulm.Player;
 using VlcAlHulm.Settings;
 using Windows.ApplicationModel.DataTransfer;
+using MediaLibrary = VlcAlHulm.Library.Library;
 
-namespace VlcAlHulm;
+namespace VlcAlHulm.Files;
 
 /// <summary>
 /// Plan 1 note 18: Info for a folder and Properties for a file, as one sheet in the app's own dialog
 /// (F0.2): a picture or icon with the name, the facts in labelled rows, and the path with Copy and
 /// Show in Explorer. A file's streams and tags come from libvlc's parser (<see cref="PlayerEngine.ParseAsync"/>).
+/// Plan 5, C3: its own class.
 /// </summary>
-public sealed partial class MainWindow
+/// <param name="root">Gives the theme's brushes and the window's height.</param>
+/// <param name="engine">Reads a file's streams and tags.</param>
+/// <param name="dialogs">The app's dialog host.</param>
+internal sealed class InfoSheet(FrameworkElement root, PlayerEngine engine, Dialogs dialogs)
 {
     private sealed record InfoSection(string? Heading, List<(string Label, string Value)> Rows);
 
-    private async Task ShowFolderInfoAsync(string folder)
+    public async Task ShowFolderInfoAsync(string folder)
     {
         var info = new DirectoryInfo(folder);
         var (videos, songs, folders, bytes) = await Task.Run(() =>
@@ -35,8 +40,8 @@ public sealed partial class MainWindow
             foreach (var item in info.EnumerateFileSystemInfos("*", options))
             {
                 if (item is DirectoryInfo) { d++; continue; }
-                if (Library.Library.IsVideo(item.FullName)) v++;
-                else if (Library.Library.IsPlayable(item.FullName)) m++;
+                if (MediaLibrary.IsVideo(item.FullName)) v++;
+                else if (MediaLibrary.IsPlayable(item.FullName)) m++;
                 try { size += ((FileInfo)item).Length; } catch (IOException) { }
             }
             return (v, m, d, size);
@@ -46,37 +51,37 @@ public sealed partial class MainWindow
             ("Videos", videos.ToString(CultureInfo.CurrentCulture)),
             ("Songs", songs.ToString(CultureInfo.CurrentCulture)),
             ("Folders", folders.ToString(CultureInfo.CurrentCulture)),
-            ("Size", FormatSize(bytes)),
+            ("Size", MainWindow.FormatSize(bytes)),
             ("Modified", info.LastWriteTime.ToString("g", CultureInfo.CurrentCulture)),
         };
         var name = info.Name.Length > 0 ? info.Name : folder;
         await ShowInfoAsync("Info", name, Loc.T("Folder"), "folder", null, [new InfoSection(null, rows)], folder, isFolder: true);
     }
 
-    private async Task ShowPropertiesAsync(string path)
+    public async Task ShowPropertiesAsync(string path)
     {
         if (!File.Exists(path))
         {
-            await ShowMessageAsync(DisplayName(path), path);
+            await dialogs.ShowMessageAsync(MainWindow.DisplayName(path), path);
             return;
         }
         var info = new FileInfo(path);
-        var factsTask = _engine.ParseAsync(path);
-        var pictureTask = ShellPictureAsync(path, 256);
+        var factsTask = engine.ParseAsync(path);
+        var pictureTask = MainWindow.ShellPictureAsync(path, 256);
         var facts = await factsTask;
         var picture = await pictureTask;
         var music = Glyphs.ForEntry(false, path) == "music";
 
         var general = new List<(string, string)>
         {
-            ("Size", FormatSize(info.Length)),
+            ("Size", MainWindow.FormatSize(info.Length)),
             ("Modified", info.LastWriteTime.ToString("g", CultureInfo.CurrentCulture)),
         };
         var kind = Loc.T(music ? "Song" : "Video");
         if (facts is { Duration: > 0 })
         {
-            general.Insert(0, ("Duration", Format(facts.Duration)));
-            kind += " · " + Format(facts.Duration);
+            general.Insert(0, ("Duration", MainWindow.Format(facts.Duration)));
+            kind += " · " + MainWindow.Format(facts.Duration);
         }
         var sections = new List<InfoSection> { new(null, general) };
         if (facts is not null && facts.Streams.Count > 0)
@@ -125,13 +130,13 @@ public sealed partial class MainWindow
         var body = new StackPanel { Spacing = 18 };
 
         // The head: the picture (or the icon) beside the name and what it is.
-        var box = new Grid { Width = 112, Height = 63, CornerRadius = new CornerRadius(6), Background = Ui.B(Root, "BG.A1") };
-        box.Children.Add(new VIcon { Glyph = glyph, Size = 28, Foreground = Ui.B(Root, "FG.A3") });
+        var box = new Grid { Width = 112, Height = 63, CornerRadius = new CornerRadius(6), Background = Ui.B(root, "BG.A1") };
+        box.Children.Add(new VIcon { Glyph = glyph, Size = 28, Foreground = Ui.B(root, "FG.A3") });
         if (picture is not null) box.Children.Add(new Image { Source = picture, Stretch = Stretch.UniformToFill });
-        var nameText = Ui.Text(Root, name, "FG.A1", 17, semibold: true);
+        var nameText = Ui.Text(root, name, "FG.A1", 17, semibold: true);
         nameText.TextWrapping = TextWrapping.Wrap;
         nameText.IsTextSelectionEnabled = true;
-        var titles = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center, Children = { nameText, Ui.Text(Root, kind, "FG.A3", 13) } };
+        var titles = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center, Children = { nameText, Ui.Text(root, kind, "FG.A3", 13) } };
         var head = new Grid { ColumnSpacing = 16 };
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         head.ColumnDefinitions.Add(new ColumnDefinition());
@@ -143,17 +148,17 @@ public sealed partial class MainWindow
         foreach (var section in sections)
         {
             var panel = new StackPanel { Spacing = 8 };
-            if (section.Heading is { } heading) panel.Children.Add(Kit.Heading(Root, heading));
+            if (section.Heading is { } heading) panel.Children.Add(Kit.Heading(root, heading));
             foreach (var (label, value) in section.Rows) panel.Children.Add(InfoRow(label, value));
             body.Children.Add(panel);
         }
 
         // Where it is, with Copy and Show in Explorer.
-        var pathText = Ui.Text(Root, path, "FG.A1");
+        var pathText = Ui.Text(root, path, "FG.A1");
         pathText.TextWrapping = TextWrapping.Wrap;
         pathText.IsTextSelectionEnabled = true;
         AutomationProperties.SetName(pathText, $"Location: {path}");
-        var copy = Kit.Tool(Root, "copy", "Copy path", () => { });
+        var copy = Kit.Tool(root, "copy", "Copy path", () => { });
         copy.Click += async (_, _) =>
         {
             var package = new DataPackage();
@@ -164,7 +169,7 @@ public sealed partial class MainWindow
             await Task.Delay(1500);
             icon.Glyph = "copy";
         };
-        var explorer = Kit.Tool(Root, "open", "Show in Explorer", () =>
+        var explorer = Kit.Tool(root, "open", "Show in Explorer", () =>
             Process.Start(new ProcessStartInfo("explorer.exe", isFolder ? $"\"{path}\"" : $"/select,\"{path}\"") { UseShellExecute = false }));
         var where = new Grid { ColumnSpacing = 8 };
         where.ColumnDefinitions.Add(new ColumnDefinition());
@@ -173,11 +178,11 @@ public sealed partial class MainWindow
         Grid.SetColumn(tools, 1);
         where.Children.Add(pathText);
         where.Children.Add(tools);
-        body.Children.Add(new StackPanel { Spacing = 8, Children = { Kit.Heading(Root, "Location"), where } });
+        body.Children.Add(new StackPanel { Spacing = 8, Children = { Kit.Heading(root, "Location"), where } });
 
-        var dialog = new DialogFrame(Root, title, body, null, 600, cancel: "Close", scroll: true);
-        dialog.MaxHeight = Math.Max(240, Root.ActualHeight - 96);
-        await ShowDialogAsync(dialog);
+        var dialog = new DialogFrame(root, title, body, null, 600, cancel: "Close", scroll: true);
+        dialog.MaxHeight = Math.Max(240, root.ActualHeight - 96);
+        await dialogs.ShowAsync(dialog);
     }
 
     /// <summary>A label (140 px, dim) and its value (wrapped, selectable so it can be copied).</summary>
@@ -186,9 +191,9 @@ public sealed partial class MainWindow
         var row = new Grid { ColumnSpacing = 12 };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(140) });
         row.ColumnDefinitions.Add(new ColumnDefinition());
-        var name = Ui.Text(Root, Loc.T(label), "FG.A3");
+        var name = Ui.Text(root, Loc.T(label), "FG.A3");
         name.VerticalAlignment = VerticalAlignment.Top;
-        var text = Ui.Text(Root, value, "FG.A1");
+        var text = Ui.Text(root, value, "FG.A1");
         text.TextWrapping = TextWrapping.Wrap;
         text.IsTextSelectionEnabled = true;
         text.VerticalAlignment = VerticalAlignment.Top;
