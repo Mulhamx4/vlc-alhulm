@@ -139,29 +139,15 @@ public sealed partial class MainWindow
 
     // ───────────────────────────── Sorting ─────────────────────────────
 
-    /// <summary>Tags read from music files for the Artist / Album / Track / Disc orders.</summary>
-    private readonly record struct MusicTags(string Artist, string Album, uint Track, uint Disc);
-
     private readonly Dictionary<string, MusicTags> _tags = new(StringComparer.OrdinalIgnoreCase);
     private bool _loadingTags;
-
-    private static readonly string[] VideoSorts =
-        ["Unwatched First", "Watched First", "Newest First", "Oldest First", "Title A-Z", "Title Z-A", "URI Ascending", "URI Descending"];
-
-    private static readonly string[] MusicSorts =
-    [
-        "Unwatched First", "Watched First", "Newest First", "Oldest First", "Title A-Z", "Title Z-A",
-        "Artist A-Z", "Artist Z-A", "Album A-Z", "Album Z-A", "Track Number Ascending", "Track Number Descending",
-        "URI Ascending", "URI Descending", "Disc Number Ascending", "Disc Number Descending",
-    ];
 
     /// <summary>The chosen order, kept in settings.json; a music-only order falls back to Title in Videos.</summary>
     private string SortOrder
     {
         get
         {
-            var sort = _settings.String("library/sort");
-            return (_section == Section.Music ? MusicSorts : VideoSorts).Contains(sort) ? sort : "Title A-Z";
+            return LibrarySort.Pick(_settings.String("library/sort"), _section == Section.Music);
         }
     }
 
@@ -169,7 +155,7 @@ public sealed partial class MainWindow
     {
         var current = SortOrder;
         MenuSheet.ShowAt(Root, (FrameworkElement)sender,
-            (_section == Section.Music ? MusicSorts : VideoSorts)
+            (_section == Section.Music ? LibrarySort.MusicOrders : LibrarySort.VideoOrders)
                 .Select(s => new MenuEntry(s, Checked: s == current, Invoke: () => SetSortOrder(s)))
                 .ToList(), 265);
     }
@@ -180,33 +166,8 @@ public sealed partial class MainWindow
         ApplyFilter();
     }
 
-    /// <summary>Folders first, then the files in the chosen order (the name breaks ties).</summary>
-    private IEnumerable<MediaEntry> Sorted(IEnumerable<MediaEntry> items)
-    {
-        var sort = SortOrder;
-        var byName = StringComparer.CurrentCultureIgnoreCase;
-        var folders = items.OrderBy(e => !e.IsFolder);
-        IOrderedEnumerable<MediaEntry> sorted = sort switch
-        {
-            "Unwatched First" => folders.ThenBy(e => !e.IsFolder && _recent.Contains(e.Path)),
-            "Watched First" => folders.ThenBy(e => e.IsFolder || !_recent.Contains(e.Path)),
-            "Newest First" => folders.ThenByDescending(e => Modified(e)),
-            "Oldest First" => folders.ThenBy(e => Modified(e)),
-            "Title Z-A" => folders.ThenByDescending(e => e.Name, byName),
-            "Artist A-Z" => folders.ThenBy(e => Tag(e).Artist.Length == 0).ThenBy(e => Tag(e).Artist, byName),
-            "Artist Z-A" => folders.ThenBy(e => Tag(e).Artist.Length == 0).ThenByDescending(e => Tag(e).Artist, byName),
-            "Album A-Z" => folders.ThenBy(e => Tag(e).Album.Length == 0).ThenBy(e => Tag(e).Album, byName),
-            "Album Z-A" => folders.ThenBy(e => Tag(e).Album.Length == 0).ThenByDescending(e => Tag(e).Album, byName),
-            "Track Number Ascending" => folders.ThenBy(e => Tag(e).Track == 0).ThenBy(e => Tag(e).Track),
-            "Track Number Descending" => folders.ThenBy(e => Tag(e).Track == 0).ThenByDescending(e => Tag(e).Track),
-            "Disc Number Ascending" => folders.ThenBy(e => Tag(e).Disc == 0).ThenBy(e => Tag(e).Disc).ThenBy(e => Tag(e).Track),
-            "Disc Number Descending" => folders.ThenBy(e => Tag(e).Disc == 0).ThenByDescending(e => Tag(e).Disc).ThenBy(e => Tag(e).Track),
-            "URI Ascending" => folders.ThenBy(e => e.Path, StringComparer.OrdinalIgnoreCase),
-            "URI Descending" => folders.ThenByDescending(e => e.Path, StringComparer.OrdinalIgnoreCase),
-            _ => folders,
-        };
-        return sort == "Title Z-A" ? sorted : sorted.ThenBy(e => e.Name, byName);
-    }
+    /// <summary>Folders first, then the files in the chosen order (Core's LibrarySort, with tests).</summary>
+    private IEnumerable<MediaEntry> Sorted(IEnumerable<MediaEntry> items) => LibrarySort.Sort(items, SortOrder, _recent.Contains, Modified, Tag);
 
     private static DateTime Modified(MediaEntry entry) =>
         entry.IsFolder ? Directory.GetLastWriteTime(entry.Path) : File.GetLastWriteTime(entry.Path);
