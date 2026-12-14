@@ -11,6 +11,11 @@ public readonly record struct KeyChord(VirtualKey Key, VirtualKeyModifiers Modif
 {
     private const VirtualKey Comma = (VirtualKey)188, Period = (VirtualKey)190, Slash = (VirtualKey)191, Backslash = (VirtualKey)220;
 
+    /// <summary>As numbers, for Core's Shortcuts rules.</summary>
+    public KeyCode Code => new((int)Key, (int)Modifiers, BySystem);
+
+    public static KeyChord From(KeyCode code) => new((VirtualKey)code.Key, (VirtualKeyModifiers)code.Modifiers, code.BySystem);
+
     /// <summary>"Ctrl + O", "Shift + ←", "&lt;" (Shift + comma reads as the character it types).</summary>
     public override string ToString() => string.Join(" + ", Caps(upper: false));
 

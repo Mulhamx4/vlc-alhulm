@@ -19,7 +19,7 @@ public sealed partial class MainWindow
     private List<PlayerCommand>? _commands;
 
     /// <summary>In the Keyboard Shortcuts dialog's order: by section, then as listed.</summary>
-    private List<PlayerCommand> Commands => _commands ??= WithCustomKeys(BuildCommands());
+    private List<PlayerCommand> Commands => _commands ??= WithCustomKeys(BuildCommands(YouTubeKeys));
 
     private PlayerCommand Command(string id) => Commands.First(c => c.Id == id);
 
@@ -33,12 +33,12 @@ public sealed partial class MainWindow
     /// <summary>"YouTube" (the default, plan 1 Y4 / Q6) or "VLC": which keys the commands answer to.</summary>
     private bool YouTubeKeys => _settings.String("controls/shortcut-style") != "VLC";
 
-    private List<PlayerCommand> BuildCommands()
+    private List<PlayerCommand> BuildCommands(bool youTube)
     {
         static KeyChord K(VirtualKey key, VirtualKeyModifiers modifiers = VirtualKeyModifiers.None) => new(key, modifiers);
         Action Skip(string setting, double fallback, int sign) => () => _engine.SkipBy(sign * SkipAmount(setting, fallback));
         Action Seconds(int seconds) => () => _engine.SkipBy(TimeSpan.FromSeconds(seconds));
-        var yt = YouTubeKeys;
+        var yt = youTube;
         // The keys of one style; the other style leaves the command without keys (a button or menu can still run it).
         KeyChord[] Vlc(params KeyChord[] keys) => yt ? [] : keys;
         KeyChord[] Yt(params KeyChord[] keys) => yt ? keys : [];
@@ -131,33 +131,20 @@ public sealed partial class MainWindow
 
     private static readonly string[] CustomKeysSettings = ["shortcuts/custom-youtube", "shortcuts/custom-vlc"];
 
-    private Dictionary<string, KeyChord?> CustomKeys()
-    {
-        var keys = new Dictionary<string, KeyChord?>();
-        foreach (var entry in _settings.String(CustomKeysSetting).Split(';', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var parts = entry.Split('=', 2);
-            if (parts.Length != 2) continue;
-            var chord = parts[1].Split(':');
-            keys[parts[0]] = chord.Length == 2 && int.TryParse(chord[0], out var modifiers) && int.TryParse(chord[1], out var key)
-                ? new KeyChord((VirtualKey)key, (VirtualKeyModifiers)modifiers)
-                : null;
-        }
-        return keys;
-    }
+    private Dictionary<string, KeyCode?> CustomKeys() => Shortcuts.Parse(_settings.String(CustomKeysSetting));
 
     /// <summary>A command's keys can change unless a key steps through it (0 … 9) or Windows owns it (Alt + F4).</summary>
     private static bool KeysCanChange(PlayerCommand command) => command.RunKey is null && !command.Keys.Any(k => k.BySystem);
 
-    /// <summary>The changed keys over the defaults; a key given to one command leaves the command that had it.</summary>
+    private static CommandKeys KeysOf(PlayerCommand command) => new(command.Id, [.. command.Keys.Select(k => k.Code)], KeysCanChange(command));
+
+    /// <summary>The changed keys over the defaults (Core's Shortcuts.Apply); a key given to one command leaves the command that had it.</summary>
     private List<PlayerCommand> WithCustomKeys(List<PlayerCommand> commands)
     {
         var custom = CustomKeys();
         if (custom.Count == 0) return commands;
-        var given = custom.Values.OfType<KeyChord>().ToHashSet();
-        return commands.Select(c => custom.TryGetValue(c.Id, out var chord) && KeysCanChange(c)
-            ? c with { Keys = chord is { } k ? [k] : [] }
-            : c with { Keys = c.Keys.Where(k => !given.Contains(k)).ToArray() }).ToList();
+        var keys = Shortcuts.Apply([.. commands.Select(KeysOf)], custom);
+        return [.. commands.Select((c, i) => c with { Keys = [.. keys[i].Keys.Select(KeyChord.From)] })];
     }
 
     /// <summary>
@@ -166,15 +153,23 @@ public sealed partial class MainWindow
     /// </summary>
     private string? SetCustomKey(string id, KeyChord? chord)
     {
-        var from = chord is { } k ? Commands.FirstOrDefault(c => c.Id != id && c.Keys.Contains(k)) : null;
-        var custom = CustomKeys();
-        custom[id] = chord;
-        // A default key leaves its command by itself (WithCustomKeys); a changed one is written as gone.
-        if (from is not null && custom.ContainsKey(from.Id)) custom[from.Id] = null;
-        _settings.Set(CustomKeysSetting, string.Join(";", custom.Select(p =>
-            p.Value is { } v ? $"{p.Key}={(int)v.Modifiers}:{(int)v.Key}" : $"{p.Key}=")));
+        var (custom, from) = Shortcuts.Assign([.. Commands.Select(KeysOf)], CustomKeys(), id, chord?.Code);
+        var fromName = from is null ? null : Command(from).Name;
+        _settings.Set(CustomKeysSetting, Shortcuts.Format(custom));
         AddShortcuts();
-        return from?.Name;
+        return fromName;
+    }
+
+    /// <summary>Plan 5, C7: a command id used twice or a key on two commands, in either style, is written to the log at start.</summary>
+    private void CheckCommands()
+    {
+        foreach (var youTube in new[] { true, false })
+        {
+            var commands = BuildCommands(youTube);
+            var problems = Shortcuts.Problems([.. commands.Select(KeysOf)]);
+            foreach (var problem in problems) Log.Warn("commands", $"{(youTube ? "YouTube" : "VLC")} keys: {problem}");
+            Log.Debug("commands", $"{(youTube ? "YouTube" : "VLC")} keys: {commands.Count} commands checked, {problems.Count} problems");
+        }
     }
 
     /// <summary>Settings › Reset all shortcuts: the keys of both styles back to their defaults. False when none had changed.</summary>

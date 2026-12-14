@@ -100,6 +100,14 @@ try {
         }
         finally { Quit $p }
     }
+
+    # The command list is checked at start (Shortcuts.Problems, both styles); with Debug details it says so.
+    Fresh @{ 'global/save-a-log' = $true; 'global/log-details' = 'Everything (debug)' }
+    $p = Launch ''
+    try { Start-Sleep 2 } finally { Quit $p }
+    $log = Join-Path $Data 'logs\app.log'
+    "command check in the log:"
+    if (Test-Path $log) { Get-Content $log | Where-Object { $_ -match 'commands' } | ForEach-Object { "    $_" } } else { "    (no log at $log)" }
 }
 finally {
     if (Test-Path $Data) {

@@ -175,6 +175,7 @@ public sealed partial class MainWindow : Window
         BuildNav();
         ApplyView();
         LoadBars();
+        CheckCommands();
         AddShortcuts();
         UpdateVolumeIcon();
         ShowSection(Section.Videos);
