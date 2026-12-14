@@ -19,7 +19,7 @@ jobs:
         # VideoLAN.LibVLC.Windows 3.0.x ships x86/x64 native builds only; ARM64 waits for libvlc 4.
         platform: [x64]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v4
         with:
