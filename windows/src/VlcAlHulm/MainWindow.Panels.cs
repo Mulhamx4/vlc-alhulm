@@ -123,7 +123,7 @@ public sealed partial class MainWindow
         }
     }
 
-    private void Engine_TracksChanged(object? sender, EventArgs e)
+    private void ShowTracks()
     {
         if (_panelKind == PanelKind.Tracks || (_panelKind == PanelKind.Queue && _panel?.Selected == "chapters")) _panel?.Refresh();
         ShowAvailability();
@@ -252,8 +252,7 @@ public sealed partial class MainWindow
         var speed = new SettingSlider((rate - 0.25) / 1.75, SpeedTicks, "Speed slider", 352, @default: (1 - 0.25) / 1.75);
         speed.Committed += (_, v) =>
         {
-            _engine.Rate = Math.Round((0.25 + 1.75 * v) * 20) / 20;
-            _panel?.Refresh();
+            _engine.Rate = Math.Round((0.25 + 1.75 * v) * 20) / 20; // the page refreshes from StateChanged
         };
         page.Children.Add(speed);
         return page;

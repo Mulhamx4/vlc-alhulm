@@ -475,7 +475,7 @@
                 <TextBlock x:Name="Duration" Grid.Column="2" Style="{StaticResource TimeBox}" Text="00:00:00" />
             </Grid>
             <StackPanel x:Name="VolumeItem" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <Button Style="{StaticResource IconButton}" Padding="0" Click="Mute_Click" ToolTipService.ToolTip="Mute (M)">
+                <Button x:Name="MuteButton" Style="{StaticResource IconButton}" Padding="0" Click="Mute_Click" ToolTipService.ToolTip="Mute (M)">
                     <c:VIcon x:Name="VolumeIcon" Glyph="volume.high" />
                 </Button>
                 <c:VolumeBar x:Name="Volume" Changed="Volume_Changed" />

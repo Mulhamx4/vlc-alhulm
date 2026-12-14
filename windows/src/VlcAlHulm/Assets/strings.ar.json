@@ -900,5 +900,6 @@
   "Something went wrong": "حدث خطأ",
   "VLC الحلم ran into a problem and carried on. The details are in the log.": "واجه VLC الحلم مشكلة وتابع العمل. التفاصيل في السجل.",
   "Open logs folder": "فتح مجلد السجلات",
-  "Continue Watching prompt": "تنبيه متابعة المشاهدة"
+  "Continue Watching prompt": "تنبيه متابعة المشاهدة",
+  "Muted": "مكتوم"
 }

@@ -120,8 +120,6 @@ public sealed partial class MainWindow : Window
 
         _engine = new PlayerEngine(DispatcherQueue);
         _engine.StateChanged += Engine_StateChanged;
-        _engine.TimeChanged += Engine_TimeChanged;
-        _engine.TracksChanged += Engine_TracksChanged;
         _sleepTimer.OnTick(() => SleepTimer_Tick(_sleepTimer, EventArgs.Empty));
         Closed += (_, _) => { RememberProgress(); _engine.Dispose(); };
 
@@ -653,7 +651,19 @@ public sealed partial class MainWindow : Window
         if (index >= 0 && next >= 0 && next < _queue.Count) Play(_queue[next], _queue);
     }
 
-    private void Engine_StateChanged(object? sender, PlaybackState state)
+    /// <summary>Plan 5, C4: one place the bars and the mini player follow the player from.</summary>
+    private void Engine_StateChanged(object? sender, PlayerChange change)
+    {
+        var state = change.State;
+        if (change.Has(PlayerParts.Status)) ShowStatus(state.Status);
+        if (change.Has(PlayerParts.Time)) ShowTime(state.Time, state.Length);
+        if (change.Has(PlayerParts.Tracks)) ShowTracks();
+        if (change.Has(PlayerParts.Audio)) UpdateVolumeIcon();
+        // A speed key pressed while Player Settings › Playback is open moves its speed too.
+        if (change.Has(PlayerParts.Rate) && _panelKind == PanelKind.Settings && _panel?.Selected == "playback") _panel.Refresh();
+    }
+
+    private void ShowStatus(PlaybackState state)
     {
         PlayIcon.Glyph = MiniPlayIcon.Glyph = state == PlaybackState.Playing ? "pause" : "play";
         ShowBars(); // paused, the controls come back and stay; playing, the idle count starts
@@ -665,8 +675,9 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void Engine_TimeChanged(object? sender, (long Time, long Length) t)
+    private void ShowTime(long time, long length)
     {
+        var t = (Time: time, Length: length);
         ShowTimes(t.Time, t.Length);
         var ratio = t.Length > 0 ? (double)t.Time / t.Length : 0;
         Seek.Value = ratio;
@@ -688,7 +699,7 @@ public sealed partial class MainWindow : Window
     {
         _engine.Volume = value;
         _engine.Mute = false;
-        UpdateVolumeIcon();
+        UpdateVolumeIcon(); // also when the engine's volume did not change: the bar may have moved before playback
     }
 
     /// <summary>
@@ -698,6 +709,8 @@ public sealed partial class MainWindow : Window
     private void UpdateVolumeIcon()
     {
         VolumeIcon.Glyph = VolumeGlyph;
+        // A screen reader hears the state the icon draws.
+        AutomationProperties.SetItemStatus(MuteButton, _engine.Mute ? Loc.T("Muted") : "");
     }
 
     private string VolumeGlyph => _engine.Mute || Volume.Value <= 0 ? "volume.mute"
@@ -707,8 +720,7 @@ public sealed partial class MainWindow : Window
 
     private void ToggleMute()
     {
-        _engine.Mute = !_engine.Mute;
-        UpdateVolumeIcon();
+        _engine.Mute = !_engine.Mute; // the icon follows from StateChanged
     }
 
     private void ChangeVolume(double delta)

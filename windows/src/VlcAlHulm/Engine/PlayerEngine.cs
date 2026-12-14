@@ -29,9 +29,15 @@ public sealed class PlayerEngine : IDisposable
 
     public PlayerEngine(DispatcherQueue ui) => _ui = ui;
 
-    public event EventHandler<PlaybackState>? StateChanged;
-    /// <summary>Current time and total length, in milliseconds.</summary>
-    public event EventHandler<(long Time, long Length)>? TimeChanged;
+    /// <summary>Plan 5, C4: every change the UI shows (status, time, tracks, volume, speed), with what it touched.</summary>
+    public event EventHandler<PlayerChange>? StateChanged;
+
+    /// <summary>The player now, as <see cref="StateChanged"/> last told it.</summary>
+    public PlayerState Current => new(State, CurrentSource, _time, _length, IsSeekable, _volume, _mute, _rate,
+        AudioTrack, SubtitleTrack, _chapters);
+
+    private long _time, _length;
+    private int _chapters; // counted when the tracks change, not on every time tick
 
     public MediaPlayer? MediaPlayer => _player;
     public PlaybackState State { get; private set; } = PlaybackState.Idle;
@@ -214,11 +220,20 @@ public sealed class PlayerEngine : IDisposable
         PostTime(target); // the target: Time may still read the old value
     }
 
-    /// <summary>Volume 0..1.25 (VLC allows up to 125% in its UI).</summary>
+    private double _volume = 1;
+
+    /// <summary>Volume 0..1.25 (VLC allows up to 125% in its UI). Kept here, applied when the player starts.</summary>
     public double Volume
     {
-        get => (_player?.Volume ?? 100) / 100.0;
-        set { if (_player is not null) _player.Volume = (int)Math.Round(Math.Clamp(value, 0, 1.25) * 100); }
+        get => _volume;
+        set
+        {
+            var volume = Math.Clamp(value, 0, 1.25);
+            var changed = Math.Abs(volume - _volume) > 0.0001;
+            _volume = volume;
+            if (_player is not null) _player.Volume = (int)Math.Round(volume * 100);
+            if (changed) Raise(PlayerParts.Audio);
+        }
     }
 
     private bool _mute;
@@ -229,8 +244,10 @@ public sealed class PlayerEngine : IDisposable
         get => _mute;
         set
         {
+            var changed = _mute != value;
             _mute = value;
             if (_player is not null) _player.Mute = value;
+            if (changed) Raise(PlayerParts.Audio);
         }
     }
 
@@ -242,8 +259,11 @@ public sealed class PlayerEngine : IDisposable
         get => _rate;
         set
         {
-            _rate = (float)Math.Clamp(value, 0.25, 4);
+            var rate = (float)Math.Clamp(value, 0.25, 4);
+            var changed = rate != _rate;
+            _rate = rate;
             _player?.SetRate(_rate);
+            if (changed) Raise(PlayerParts.Rate);
         }
     }
 
@@ -299,8 +319,6 @@ public sealed class PlayerEngine : IDisposable
 
     // ───────────────────────────── Tracks ─────────────────────────────
 
-    /// <summary>Raised (on the UI thread) when the media's tracks appear, go or change.</summary>
-    public event EventHandler? TracksChanged;
 
     private static IReadOnlyList<MediaTrack> Tracks(TrackDescription[]? list) =>
         list?.Select(t => new MediaTrack(t.Id, string.IsNullOrWhiteSpace(t.Name) ? $"Track {t.Id}" : t.Name)).ToList() ?? [];
@@ -614,16 +632,27 @@ public sealed class PlayerEngine : IDisposable
     private void Post(PlaybackState state) => _ui.EnqueueGuarded(() =>
     {
         State = state;
-        StateChanged?.Invoke(this, state);
+        Raise(PlayerParts.Status);
     });
 
-    private void PostTracks() => _ui.EnqueueGuarded(() => TracksChanged?.Invoke(this, EventArgs.Empty));
+    private void PostTracks() => _ui.EnqueueGuarded(() =>
+    {
+        _chapters = Chapters.Count;
+        Raise(PlayerParts.Tracks);
+    });
 
     private void PostTime(long time)
     {
         var length = _player?.Length ?? 0;
-        _ui.EnqueueGuarded(() => TimeChanged?.Invoke(this, (time, length)));
+        _ui.EnqueueGuarded(() =>
+        {
+            (_time, _length) = (time, length);
+            Raise(PlayerParts.Time);
+        });
     }
+
+    /// <summary>On the UI thread: the setters are called there, and the libvlc events are posted there first.</summary>
+    private void Raise(PlayerParts what) => StateChanged?.Invoke(this, new PlayerChange(Current, what));
 
     private StreamWriter? _log;
 
