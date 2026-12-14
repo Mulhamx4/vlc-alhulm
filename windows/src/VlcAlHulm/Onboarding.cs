@@ -17,9 +17,20 @@ namespace VlcAlHulm;
 /// accent colour over a small picture of the player, then how to control playback: YouTube or VLC keys.
 /// Each step is a 1090x759 canvas laid out at the design's coordinates, centred in the window.
 /// Theme and accent apply as they are picked; Finish stores "onboarding/done".
+/// Plan 5, C3: its own class, given only what it uses.
 /// </summary>
-public sealed partial class MainWindow
+/// <param name="root">Gives the theme's brushes and the UI thread.</param>
+/// <param name="overlay">The full-window layer the steps are shown in.</param>
+/// <param name="picking">Picks the media folder (the app's browser or Windows' dialog).</param>
+/// <param name="showMessage">The app's message dialog (title, message).</param>
+/// <param name="translateSoon">Translates the window once the step is on screen.</param>
+/// <param name="finished">Called after Finish, once the overlay is gone.</param>
+internal sealed class Onboarding(FrameworkElement root, Panel overlay, SettingsStore settings, Func<FilePicking> picking,
+    Func<string, string, Task> showMessage, Action translateSoon, Action finished)
 {
+    /// <summary>"YouTube" (the default) or "VLC" keys, as Settings › Controls has them.</summary>
+    private bool YouTubeKeys => settings.String("controls/shortcut-style") != "VLC";
+
     private const double OnboardingWidth = 1090, OnboardingHeight = 759;
 
     private static readonly string[] AccentNames = ["Orange", "Red", "Yellow", "Green", "Teal", "Blue", "Purple", "Pink", "Grey"];
@@ -27,16 +38,17 @@ public sealed partial class MainWindow
     private int _onboardingStep;
     private string _onboardingFolder = "";
 
-    private void ShowOnboarding()
+    /// <summary>Opens the first step over the window.</summary>
+    public void Show()
     {
         _onboardingFolder = Library.Library.Root(Library.MediaKind.Video);
         // The language starts as Windows' own: Arabic Windows starts in Arabic.
         if (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar"
-            && _settings.String("global/interface-language") != Loc.ArabicName)
+            && settings.String("global/interface-language") != Loc.ArabicName)
         {
-            _settings.Set("global/interface-language", Loc.ArabicName);
+            settings.Set("global/interface-language", Loc.ArabicName);
         }
-        OnboardingOverlay.Visibility = Visibility.Visible;
+        overlay.Visibility = Visibility.Visible;
         ShowOnboardingStep(0);
     }
 
@@ -51,28 +63,28 @@ public sealed partial class MainWindow
             case 2: ThemeStep(canvas); break;
             default: ControlStyleStep(canvas); break;
         }
-        OnboardingOverlay.Children.Clear();
-        OnboardingOverlay.Children.Add(new Viewbox { Child = canvas, StretchDirection = StretchDirection.DownOnly });
-        TranslateSoon(); // the new step's words, in the language chosen
+        overlay.Children.Clear();
+        overlay.Children.Add(new Viewbox { Child = canvas, StretchDirection = StretchDirection.DownOnly });
+        translateSoon(); // the new step's words, in the language chosen
     }
 
     /// <summary>Rebuilt after the click that changed the theme or accent has finished (it lives in the old canvas).</summary>
     private void RefreshOnboarding() =>
-        DispatcherQueue.EnqueueGuarded(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        root.DispatcherQueue.EnqueueGuarded(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
-            if (OnboardingOverlay.Visibility == Visibility.Visible) ShowOnboardingStep(_onboardingStep);
+            if (overlay.Visibility == Visibility.Visible) ShowOnboardingStep(_onboardingStep);
         });
 
     // ───────────────────────────── 0. Language (plan 1 note 15) ─────────────────────────────
 
     private void LanguageStep(Canvas canvas)
     {
-        Place(canvas, new VIcon { Glyph = "vlc", Size = 96, Foreground = Ui.B(Root, "Accent.Logo") }, 497, 120);
+        Place(canvas, new VIcon { Glyph = "vlc", Size = 96, Foreground = Ui.B(root, "Accent.Logo") }, 497, 120);
         // Asked in both languages: whoever opens the app can read it.
         Place(canvas, Centred(Light("اختر لغة التطبيق", "Text.Strong", 30), OnboardingWidth), 0, 262);
         Place(canvas, Centred(Light("Choose the app's language", "FG.A2", 20), OnboardingWidth), 0, 312);
 
-        var current = _settings.String("global/interface-language") == Loc.ArabicName ? Loc.ArabicName : "English";
+        var current = settings.String("global/interface-language") == Loc.ArabicName ? Loc.ArabicName : "English";
         string[] languages = [Loc.ArabicName, "English"];
         for (var i = 0; i < languages.Length; i++)
         {
@@ -87,7 +99,7 @@ public sealed partial class MainWindow
     /// <summary>A 236x120 tile with the language's own name; the chosen one has the accent ring.</summary>
     private Button LanguageTile(string language, bool selected)
     {
-        var name = Ui.Text(Root, language, selected ? "Text.Strong" : "FG.A2", 26, semibold: selected);
+        var name = Ui.Text(root, language, selected ? "Text.Strong" : "FG.A2", 26, semibold: selected);
         name.HorizontalAlignment = HorizontalAlignment.Center;
         var button = new Button
         {
@@ -95,14 +107,14 @@ public sealed partial class MainWindow
             Background = null, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch,
             Content = new Border
             {
-                CornerRadius = new CornerRadius(16), Background = Ui.B(Root, "BG.A3"),
-                BorderBrush = selected ? Ui.B(Root, "Accent.Main") : Ui.B(Root, "Divider.Bright"), BorderThickness = new Thickness(selected ? 3 : 1),
+                CornerRadius = new CornerRadius(16), Background = Ui.B(root, "BG.A3"),
+                BorderBrush = selected ? Ui.B(root, "Accent.Main") : Ui.B(root, "Divider.Bright"), BorderThickness = new Thickness(selected ? 3 : 1),
                 Child = name,
             },
         };
         AutomationProperties.SetName(button, language);
         AutomationProperties.SetItemStatus(button, selected ? "Selected" : "");
-        button.Click += (_, _) => { _settings.Set("global/interface-language", language); RefreshOnboarding(); };
+        button.Click += (_, _) => { settings.Set("global/interface-language", language); RefreshOnboarding(); };
         return button;
     }
 
@@ -110,7 +122,7 @@ public sealed partial class MainWindow
 
     private void WelcomeStep(Canvas canvas)
     {
-        Place(canvas, new VIcon { Glyph = "vlc", Size = 141, Foreground = Ui.B(Root, "Accent.Logo") }, 475, 116);
+        Place(canvas, new VIcon { Glyph = "vlc", Size = 141, Foreground = Ui.B(root, "Accent.Logo") }, 475, 116);
         Place(canvas, Centred(Light("Welcome to VLC!", "Text.Strong", 32), OnboardingWidth), 0, 286);
 
         var about = Light("VLC is a free and open source cross-platform multimedia player and framework that plays most " +
@@ -120,8 +132,8 @@ public sealed partial class MainWindow
         about.LineHeight = 28;
         Place(canvas, Centred(about, 595), 248, 362);
 
-        Place(canvas, Ui.Text(Root, "Choose a Media Folder to get started with", "FG.A2"), 248, 500);
-        var field = Ui.Field(Root, _onboardingFolder);
+        Place(canvas, Ui.Text(root, "Choose a Media Folder to get started with", "FG.A2"), 248, 500);
+        var field = Ui.Field(root, _onboardingFolder);
         field.FontSize = 16;
         field.Width = 471;
         field.Padding = new Thickness(14, 6, 14, 0);
@@ -132,7 +144,7 @@ public sealed partial class MainWindow
         var browse = FlowButton("Browse", "BG.A3", "FG.A2", 114, 36, semibold: false);
         browse.Click += async (_, _) =>
         {
-            if (await Picking.FolderAsync("Choose a media folder", PickStart.Videos, field.Text.Trim()) is { } folder) field.Text = folder;
+            if (await picking().FolderAsync("Choose a media folder", PickStart.Videos, field.Text.Trim()) is { } folder) field.Text = folder;
         };
         Place(canvas, browse, 729, 533);
 
@@ -141,10 +153,10 @@ public sealed partial class MainWindow
         {
             if (!Directory.Exists(_onboardingFolder))
             {
-                await ShowMessageAsync("Media folder", $"There is no folder at \"{_onboardingFolder}\".");
+                await showMessage("Media folder", $"There is no folder at \"{_onboardingFolder}\".");
                 return;
             }
-            _settings.Set("library/video-folder", _onboardingFolder);
+            settings.Set("library/video-folder", _onboardingFolder);
             ShowOnboardingStep(2);
         };
         Place(canvas, next, 928, 671);
@@ -160,18 +172,18 @@ public sealed partial class MainWindow
         Place(canvas, PlayerPicture(), 17, 19);
         Place(canvas, Centred(Light("Select your preferred theme and color.", "FG.A1", 24), OnboardingWidth), 0, 173);
 
-        var theme = _settings.String("global/theme");
+        var theme = settings.String("global/theme");
         string[] themes = ["Light", "Dark", "System"];
         for (var i = 0; i < themes.Length; i++)
         {
             Place(canvas, ThemeSwatch(themes[i], theme == themes[i]), 331 + 156 * i, 286);
         }
 
-        var accent = _settings.String("global/accent-color");
-        var colours = _settings.Row("global/accent-color")?.Options ?? [];
+        var accent = settings.String("global/accent-color");
+        var colours = settings.Row("global/accent-color")?.Options ?? [];
         for (var i = 0; i < colours.Count; i++)
         {
-            if (!TryParseColor(colours[i], out var colour)) continue;
+            if (!MainWindow.TryParseColor(colours[i], out var colour)) continue;
             var hex = colours[i];
             Place(canvas, AccentDot(hex, colour, i < AccentNames.Length ? AccentNames[i] : hex,
                                     string.Equals(hex, accent, StringComparison.OrdinalIgnoreCase)), 41 + 80 * i, 655);
@@ -207,7 +219,7 @@ public sealed partial class MainWindow
         var tile = new Border
         {
             Width = 116, Height = 116, CornerRadius = new CornerRadius(19), BorderThickness = new Thickness(4),
-            BorderBrush = selected ? Ui.B(Root, "Accent.Main") : null,
+            BorderBrush = selected ? Ui.B(root, "Accent.Main") : null,
             Child = new Border { Width = 100, Height = 100, CornerRadius = new CornerRadius(12), Background = sample },
         };
         var label = Light(name, "FG.A2", 16);
@@ -219,7 +231,7 @@ public sealed partial class MainWindow
         };
         AutomationProperties.SetName(button, name);
         AutomationProperties.SetItemStatus(button, selected ? "Selected" : "");
-        button.Click += (_, _) => { _settings.Set("global/theme", name); RefreshOnboarding(); };
+        button.Click += (_, _) => { settings.Set("global/theme", name); RefreshOnboarding(); };
         return button;
     }
 
@@ -239,7 +251,7 @@ public sealed partial class MainWindow
         };
         AutomationProperties.SetName(button, $"{name} accent");
         AutomationProperties.SetItemStatus(button, selected ? "Selected" : "");
-        button.Click += (_, _) => { _settings.Set("global/accent-color", hex); RefreshOnboarding(); };
+        button.Click += (_, _) => { settings.Set("global/accent-color", hex); RefreshOnboarding(); };
         return button;
     }
 
@@ -249,47 +261,47 @@ public sealed partial class MainWindow
     /// </summary>
     private Grid PlayerPicture()
     {
-        var picture = new Grid { Width = 1056, Height = 594, Background = Ui.B(Root, "BG.B2") };
+        var picture = new Grid { Width = 1056, Height = 594, Background = Ui.B(root, "BG.B2") };
         picture.RowDefinitions.Add(new RowDefinition { Height = new GridLength(22) });
         picture.RowDefinitions.Add(new RowDefinition());
         picture.RowDefinitions.Add(new RowDefinition { Height = new GridLength(30) });
 
-        var title = new Grid { Background = Ui.B(Root, "BG.A4") };
+        var title = new Grid { Background = Ui.B(root, "BG.A4") };
         title.Children.Add(new VIcon
         {
             Glyph = "vlc", Size = 13, Margin = new Thickness(7, 0, 0, 0),
-            HorizontalAlignment = HorizontalAlignment.Left, Foreground = Ui.B(Root, "Accent.Logo"),
+            HorizontalAlignment = HorizontalAlignment.Left, Foreground = Ui.B(root, "Accent.Logo"),
         });
         picture.Children.Add(title);
 
-        VIcon Icon(string glyph) => new() { Glyph = glyph, Size = 13, Foreground = Ui.B(Root, "FG.A2") };
+        VIcon Icon(string glyph) => new() { Glyph = glyph, Size = 13, Foreground = Ui.B(root, "FG.A2") };
         TextBlock Time(string text)
         {
-            var t = Ui.Text(Root, text, "FG.A2", 8.25);
+            var t = Ui.Text(root, text, "FG.A2", 8.25);
             t.Margin = new Thickness(3, 0, 3, 0);
             return t;
         }
 
         var play = new Border
         {
-            Width = 29, Height = 15, CornerRadius = new CornerRadius(3.3), Background = Ui.B(Root, "Accent.Main"),
-            Child = new VIcon { Glyph = "play", Size = 13, Foreground = Ui.B(Root, "FG.B1") },
+            Width = 29, Height = 15, CornerRadius = new CornerRadius(3.3), Background = Ui.B(root, "Accent.Main"),
+            Child = new VIcon { Glyph = "play", Size = 13, Foreground = Ui.B(root, "FG.B1") },
         };
-        var seek = new Grid { Height = 15, CornerRadius = new CornerRadius(3.3), Background = Ui.B(Root, "BG.B2") };
+        var seek = new Grid { Height = 15, CornerRadius = new CornerRadius(3.3), Background = Ui.B(root, "BG.B2") };
         seek.Children.Add(new Border
         {
             Width = 53, Height = 13, Margin = new Thickness(1), CornerRadius = new CornerRadius(2.2),
-            HorizontalAlignment = HorizontalAlignment.Left, Background = Ui.B(Root, "BG.AccentBright"),
+            HorizontalAlignment = HorizontalAlignment.Left, Background = Ui.B(root, "BG.AccentBright"),
         });
         seek.Children.Add(new Border
         {
             Width = 4, Height = 13, Margin = new Thickness(50, 1, 0, 1), CornerRadius = new CornerRadius(2.2),
-            HorizontalAlignment = HorizontalAlignment.Left, Background = Ui.B(Root, "Accent.Main"),
+            HorizontalAlignment = HorizontalAlignment.Left, Background = Ui.B(root, "Accent.Main"),
         });
 
         var controls = new Grid
         {
-            Background = Ui.B(Root, "BG.A4"), BorderBrush = Ui.B(Root, "Divider.Dim"),
+            Background = Ui.B(root, "BG.A4"), BorderBrush = Ui.B(root, "Divider.Dim"),
             BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(11, 0, 11, 0), ColumnSpacing = 11,
         };
         Grid.SetRow(controls, 2);
@@ -328,22 +340,22 @@ public sealed partial class MainWindow
 
     private void ControlStyleStep(Canvas canvas)
     {
-        Place(canvas, Centred(Ui.Text(Root, "How do you like to control playback?", "FG.A1", 24), OnboardingWidth), 0, 56);
-        Place(canvas, Centred(Ui.Text(Root, "Pick the keys you know. Every key can be changed later in Settings.", "FG.A3", 16), OnboardingWidth), 0, 100);
+        Place(canvas, Centred(Ui.Text(root, "How do you like to control playback?", "FG.A1", 24), OnboardingWidth), 0, 56);
+        Place(canvas, Centred(Ui.Text(root, "Pick the keys you know. Every key can be changed later in Settings.", "FG.A3", 16), OnboardingWidth), 0, 100);
         Place(canvas, StyleCard("YouTube", YouTubeKeys), 62, 190);
         Place(canvas, StyleCard("VLC", !YouTubeKeys), 573, 190);
 
-        Place(canvas, Ui.Text(Root, "Find the full list in the menu.", "FG.A3", 16), 62, 675);
+        Place(canvas, Ui.Text(root, "Find the full list in the menu.", "FG.A3", 16), 62, 675);
         var back = FlowButton("Back", "BG.A3", "FG.A2");
         back.Click += (_, _) => ShowOnboardingStep(2);
         Place(canvas, back, 820, 671);
         var finish = FlowButton("Finish", "Accent.Main", "FG.B1");
         finish.Click += (_, _) =>
         {
-            _settings.Set("onboarding/done", true);
-            OnboardingOverlay.Visibility = Visibility.Collapsed;
-            OnboardingOverlay.Children.Clear();
-            ShowSection(Section.Videos);
+            settings.Set("onboarding/done", true);
+            overlay.Visibility = Visibility.Collapsed;
+            overlay.Children.Clear();
+            finished();
         };
         Place(canvas, finish, 928, 671);
     }
@@ -356,7 +368,7 @@ public sealed partial class MainWindow
     {
         var youTube = style == "YouTube";
         var rows = new StackPanel { Spacing = 14 };
-        var title = Ui.Text(Root, style, "Text.Strong", 24, semibold: true);
+        var title = Ui.Text(root, style, "Text.Strong", 24, semibold: true);
         rows.Children.Add(title);
         foreach (var (action, ytKeys, vlcKeys) in StyleDifferences)
         {
@@ -396,8 +408,8 @@ public sealed partial class MainWindow
             Background = null, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch,
             Content = new Border
             {
-                CornerRadius = new CornerRadius(16), Padding = new Thickness(28, 26, 28, 26), Background = Ui.B(Root, "BG.A3"),
-                BorderBrush = selected ? Ui.B(Root, "Accent.Main") : Ui.B(Root, "Divider.Bright"), BorderThickness = new Thickness(selected ? 3 : 1),
+                CornerRadius = new CornerRadius(16), Padding = new Thickness(28, 26, 28, 26), Background = Ui.B(root, "BG.A3"),
+                BorderBrush = selected ? Ui.B(root, "Accent.Main") : Ui.B(root, "Divider.Bright"), BorderThickness = new Thickness(selected ? 3 : 1),
                 Child = rows,
             },
         };
@@ -405,8 +417,8 @@ public sealed partial class MainWindow
         AutomationProperties.SetItemStatus(button, selected ? "Selected" : "");
         button.Click += (_, _) =>
         {
-            _settings.Set("controls/shortcut-style", style);
-            _settings.Set("interface/auto-hide-the-controls", youTube ? "Always" : "In fullscreen only");
+            settings.Set("controls/shortcut-style", style);
+            settings.Set("interface/auto-hide-the-controls", youTube ? "Always" : "In fullscreen only");
             RefreshOnboarding();
         };
         return button;
@@ -419,7 +431,7 @@ public sealed partial class MainWindow
         cap.Children.Add(new Border
         {
             Height = 42, VerticalAlignment = VerticalAlignment.Bottom, CornerRadius = new CornerRadius(12),
-            Background = Ui.B(Root, "BG.A5"),
+            Background = Ui.B(root, "BG.A5"),
         });
         var label = Light(key, "Text.Strong", 16);
         label.HorizontalAlignment = HorizontalAlignment.Center;
@@ -427,7 +439,7 @@ public sealed partial class MainWindow
         cap.Children.Add(new Border
         {
             Height = 42, VerticalAlignment = VerticalAlignment.Top, CornerRadius = new CornerRadius(12),
-            Background = Ui.B(Root, "BG.A3"), BorderBrush = Ui.B(Root, "Divider.Bright"), BorderThickness = new Thickness(1),
+            Background = Ui.B(root, "BG.A3"), BorderBrush = Ui.B(root, "Divider.Bright"), BorderThickness = new Thickness(1),
             Padding = new Thickness(side, 0, side, 0), Child = label,
         });
         return cap;
@@ -444,7 +456,7 @@ public sealed partial class MainWindow
 
     private TextBlock Light(string text, string fg, double size)
     {
-        var block = Ui.Text(Root, text, fg, size);
+        var block = Ui.Text(root, text, fg, size);
         block.FontWeight = FontWeights.Light;
         return block;
     }
@@ -462,12 +474,12 @@ public sealed partial class MainWindow
     private Button FlowButton(string text, string background, string foreground, double width = 100, double height = 32,
                               bool semibold = true)
     {
-        var label = Ui.Text(Root, text, foreground, 16, semibold);
+        var label = Ui.Text(root, text, foreground, 16, semibold);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         var button = new Button
         {
             Style = Ui.S("PlainButton"), Width = width, Height = height, CornerRadius = new CornerRadius(6),
-            Background = Ui.B(Root, background), Content = label,
+            Background = Ui.B(root, background), Content = label,
         };
         AutomationProperties.SetName(button, text);
         return button;

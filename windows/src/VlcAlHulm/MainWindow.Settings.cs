@@ -268,7 +268,7 @@ public sealed partial class MainWindow
         });
     }
 
-    private static bool TryParseColor(string hex, out Windows.UI.Color color)
+    internal static bool TryParseColor(string hex, out Windows.UI.Color color)
     {
         color = default;
         if (!Regex.IsMatch(hex, "^#[0-9A-Fa-f]{6}$")) return false;

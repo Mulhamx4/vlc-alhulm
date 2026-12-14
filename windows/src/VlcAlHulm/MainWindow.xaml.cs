@@ -193,7 +193,10 @@ public sealed partial class MainWindow : Window
 
         if (fileToPlay is not null) Play(fileToPlay, QueueOf(fileToPlay));
         // First run; a file opened with the app plays first, and the steps wait for the next start.
-        else if (!_settings.Bool("onboarding/done")) ShowOnboarding();
+        else if (!_settings.Bool("onboarding/done"))
+        {
+            new Onboarding(Root, OnboardingOverlay, _settings, () => Picking, ShowMessageAsync, TranslateSoon, () => ShowSection(Section.Videos)).Show();
+        }
     }
 
     // ───────────────────────────── Title bar ─────────────────────────────
