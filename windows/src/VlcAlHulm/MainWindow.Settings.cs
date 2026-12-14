@@ -187,7 +187,11 @@ public sealed partial class MainWindow
     {
         _engine.Zoom = _settings.String("video/zoom") switch
         {
-            "1:4" => 0.25f, "1:2" => 0.5f, "Original size" => 1f, "2:1" => 2f, _ => 0f,
+            "1:4" => 0.25f,
+            "1:2" => 0.5f,
+            "Original size" => 1f,
+            "2:1" => 2f,
+            _ => 0f,
         };
         var aspect = _settings.String("video/aspect-ratio");
         _engine.AspectRatio = aspect is "" or "Automatic" ? null : aspect;

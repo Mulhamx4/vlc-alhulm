@@ -3,9 +3,9 @@ name: Windows
 on:
   push:
     branches: [main]
-    paths: ["windows/**", "tools/audit_settings.py", "tools/check_strings.py", ".github/workflows/windows.yml"]
+    paths: ["windows/**", "tools/audit_settings.py", "tools/check_strings.py", ".editorconfig", ".github/workflows/windows.yml"]
   pull_request:
-    paths: ["windows/**", "tools/audit_settings.py", "tools/check_strings.py", ".github/workflows/windows.yml"]
+    paths: ["windows/**", "tools/audit_settings.py", "tools/check_strings.py", ".editorconfig", ".github/workflows/windows.yml"]
   workflow_dispatch:
 
 permissions:
@@ -37,6 +37,10 @@ jobs:
 
       - name: Build
         run: dotnet publish windows/src/VlcAlHulm/VlcAlHulm.csproj -c Release -p:Platform=${{ matrix.platform }} -o out/${{ matrix.platform }}
+
+      # The code matches .editorconfig (plan 5, C9).
+      - name: Code style
+        run: dotnet format windows/src/VlcAlHulm/VlcAlHulm.csproj --verify-no-changes
 
       - name: Upload
         uses: actions/upload-artifact@v4

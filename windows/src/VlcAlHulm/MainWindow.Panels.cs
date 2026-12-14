@@ -4,9 +4,9 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using VlcAlHulm.Controls;
 using VlcAlHulm.Engine;
+using VlcAlHulm.Files;
 using VlcAlHulm.Player;
 using VlcAlHulm.Settings;
-using VlcAlHulm.Files;
 
 namespace VlcAlHulm;
 
@@ -55,20 +55,23 @@ public sealed partial class MainWindow
                 new("video", "Video", "video", () => TrackPage("video")),
                 new("audio", "Audio", "audio", () => TrackPage("audio")),
                 new("subtitles", "Subtitles", "subtitles", () => TrackPage("subtitles")),
-            ], tab, TracksFooter(), contentPadding: 28) { Height = 524 },
+            ], tab, TracksFooter(), contentPadding: 28)
+            { Height = 524 },
             PanelKind.Settings => new PlayerPanel(
             [
                 new("playback", "Playback", "playback", PlaybackPage),
                 new("video", "Video", "video", VideoPage),
                 new("audio", "Audio", "audio", AudioPage),
                 new("subtitles", "Subtitles", "subtitles", SubtitlePage),
-            ], tab, SettingsFooter()) { Height = 946 },
+            ], tab, SettingsFooter())
+            { Height = 946 },
             _ => new PlayerPanel(
             [
                 new("queue", "Queue", "queue", QueuePage),
                 new("bookmarks", "Bookmarks", "bookmark", BookmarksPage),
                 new("chapters", "Chapters", "chapters", ChaptersPage),
-            ], tab, contentPadding: 28) { Height = 946 },
+            ], tab, contentPadding: 28)
+            { Height = 946 },
         };
         _panel.TabChanged += (_, _) => UpdatePanelButtons();
         PanelHost.Child = _panel;

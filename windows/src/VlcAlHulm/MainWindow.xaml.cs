@@ -5,19 +5,19 @@ using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
-using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using VlcAlHulm.Controls;
 using VlcAlHulm.Engine;
+using VlcAlHulm.Files;
 using VlcAlHulm.Library;
 using VlcAlHulm.Settings;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
 using Windows.Graphics;
 using Windows.Storage;
-using VlcAlHulm.Files;
 using Windows.System;
 using Windows.UI;
 using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
@@ -806,7 +806,7 @@ public sealed partial class MainWindow : Window
 
     private readonly List<KeyboardAccelerator> _shortcuts = [];
 #if DEBUG
-    private Microsoft.UI.Dispatching.DispatcherQueueTimer[]? _testTimers;
+    private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer[]? _testTimers;
 #endif
     private Action? _spaceAction; // what plain Space does (play / pause); see SpaceToPlayer
 

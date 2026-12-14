@@ -19,17 +19,19 @@ internal static class Ui
 
     public static FontFamily Font => AppFonts.Current;
 
-    public static TextBlock Text(FrameworkElement owner, string text, string fg = "FG.A2", double size = 14,
-                                 bool semibold = false) => new()
+    public static TextBlock Text(FrameworkElement owner, string text, string fg = "FG.A2", double size = 14, bool semibold = false)
     {
-        Text = text,
-        FontFamily = Font,
-        FontSize = size,
-        FontWeight = semibold ? FontWeights.SemiBold : FontWeights.Normal,
-        Foreground = B(owner, fg),
-        VerticalAlignment = VerticalAlignment.Center,
-        TextTrimming = TextTrimming.CharacterEllipsis,
-    };
+        return new TextBlock
+        {
+            Text = text,
+            FontFamily = Font,
+            FontSize = size,
+            FontWeight = semibold ? FontWeights.SemiBold : FontWeights.Normal,
+            Foreground = B(owner, fg),
+            VerticalAlignment = VerticalAlignment.Center,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+        };
+    }
 
     /// <summary>
     /// Text fields of the settings: #090909 with a 2px #191919 frame, radius 6 (Figma "Frame 86").

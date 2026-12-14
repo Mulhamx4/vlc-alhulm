@@ -3,9 +3,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using VlcAlHulm.Controls;
+using VlcAlHulm.Files;
 using VlcAlHulm.Library;
 using VlcAlHulm.Settings;
-using VlcAlHulm.Files;
 
 namespace VlcAlHulm;
 
